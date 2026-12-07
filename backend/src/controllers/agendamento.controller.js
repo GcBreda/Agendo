@@ -7,6 +7,27 @@ const { DIAS_SEMANA, horariosDoDia, conferirNovaConsulta } = require('../utils/a
 // Consultas que ocupam horário na agenda
 const STATUS_QUE_OCUPAM = ['PENDENTE', 'CONFIRMADO']
 
+// Consultas em aberto: ainda podem ser canceladas (antes do horário) ou ter a presença registrada (depois).
+// Realizada, falta e cancelada são finais: não mudam mais.
+const SITUACOES_EM_ABERTO = ['PENDENTE', 'CONFIRMADO']
+
+const NAO_CANCELA   = 'Esta consulta não pode mais ser cancelada.'
+const JA_REGISTRADA = 'Esta consulta já foi registrada ou cancelada.'
+
+// Troca a situação numa operação só, e só se a consulta ainda estiver em aberto.
+// Conferir num "if" e gravar depois deixaria uma brecha: com dois pedidos ao mesmo tempo
+// (o paciente cancela enquanto o profissional registra a presença), o segundo apagaria o primeiro.
+// Com a situação dentro do "where", o banco grava só se ela ainda for a esperada.
+// Devolve a consulta atualizada, ou null se outro pedido mudou a situação antes.
+async function mudarSituacao(id, novaSituacao) {
+  const { count } = await prisma.agendamento.updateMany({
+    where: { id, status: { in: SITUACOES_EM_ABERTO } },
+    data:  { status: novaSituacao }
+  })
+  if (count === 0) return null
+  return prisma.agendamento.findUnique({ where: { id } })
+}
+
 // Faixas de atendimento do profissional num dia 'AAAA-MM-DD' e as consultas já marcadas nele
 // (cada uma com a própria duração, para conferir sobreposição).
 async function agendaDoDia(profissional, data) {
@@ -156,6 +177,9 @@ async function listar(req, res, next) {
 }
 
 // ── PATCH /api/agendamentos/:id/cancelar ─────────────────────
+// O paciente ou o profissional da consulta, enquanto ela está em aberto e ainda não começou.
+// Depois do horário de início não se cancela mais: o profissional registra se o paciente
+// compareceu ou faltou (rotas abaixo).
 async function cancelar(req, res, next) {
   try {
     const { id } = req.params
@@ -174,10 +198,11 @@ async function cancelar(req, res, next) {
 
     if (!autorizado) return res.status(403).json({ error: 'Sem permissão para cancelar.' })
 
-    const atualizado = await prisma.agendamento.update({
-      where: { id },
-      data:  { status: 'CANCELADO' }
-    })
+    const podeCancelar = SITUACOES_EM_ABERTO.includes(agendamento.status) && agendamento.dataHora > new Date()
+    if (!podeCancelar) return res.status(400).json({ error: NAO_CANCELA })
+
+    const atualizado = await mudarSituacao(id, 'CANCELADO')
+    if (!atualizado) return res.status(400).json({ error: NAO_CANCELA })
 
     res.json({ agendamento: atualizado })
   } catch (err) {
@@ -185,38 +210,42 @@ async function cancelar(req, res, next) {
   }
 }
 
-// ── PATCH /api/agendamentos/:id/realizar ─────────────────────
-async function realizar(req, res, next) {
-  try {
-    const { id } = req.params
-    const usuario = req.user
+// ── PATCH /api/agendamentos/:id/realizar e /:id/falta ────────
+// Só o profissional da consulta, depois do horário de início e com a consulta em aberto.
+// "realizar" registra que o paciente compareceu (REALIZADO); "falta", que não compareceu (FALTOU).
+// registrarPresenca('FALTOU') devolve a função da rota já pronta para gravar essa situação.
+function registrarPresenca(novaSituacao) {
+  return async function (req, res, next) {
+    try {
+      const { id } = req.params
 
-    const agendamento = await prisma.agendamento.findUnique({
-      where: { id },
-      include: { profissional: true }
-    })
-    if (!agendamento) return res.status(404).json({ error: 'Agendamento não encontrado.' })
+      const agendamento = await prisma.agendamento.findUnique({
+        where: { id },
+        include: { profissional: true }
+      })
+      if (!agendamento) return res.status(404).json({ error: 'Agendamento não encontrado.' })
 
-    // Só o profissional da consulta pode marcá-la como realizada
-    if (agendamento.profissional.usuarioId !== usuario.id) {
-      return res.status(403).json({ error: 'Sem permissão para alterar esta consulta.' })
+      if (agendamento.profissional.usuarioId !== req.user.id) {
+        return res.status(403).json({ error: 'Sem permissão para alterar esta consulta.' })
+      }
+      if (!SITUACOES_EM_ABERTO.includes(agendamento.status)) {
+        return res.status(400).json({ error: JA_REGISTRADA })
+      }
+      if (agendamento.dataHora > new Date()) {
+        return res.status(400).json({ error: 'A consulta ainda não aconteceu.' })
+      }
+
+      const atualizado = await mudarSituacao(id, novaSituacao)
+      if (!atualizado) return res.status(400).json({ error: JA_REGISTRADA })
+
+      res.json({ agendamento: atualizado })
+    } catch (err) {
+      next(err)
     }
-    if (!['PENDENTE', 'CONFIRMADO'].includes(agendamento.status)) {
-      return res.status(400).json({ error: 'Apenas consultas pendentes ou confirmadas podem ser marcadas como realizadas.' })
-    }
-    if (agendamento.dataHora > new Date()) {
-      return res.status(400).json({ error: 'A consulta ainda não aconteceu.' })
-    }
-
-    const atualizado = await prisma.agendamento.update({
-      where: { id },
-      data:  { status: 'REALIZADO' }
-    })
-
-    res.json({ agendamento: atualizado })
-  } catch (err) {
-    next(err)
   }
 }
 
-module.exports = { horariosDisponiveis, criar, listar, cancelar, realizar }
+const realizar       = registrarPresenca('REALIZADO')
+const registrarFalta = registrarPresenca('FALTOU')
+
+module.exports = { horariosDisponiveis, criar, listar, cancelar, realizar, registrarFalta }

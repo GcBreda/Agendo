@@ -41,9 +41,10 @@ enum DiaSemana {
 enum StatusAgendamento {
   PENDENTE
   CONFIRMADO
-  REALIZADO
-  CANCELADO
+  REALIZADO // o profissional registrou que o paciente compareceu
+  CANCELADO // cancelada antes do horário
   REMARCADO
+  FALTOU    // o profissional registrou que o paciente não compareceu
 }
 
 enum TipoSessao {

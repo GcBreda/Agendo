@@ -27,6 +27,14 @@ const noIntervalo = (data, f) => !f ||
   ((f.gte === undefined || data >= f.gte) && (f.gt === undefined || data > f.gt) &&
    (f.lte === undefined || data <= f.lte) && (f.lt === undefined || data < f.lt))
 
+// Igualdade e "{ in: [...] }", como no Prisma; valor undefined é IGNORADO, como em "combina"
+const combinaComIn = (registro, where = {}) =>
+  Object.entries(where).every(([campo, valor]) =>
+    valor === undefined ||
+    (valor !== null && typeof valor === 'object' && Array.isArray(valor.in)
+      ? valor.in.includes(registro[campo])
+      : registro[campo] === valor))
+
 function criarBancoFalso(inicial = {}) {
   const db = {
     usuarios: [], pacientes: [], profissionais: [], disponibilidades: [], agendamentos: [], pagamentos: [],
@@ -83,6 +91,21 @@ function criarBancoFalso(inicial = {}) {
     },
 
     agendamento: {
+      // Busca pelo id; "include" traz o paciente e o profissional da consulta
+      findUnique: async ({ where, include }) => {
+        const a = db.agendamentos.find(x => x.id === where.id)
+        if (!a) return null
+        const saida = { ...a }
+        if (include?.paciente) saida.paciente = { ...db.pacientes.find(p => p.id === a.pacienteId) }
+        if (include?.profissional) saida.profissional = { ...db.profissionais.find(p => p.id === a.profissionalId) }
+        return saida
+      },
+      // Gravação condicional: muda só as consultas que ainda combinam com o "where" e diz quantas
+      updateMany: async ({ where, data }) => {
+        const alvos = db.agendamentos.filter(a => combinaComIn(a, where))
+        for (const a of alvos) Object.assign(a, data)
+        return { count: alvos.length }
+      },
       findMany: async ({ where, select }) => db.agendamentos
         .filter(a => a.profissionalId === where.profissionalId)
         .filter(a => noIntervalo(a.dataHora, where.dataHora))
