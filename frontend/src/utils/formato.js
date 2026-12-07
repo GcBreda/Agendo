@@ -1,0 +1,40 @@
+// Textos das telas que dependem do nome da pessoa ou da data.
+//
+// As datas são comparadas no calendário de Brasília, e não no fuso do computador:
+// assim "amanhã" é amanhã para quem está no Brasil, mesmo num navegador ou num CI em UTC.
+
+const FUSO = 'America/Sao_Paulo'
+const TITULOS = new Set(['dr', 'dr.', 'dra', 'dra.'])
+const UM_DIA_MS = 24 * 60 * 60 * 1000
+
+// "Dra. Ana Melo" → "Ana"; "Fernanda Lima" → "Fernanda"; sem nome → ""
+export function primeiroNome(nomeCompleto) {
+  const partes = String(nomeCompleto ?? '').trim().split(/\s+/)
+  return partes.find(parte => parte && !TITULOS.has(parte.toLowerCase())) ?? ''
+}
+
+// Dia do calendário de Brasília, no formato "2026-12-09"
+function diaEmBrasilia(instante) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' })
+    .format(instante)
+}
+
+// Quantos dias de calendário separam hoje da data: 0 = hoje, 1 = amanhã, -1 = ontem.
+// Devolve null quando a data não existe ou não é válida.
+export function diasAte(dataHora, agora = new Date()) {
+  if (dataHora == null) return null
+  const alvo = new Date(dataHora)
+  if (Number.isNaN(alvo.getTime())) return null
+  const inicioDoDia = instante => Date.parse(`${diaEmBrasilia(instante)}T00:00:00Z`)
+  return Math.round((inicioDoDia(alvo) - inicioDoDia(agora)) / UM_DIA_MS)
+}
+
+// "hoje", "amanhã", "em 2 dias", "ontem" ou "há 3 dias"
+export function quando(dataHora, agora = new Date()) {
+  const dias = diasAte(dataHora, agora)
+  if (dias === null) return ''
+  if (dias === 0) return 'hoje'
+  if (dias === 1) return 'amanhã'
+  if (dias === -1) return 'ontem'
+  return dias > 1 ? `em ${dias} dias` : `há ${-dias} dias`
+}

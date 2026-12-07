@@ -199,6 +199,12 @@ node --env-file=.env.test node_modules/prisma/build/index.js migrate deploy --sc
 npm test
 ```
 
+No frontend, os testes cobrem as funções de `src/utils` e não precisam de banco. Dentro de `frontend`:
+
+```bash
+npm test
+```
+
 ## Estrutura
 
 ```text
