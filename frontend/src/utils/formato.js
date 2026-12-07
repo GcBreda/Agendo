@@ -38,3 +38,12 @@ export function quando(dataHora, agora = new Date()) {
   if (dias === -1) return 'ontem'
   return dias > 1 ? `em ${dias} dias` : `há ${-dias} dias`
 }
+
+const REAIS = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+// 160 → "R$ 160,00". O valor pode vir da API como texto ("180.00"). Sem valor → ""
+export function formatarReais(valor) {
+  if (valor == null || valor === '') return ''
+  const numero = Number(valor)
+  return Number.isFinite(numero) ? REAIS.format(numero) : ''
+}

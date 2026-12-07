@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { primeiroNome, diasAte, quando } from './formato.js'
+import { primeiroNome, diasAte, quando, formatarReais } from './formato.js'
 
 test('primeiroNome pula Dr. e Dra.', () => {
   assert.equal(primeiroNome('Dra. Ana Melo'), 'Ana')
@@ -47,4 +47,12 @@ test('data que falta ou é inválida não quebra a tela', () => {
   assert.equal(quando('não é data', agora), '')
   assert.equal(quando(undefined, agora), '')
   assert.equal(diasAte(null, agora), null)
+})
+
+test('formatarReais escreve o valor em reais, com vírgula', () => {
+  // o Intl põe um espaço que não quebra a linha (\u00a0) entre "R$" e o número
+  assert.equal(formatarReais(160), 'R$\u00a0160,00')
+  assert.equal(formatarReais('180.5'), 'R$\u00a0180,50')
+  assert.equal(formatarReais(null), '')
+  assert.equal(formatarReais('abc'), '')
 })
