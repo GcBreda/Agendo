@@ -1,4 +1,4 @@
-// Textos das telas que dependem do nome da pessoa ou da data.
+// Textos das telas que dependem do nome da pessoa, da data ou de um valor em reais.
 //
 // As datas são comparadas no calendário de Brasília, e não no fuso do computador:
 // assim "amanhã" é amanhã para quem está no Brasil, mesmo num navegador ou num CI em UTC.
@@ -37,6 +37,35 @@ export function quando(dataHora, agora = new Date()) {
   if (dias === 1) return 'amanhã'
   if (dias === -1) return 'ontem'
   return dias > 1 ? `em ${dias} dias` : `há ${-dias} dias`
+}
+
+const HORA = new Intl.DateTimeFormat('en-GB', { timeZone: FUSO, hour: 'numeric', hourCycle: 'h23' })
+
+// "Bom dia, Ana!" das 5h às 11h59, "Boa tarde" das 12h às 17h59 e "Boa noite" no resto,
+// pelo relógio de Brasília. Sem nome, só "Boa tarde!"
+export function saudacao(nomeCompleto, agora = new Date()) {
+  const hora = Number(HORA.formatToParts(agora).find(parte => parte.type === 'hour').value)
+  const periodo = hora >= 5 && hora < 12 ? 'Bom dia' : hora >= 12 && hora < 18 ? 'Boa tarde' : 'Boa noite'
+  const nome = primeiroNome(nomeCompleto)
+  return nome ? `${periodo}, ${nome}!` : `${periodo}!`
+}
+
+// "amanhã" → "Amanhã". Só a primeira letra: a classe "capitalize" do CSS põe maiúscula
+// em todas as palavras e escrevia "Quarta-Feira, 09 De Dezembro De 2026".
+export function primeiraMaiuscula(texto) {
+  const t = String(texto ?? '')
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+
+const POR_EXTENSO = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: FUSO, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+})
+
+// Data da API → "Quarta-feira, 9 de dezembro de 2026", no calendário de Brasília. Data inválida → ""
+export function dataPorExtenso(dataHora) {
+  const data = new Date(dataHora)
+  if (dataHora == null || Number.isNaN(data.getTime())) return ''
+  return primeiraMaiuscula(POR_EXTENSO.format(data))
 }
 
 const REAIS = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })

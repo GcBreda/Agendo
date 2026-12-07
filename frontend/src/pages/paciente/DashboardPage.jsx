@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import { saudacao, quando, primeiraMaiuscula } from '../../utils/formato'
 
 export default function PacienteDashboard() {
   const { usuario } = useAuth()
@@ -17,18 +18,14 @@ export default function PacienteDashboard() {
     return new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })
   }
 
-  function diasAte(iso) {
-    return Math.ceil((new Date(iso) - new Date()) / (1000*60*60*24))
-  }
-
   return (
     <DashboardLayout titulo="Início">
       {proxima && (
         <div className="bg-indigo-50 border border-indigo-200 rounded-xl px-5 py-4 flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-sm font-medium text-indigo-800">Bom dia, {usuario.nome.split(' ')[0]}!</p>
+            <p className="text-sm font-medium text-indigo-800">{saudacao(usuario?.nome, agora)}</p>
             <p className="text-xs text-indigo-600 mt-0.5">
-              Próxima consulta em <strong>{diasAte(proxima.dataHora)} dias</strong> — {formatarData(proxima.dataHora)} com {proxima.profissional?.usuario?.nome}
+              Próxima consulta <strong>{quando(proxima.dataHora, agora)}</strong> — {formatarData(proxima.dataHora)} com {proxima.profissional?.usuario?.nome}
             </p>
           </div>
           <Link to="/paciente/consultas" className="text-xs font-medium text-indigo-700 bg-indigo-100 px-3 py-1.5 rounded-lg hover:bg-indigo-200">
@@ -43,7 +40,7 @@ export default function PacienteDashboard() {
           <p className="text-xl font-medium text-gray-900">
             {proxima ? new Date(proxima.dataHora).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}) : '—'}
           </p>
-          {proxima && <p className="text-xs text-indigo-600 mt-0.5">Em {diasAte(proxima.dataHora)} dias</p>}
+          {proxima && <p className="text-xs text-indigo-600 mt-0.5">{primeiraMaiuscula(quando(proxima.dataHora, agora))}</p>}
         </div>
         <div className="bg-gray-50 rounded-lg p-4">
           <p className="text-xs text-gray-500 mb-1">Consultas realizadas</p>

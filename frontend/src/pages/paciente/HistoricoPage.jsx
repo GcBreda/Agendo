@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import { dataPorExtenso } from '../../utils/formato'
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -10,10 +11,6 @@ const TIPO_LABEL = {
 }
 
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
-
-function formatarData(iso) {
-  return new Date(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
-}
 
 function formatarHora(iso) {
   return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -28,7 +25,7 @@ function ModalSessao({ agendamento, onClose }) {
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
           <div>
             <h2 className="text-sm font-medium text-gray-900">Detalhes da sessão</h2>
-            <p className="text-xs text-gray-400 mt-0.5 capitalize">{formatarData(agendamento.dataHora)}</p>
+            <p className="text-xs text-gray-400 mt-0.5">{dataPorExtenso(agendamento.dataHora)}</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-lg">✕</button>
         </div>

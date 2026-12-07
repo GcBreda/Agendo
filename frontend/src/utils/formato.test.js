@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { primeiroNome, diasAte, quando, formatarReais } from './formato.js'
+import { primeiroNome, diasAte, quando, formatarReais, saudacao, primeiraMaiuscula, dataPorExtenso } from './formato.js'
 
 test('primeiroNome pula Dr. e Dra.', () => {
   assert.equal(primeiroNome('Dra. Ana Melo'), 'Ana')
@@ -55,4 +55,40 @@ test('formatarReais escreve o valor em reais, com vírgula', () => {
   assert.equal(formatarReais('180.5'), 'R$\u00a0180,50')
   assert.equal(formatarReais(null), '')
   assert.equal(formatarReais('abc'), '')
+})
+
+test('saudacao muda com a hora de Brasília e pula Dr. e Dra.', () => {
+  // Era "Bom dia, Dra.!" a qualquer hora
+  assert.equal(saudacao('Dra. Ana Melo', new Date('2026-12-07T09:00:00-03:00')), 'Bom dia, Ana!')
+  assert.equal(saudacao('Dra. Ana Melo', new Date('2026-12-07T12:00:00-03:00')), 'Boa tarde, Ana!')
+  assert.equal(saudacao('Fernanda Lima', new Date('2026-12-07T18:00:00-03:00')), 'Boa noite, Fernanda!')
+  assert.equal(saudacao('Fernanda Lima', new Date('2026-12-07T04:59:00-03:00')), 'Boa noite, Fernanda!')
+  assert.equal(saudacao('Fernanda Lima', new Date('2026-12-07T05:00:00-03:00')), 'Bom dia, Fernanda!')
+})
+
+test('saudacao usa a hora de Brasília, mesmo com a data em UTC', () => {
+  // 11:30 em UTC = 08:30 em Brasília
+  assert.equal(saudacao('Fernanda Lima', new Date('2026-12-07T11:30:00Z')), 'Bom dia, Fernanda!')
+})
+
+test('saudacao sem nome não deixa vírgula sobrando', () => {
+  const tarde = new Date('2026-12-07T15:00:00-03:00')
+  assert.equal(saudacao('', tarde), 'Boa tarde!')
+  assert.equal(saudacao(undefined, tarde), 'Boa tarde!')
+})
+
+test('primeiraMaiuscula muda só a primeira letra', () => {
+  assert.equal(primeiraMaiuscula('amanhã'), 'Amanhã')
+  assert.equal(primeiraMaiuscula('em 2 dias'), 'Em 2 dias')
+  assert.equal(primeiraMaiuscula(''), '')
+  assert.equal(primeiraMaiuscula(null), '')
+})
+
+test('dataPorExtenso: "de" minúsculo e o dia de Brasília', () => {
+  // Era "Quarta-Feira, 09 De Dezembro De 2026" na tela
+  assert.equal(dataPorExtenso('2026-12-09T12:00:00.000Z'), 'Quarta-feira, 9 de dezembro de 2026')
+  // 23:30 do dia 9 em Brasília; em UTC já é dia 10
+  assert.equal(dataPorExtenso('2026-12-10T02:30:00.000Z'), 'Quarta-feira, 9 de dezembro de 2026')
+  assert.equal(dataPorExtenso('não é data'), '')
+  assert.equal(dataPorExtenso(null), '')
 })

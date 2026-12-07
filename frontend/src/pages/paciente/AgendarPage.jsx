@@ -6,6 +6,8 @@ import { profissionalService } from '../../services/api'
 import { useHorariosDisponiveis, useCriarAgendamento } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import { useTamanhoLetra, PADRAO } from '../../context/TamanhoLetraContext'
+import { formatarReais } from '../../utils/formato'
+import { descreverDia } from '../../utils/agendaGrade'
 
 const TIPOS_SESSAO = [
   { value: 'AVALIACAO_INICIAL', label: 'Avaliação inicial' },
@@ -69,7 +71,8 @@ export default function AgendarPage() {
             </svg>
           </div>
           <h2 className="text-lg font-medium text-gray-900">Consulta agendada!</h2>
-          <p className="text-sm text-gray-500 text-center max-w-xs">Você receberá um e-mail de confirmação e lembretes automáticos antes da sessão.</p>
+          {/* O envio de e-mail e de lembretes ainda é simulado: a tela não promete o que não acontece */}
+          <p className="text-sm text-gray-500 text-center max-w-xs">A consulta já aparece em Minhas consultas. Lá você acompanha a situação dela e pode cancelar, se precisar.</p>
           <button onClick={() => navigate('/paciente/consultas')}
             className="mt-2 px-6 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
             Ver minhas consultas
@@ -115,7 +118,7 @@ export default function AgendarPage() {
                       <p className="text-sm font-medium text-gray-900">{p.usuario?.nome}</p>
                       <p className="text-xs text-gray-400">{p.especialidade?.replace(/_/g,' ')} · CRP {p.crp}</p>
                     </div>
-                    <p className="ml-auto whitespace-nowrap text-sm font-medium text-indigo-600">R$ {Number(p.valorSessao).toFixed(0)}/sessão</p>
+                    <p className="ml-auto whitespace-nowrap text-sm font-medium text-indigo-600">{formatarReais(p.valorSessao)}/sessão</p>
                   </div>
                 </div>
               ))}
@@ -179,12 +182,12 @@ export default function AgendarPage() {
           <h2 className="text-sm font-medium text-gray-900 mb-4">Confirmar agendamento</h2>
           <div className="bg-gray-50 rounded-lg p-4 mb-5 space-y-2">
             <div className="flex justify-between gap-3 text-xs"><span className="text-gray-500">Profissional</span><span className="font-medium text-right">{profissional?.usuario?.nome}</span></div>
-            <div className="flex justify-between gap-3 text-xs"><span className="text-gray-500">Data</span><span className="font-medium text-right">{new Date(data+'T00:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</span></div>
+            <div className="flex justify-between gap-3 text-xs"><span className="text-gray-500">Data</span><span className="font-medium text-right">{descreverDia(data)}</span></div>
             <div className="flex justify-between gap-3 text-xs"><span className="text-gray-500">Horário</span><span className="font-medium text-right">{horario} · {profissional?.duracaoPadrao} min</span></div>
             <div className="flex justify-between gap-3 text-xs"><span className="text-gray-500">Sessão</span><span className="font-medium text-right">{TIPOS_SESSAO.find(t=>t.value===tipoSessao)?.label}</span></div>
             <div className="flex justify-between text-xs pt-2 border-t border-gray-200">
               <span className="text-gray-500 font-medium">Total</span>
-              <span className="text-indigo-600 font-semibold text-sm">R$ {Number(profissional?.valorSessao).toFixed(2)}</span>
+              <span className="text-indigo-600 font-semibold text-sm">{formatarReais(profissional?.valorSessao)}</span>
             </div>
           </div>
           {erro && <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-xs text-red-700 mb-4">{erro}</div>}

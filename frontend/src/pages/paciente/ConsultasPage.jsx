@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useAgendamentos, useCancelarAgendamento } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import { dataPorExtenso } from '../../utils/formato'
 
 const STATUS_LABEL = {
   PENDENTE:   { label: 'Pendente',   cls: 'bg-amber-50 text-amber-700' },
@@ -40,10 +41,6 @@ export default function ConsultasPage() {
     } catch {
       alert('Erro ao cancelar. Tente novamente.')
     }
-  }
-
-  function formatarData(iso) {
-    return new Date(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
   }
 
   function formatarHora(iso) {
@@ -119,8 +116,8 @@ export default function ConsultasPage() {
                     <p className="text-xs text-gray-400 mt-0.5">
                       {TIPO_LABEL[ag.tipoSessao]} · {formatarHora(ag.dataHora)} · {ag.duracaoMin} min
                     </p>
-                    <p className="text-xs text-gray-400 capitalize mt-0.5">
-                      {formatarData(ag.dataHora)}
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      {dataPorExtenso(ag.dataHora)}
                     </p>
                   </div>
 

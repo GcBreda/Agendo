@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import { saudacao, diasAte } from '../../utils/formato'
 
 const STATUS_LABEL = {
   PENDENTE:   { label: 'Pendente',   cls: 'bg-amber-50 text-amber-700' },
@@ -22,16 +23,15 @@ export default function ProfissionalDashboard() {
   const { usuario } = useAuth()
   const { data: agendamentos = [], isLoading } = useAgendamentos()
 
-  const hoje = new Date().toLocaleDateString('pt-BR', { dateStyle: 'short' })
+  const agora = new Date()
 
-  const deHoje = agendamentos.filter(ag => {
-    const d = new Date(ag.dataHora).toLocaleDateString('pt-BR', { dateStyle: 'short' })
-    return d === hoje
-  }).sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora))
+  // "Hoje" pelo calendário de Brasília, o mesmo da Agenda (0 dias de distância = hoje)
+  const deHoje = agendamentos
+    .filter(ag => diasAte(ag.dataHora, agora) === 0)
+    .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora))
 
   const confirmadas = deHoje.filter(a => a.status === 'CONFIRMADO').length
   const realizadas  = agendamentos.filter(a => a.status === 'REALIZADO').length
-  const agora       = new Date()
   const proximas    = agendamentos.filter(a => ['PENDENTE', 'CONFIRMADO'].includes(a.status) && new Date(a.dataHora) >= agora)
 
   // Pacientes únicos
@@ -48,7 +48,7 @@ export default function ProfissionalDashboard() {
       <div className="bg-indigo-600 rounded-xl px-5 py-4 flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="text-sm font-medium text-white">
-            Bom dia, {usuario?.nome?.split(' ')[0]}!
+            {saudacao(usuario?.nome, agora)}
           </p>
           <p className="text-xs text-indigo-200 mt-0.5">
             Você tem <strong className="text-white">{deHoje.length} consulta{deHoje.length !== 1 ? 's' : ''}</strong> hoje · {confirmadas} confirmada{confirmadas !== 1 ? 's' : ''}
@@ -65,7 +65,7 @@ export default function ProfissionalDashboard() {
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 mb-1">Consultas hoje</p>
           <p className="text-2xl font-semibold text-gray-900">{isLoading ? '...' : deHoje.length}</p>
-          <p className="text-xs text-indigo-600 mt-1">{confirmadas} confirmadas</p>
+          <p className="text-xs text-indigo-600 mt-1">{confirmadas} {confirmadas === 1 ? 'confirmada' : 'confirmadas'}</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 mb-1">Próximas</p>
