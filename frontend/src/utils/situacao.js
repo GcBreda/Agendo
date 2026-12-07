@@ -37,3 +37,19 @@ export function podeCancelar(consulta, agora = new Date()) {
 export function podeRegistrarPresenca(consulta, agora = new Date()) {
   return EM_ABERTO.includes(consulta?.status) && comecou(consulta, agora) === true
 }
+
+// Sessões que aconteceram, numa lista de consultas: quantas são e a data da última.
+// Só conta consulta realizada e com horário já passado: futura, cancelada ou com falta não é sessão.
+// (Antes, a tela de Prontuários contava todas e mostrava "última em" com a data de uma consulta futura.)
+export function sessoesRealizadas(consultas, agora = new Date()) {
+  let quantidade = 0
+  let ultima = null
+  for (const consulta of consultas || []) {
+    if (consulta?.status !== 'REALIZADO') continue
+    const data = new Date(consulta.dataHora)
+    if (Number.isNaN(data.getTime()) || data > agora) continue
+    quantidade++
+    if (!ultima || data > ultima) ultima = data
+  }
+  return { quantidade, ultima }
+}

@@ -1,7 +1,7 @@
 // Testes de utils/situacao.js. Rodam com: npm test (dentro de frontend/)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { situacao, podeCancelar, podeRegistrarPresenca } from './situacao.js'
+import { situacao, podeCancelar, podeRegistrarPresenca, sessoesRealizadas } from './situacao.js'
 
 const agora = new Date('2026-12-07T14:30:00-03:00')
 const consulta = (status, dataHora) => ({ status, dataHora })
@@ -43,4 +43,24 @@ test('sem consulta ou com data inválida: nenhuma ação', () => {
   assert.equal(podeCancelar(undefined, agora), false)
   assert.equal(podeCancelar(consulta('PENDENTE', 'não é data'), agora), false)
   assert.equal(podeRegistrarPresenca(consulta('PENDENTE', 'não é data'), agora), false)
+})
+
+test('sessoesRealizadas conta só as realizadas e a última delas', () => {
+  const consultas = [
+    consulta('REALIZADO', '2026-11-30T16:20:00-03:00'),
+    consulta('REALIZADO', '2026-11-23T16:20:00-03:00'),
+    consulta('FALTOU', '2026-12-07T13:50:00-03:00'),     // falta não é sessão
+    consulta('CANCELADO', '2026-12-02T10:00:00-03:00'),  // cancelada não é sessão
+    consulta('CONFIRMADO', '2026-12-08T08:00:00-03:00'), // amanhã: era a "última em 08/12/2026"
+  ]
+  const { quantidade, ultima } = sessoesRealizadas(consultas, agora)
+  assert.equal(quantidade, 2)
+  assert.equal(ultima.toISOString(), new Date('2026-11-30T16:20:00-03:00').toISOString())
+})
+
+test('sessoesRealizadas sem sessão: 0 e sem data', () => {
+  assert.deepEqual(sessoesRealizadas([], agora), { quantidade: 0, ultima: null })
+  assert.deepEqual(sessoesRealizadas(undefined, agora), { quantidade: 0, ultima: null })
+  // realizada com data no futuro (dado errado) também não conta
+  assert.deepEqual(sessoesRealizadas([consulta('REALIZADO', '2026-12-20T10:00:00-03:00')], agora), { quantidade: 0, ultima: null })
 })
