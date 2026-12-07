@@ -1,5 +1,6 @@
-// Janela que abre ao tocar numa consulta da grade: o resumo da consulta e as ações que já existiam
-// na lista (marcar como realizada e cancelar).
+// Janela que abre ao tocar numa consulta da grade: o resumo da consulta e o que dá para fazer com ela.
+// Antes do horário: cancelar. Depois do horário: registrar se o paciente compareceu ou faltou.
+// Realizada, falta e cancelada não têm mais ação.
 //
 // Segue o mesmo jeito da janela do tutorial (TutorialComoUsar.jsx):
 // - é desenhada fora do #root (createPortal), e o #root fica "inert" enquanto ela está aberta:
@@ -11,7 +12,7 @@ import { createPortal } from 'react-dom'
 import { paraHora, descreverDia } from '../../utils/agendaGrade'
 import { formatarReais } from '../../utils/formato'
 
-export default function JanelaConsulta({ consulta, rotulos, podeRealizar, podeCancelar, ocupado, onRealizar, onCancelar, onFechar }) {
+export default function JanelaConsulta({ consulta, rotulos, podeRegistrar, podeCancelar, ocupado, onCompareceu, onFaltou, onCancelar, onFechar }) {
   const fecharRef = useRef(null)
 
   // Ao abrir: a página fica inerte e o foco vai para "Fechar". Ao fechar: tudo volta como estava.
@@ -51,8 +52,8 @@ export default function JanelaConsulta({ consulta, rotulos, podeRealizar, podeCa
             <h2 id="janela-consulta-titulo" className="text-base font-semibold text-gray-900 break-words">
               {consulta.paciente?.usuario?.nome}
             </h2>
-            <span className={`inline-block mt-1 text-xs px-2.5 py-1 rounded-full font-medium ${status.cls}`}>
-              {status.label}
+            <span className={`inline-block mt-1 text-xs px-2.5 py-1 rounded-full font-medium ${status.etiqueta}`}>
+              {status.nome}
             </span>
           </div>
           <button ref={fecharRef} type="button" onClick={onFechar} aria-label="Fechar" title="Fechar"
@@ -73,20 +74,30 @@ export default function JanelaConsulta({ consulta, rotulos, podeRealizar, podeCa
           ))}
         </dl>
 
-        {(podeRealizar || podeCancelar) && (
-          <div className="px-5 pb-5 pt-1 flex flex-col gap-2 sm:flex-row">
-            {podeRealizar && (
-              <button type="button" onClick={onRealizar} disabled={ocupado}
+        {/* Depois do horário: a pergunta da presença, com as duas respostas */}
+        {podeRegistrar && (
+          <div className="px-5 pb-5 pt-1">
+            <p id="janela-consulta-presenca" className="text-sm font-medium text-gray-900 mb-2">O paciente compareceu?</p>
+            <div role="group" aria-labelledby="janela-consulta-presenca" className="flex flex-col gap-2 sm:flex-row">
+              <button type="button" onClick={onCompareceu} disabled={ocupado}
                 className="min-h-[44px] flex-1 text-sm font-medium text-green-700 border border-green-200 rounded-lg hover:bg-green-50 disabled:opacity-50">
-                Marcar como realizada
+                Compareceu
               </button>
-            )}
-            {podeCancelar && (
-              <button type="button" onClick={onCancelar} disabled={ocupado}
-                className="min-h-[44px] flex-1 text-sm font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 disabled:opacity-50">
-                Cancelar consulta
+              <button type="button" onClick={onFaltou} disabled={ocupado}
+                className="min-h-[44px] flex-1 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50">
+                Faltou
               </button>
-            )}
+            </div>
+          </div>
+        )}
+
+        {/* Antes do horário: dá para cancelar */}
+        {podeCancelar && (
+          <div className="px-5 pb-5 pt-1">
+            <button type="button" onClick={onCancelar} disabled={ocupado}
+              className="min-h-[44px] w-full text-sm font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 disabled:opacity-50">
+              Cancelar consulta
+            </button>
           </div>
         )}
       </div>

@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import { dataPorExtenso } from '../../utils/formato'
+import { situacao } from '../../utils/situacao'
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -46,12 +47,8 @@ function ModalSessao({ agendamento, onClose }) {
             </div>
             <div className="flex justify-between gap-3 text-xs">
               <span className="text-gray-500">Status</span>
-              <span className={`font-medium text-right ${
-                agendamento.status === 'REALIZADO' ? 'text-green-600' :
-                agendamento.status === 'CANCELADO' ? 'text-red-500' : 'text-gray-900'
-              }`}>
-                {agendamento.status === 'REALIZADO' ? 'Realizada' :
-                 agendamento.status === 'CANCELADO' ? 'Cancelada' : agendamento.status}
+              <span className={`font-medium text-right px-2 py-0.5 rounded-full ${situacao(agendamento.status).etiqueta}`}>
+                {situacao(agendamento.status).nome}
               </span>
             </div>
           </div>
@@ -93,7 +90,7 @@ export default function HistoricoPage() {
   const [busca,          setBusca]          = useState('')
 
   const historico = agendamentos
-    .filter(ag => ['REALIZADO', 'CANCELADO'].includes(ag.status))
+    .filter(ag => ['REALIZADO', 'FALTOU', 'CANCELADO'].includes(ag.status))
     .filter(ag => filtroStatus === 'todos' || ag.status === filtroStatus)
     .filter(ag => {
       if (!busca) return true
@@ -103,6 +100,7 @@ export default function HistoricoPage() {
     .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora))
 
   const realizadas = agendamentos.filter(a => a.status === 'REALIZADO').length
+  const faltas     = agendamentos.filter(a => a.status === 'FALTOU').length
   const canceladas = agendamentos.filter(a => a.status === 'CANCELADO').length
 
   // Agrupa por mês/ano
@@ -122,14 +120,18 @@ export default function HistoricoPage() {
       )}
 
       {/* Métricas */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 mb-1">Total de sessões</p>
-          <p className="text-2xl font-semibold text-gray-900">{isLoading ? '...' : realizadas + canceladas}</p>
+          <p className="text-2xl font-semibold text-gray-900">{isLoading ? '...' : realizadas + faltas + canceladas}</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 mb-1">Realizadas</p>
           <p className="text-2xl font-semibold text-green-600">{isLoading ? '...' : realizadas}</p>
+        </div>
+        <div className="bg-white border border-gray-200 rounded-xl p-4">
+          <p className="text-xs text-gray-400 mb-1">Faltas</p>
+          <p className="text-2xl font-semibold text-gray-700">{isLoading ? '...' : faltas}</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 mb-1">Canceladas</p>
@@ -149,6 +151,7 @@ export default function HistoricoPage() {
           {[
             { id: 'todos',     label: 'Todas' },
             { id: 'REALIZADO', label: 'Realizadas' },
+            { id: 'FALTOU',    label: 'Faltas' },
             { id: 'CANCELADO', label: 'Canceladas' },
           ].map(f => (
             <button key={f.id} onClick={() => setFiltroStatus(f.id)}
@@ -193,9 +196,7 @@ export default function HistoricoPage() {
                   </div>
 
                   {/* Barra */}
-                  <div className={`w-1 h-10 rounded-full flex-shrink-0 ${
-                    ag.status === 'REALIZADO' ? 'bg-green-400' : 'bg-red-300'
-                  }`}/>
+                  <div className={`w-1 h-10 rounded-full flex-shrink-0 ${situacao(ag.status).barra}`}/>
 
                   {/* Info */}
                   <div className="flex-1 min-w-[10rem] md:min-w-0">
@@ -209,10 +210,8 @@ export default function HistoricoPage() {
 
                   {/* Status + ação */}
                   <div className="ml-auto flex items-center gap-2 flex-shrink-0">
-                    <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                      ag.status === 'REALIZADO' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'
-                    }`}>
-                      {ag.status === 'REALIZADO' ? 'Realizada' : 'Cancelada'}
+                    <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${situacao(ag.status).etiqueta}`}>
+                      {situacao(ag.status).nome}
                     </span>
                     {ag.status === 'REALIZADO' && (
                       <button onClick={() => setSessaoModal(ag)}

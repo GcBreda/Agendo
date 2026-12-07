@@ -41,28 +41,43 @@ export function useCriarAgendamento() {
   })
 }
 
-// ── Cancela um agendamento ───────────────────────────────────
+// ── Cancela um agendamento (antes do horário) ────────────────
+// onSettled: atualiza a lista mesmo quando o servidor recusa. Se a consulta mudou
+// em outra tela (por exemplo, já foi registrada), a lista passa a mostrar como ela está.
 export function useCancelarAgendamento() {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (id) => agendamentoService.cancelar(id),
-    onSuccess: () => {
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['agendamentos'] })
       queryClient.invalidateQueries({ queryKey: ['resumo-financeiro'] }) // cancelada entra no resumo
     }
   })
 }
 
-// ── Marca um agendamento como realizado (profissional) ───────
+// ── Paciente compareceu: marca como realizada (profissional, depois do horário) ──
 export function useRealizarAgendamento() {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (id) => agendamentoService.realizar(id),
-    onSuccess: () => {
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['agendamentos'] })
       queryClient.invalidateQueries({ queryKey: ['resumo-financeiro'] }) // realizada soma no resumo
+    }
+  })
+}
+
+// ── Paciente faltou (profissional, depois do horário) ────────
+// A falta não entra no resumo financeiro: ele soma só as realizadas e conta as canceladas.
+export function useRegistrarFalta() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id) => agendamentoService.registrarFalta(id),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['agendamentos'] })
     }
   })
 }

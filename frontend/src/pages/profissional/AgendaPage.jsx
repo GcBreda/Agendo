@@ -2,23 +2,19 @@
 // - Dia e Semana: grade de horários no jeito do Google Agenda (components/agenda/GradeAgenda.jsx);
 // - Lista: as consultas da semana uma embaixo da outra, inclusive as canceladas.
 // As datas são as de Brasília (utils/agendaGrade.js), e não as do relógio do computador.
+// Antes do horário de uma consulta dá para cancelar; depois, o profissional registra se o paciente
+// compareceu ou faltou (regras em utils/situacao.js, as mesmas do servidor).
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { useAgendamentos, useCancelarAgendamento, useRealizarAgendamento } from '../../hooks/useAgendamentos'
+import { useAgendamentos, useCancelarAgendamento, useRealizarAgendamento, useRegistrarFalta } from '../../hooks/useAgendamentos'
 import { useMeusHorarios } from '../../hooks/useMeusHorarios'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import GradeAgenda, { ESTILO_DO_BLOCO } from '../../components/agenda/GradeAgenda'
 import JanelaConsulta from '../../components/agenda/JanelaConsulta'
 import { emBrasilia, semanaDe, somarDias, paraBloco, paraHora, descreverPeriodo, descreverDia, diaDaSemana } from '../../utils/agendaGrade'
+import { situacao, podeCancelar, podeRegistrarPresenca } from '../../utils/situacao'
 
 const SIGLAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
-
-const STATUS_LABEL = {
-  PENDENTE:   { label: 'Pendente',   cls: 'bg-amber-50 text-amber-700',   bar: 'bg-amber-400' },
-  CONFIRMADO: { label: 'Confirmada', cls: 'bg-indigo-50 text-indigo-700', bar: 'bg-indigo-500' },
-  REALIZADO:  { label: 'Realizada',  cls: 'bg-green-50 text-green-700',   bar: 'bg-green-500' },
-  CANCELADO:  { label: 'Cancelada',  cls: 'bg-red-50 text-red-600',       bar: 'bg-red-400' },
-}
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -41,6 +37,7 @@ export default function AgendaPage() {
   const { data: horarios } = useMeusHorarios()
   const { mutateAsync: cancelar, isPending: cancelando } = useCancelarAgendamento()
   const { mutateAsync: realizar, isPending: realizando } = useRealizarAgendamento()
+  const { mutateAsync: faltar,   isPending: faltando }   = useRegistrarFalta()
 
   // Relógio de Brasília, atualizado a cada minuto para a linha vermelha do "agora" andar
   const [agora, setAgora] = useState(() => new Date())
@@ -66,6 +63,7 @@ export default function AgendaPage() {
   const noPeriodo     = blocos.filter(b => periodo.includes(b.dia))
   const qtdAtivas     = noPeriodo.filter(b => b.status !== 'CANCELADO').length
   const qtdCanceladas = noPeriodo.length - qtdAtivas
+  const qtdSemRegistro = noPeriodo.filter(b => podeRegistrarPresenca(b, agora)).length // já passaram, sem presença
 
   const passo = visao === 'dia' ? 1 : 7
   const titulo = visao === 'dia' ? descreverDia(dia) : descreverPeriodo(semana[0], semana[6])
@@ -73,23 +71,25 @@ export default function AgendaPage() {
   // Nomes que a grade e a janela mostram (os mesmos da Lista)
   const rotulos = {
     tipo:   b => TIPO_LABEL[b.tipoSessao] || 'Consulta',
-    status: b => STATUS_LABEL[b.status] || STATUS_LABEL.PENDENTE,
+    status: b => situacao(b.status),
   }
 
-  const podeCancelar = b => ['PENDENTE', 'CONFIRMADO'].includes(b.status)
-  const podeRealizar = b => podeCancelar(b) && new Date(b.dataHora) <= agora
+  const ocupado = cancelando || realizando || faltando
 
-  async function handleCancelar(id) {
-    if (!window.confirm('Deseja cancelar esta consulta?')) return
-    try { await cancelar(id); setAberta(null) }
-    catch { alert('Erro ao cancelar. Tente novamente.') }
+  // Pede confirmação, grava e fecha a janela. Se o servidor recusar, mostra o motivo que ele deu
+  // (as mensagens dele são genéricas, como "Esta consulta já foi registrada ou cancelada.").
+  async function mudar(acao, pergunta, erroPadrao) {
+    if (!window.confirm(pergunta)) return
+    try { await acao(); setAberta(null) }
+    catch (err) { alert(err.response?.data?.error || erroPadrao) }
   }
 
-  async function handleRealizar(id) {
-    if (!window.confirm('Marcar esta consulta como realizada?')) return
-    try { await realizar(id); setAberta(null) }
-    catch { alert('Erro ao marcar como realizada. Tente novamente.') }
-  }
+  const nomeDe = b => b.paciente?.usuario?.nome || 'o paciente'
+  const FINAL = 'Depois de registrado, não dá para mudar.'
+
+  const handleCancelar  = b => mudar(() => cancelar(b.id), 'Deseja cancelar esta consulta?', 'Erro ao cancelar. Tente novamente.')
+  const handleCompareceu = b => mudar(() => realizar(b.id), `Registrar que ${nomeDe(b)} compareceu à consulta? ${FINAL}`, 'Erro ao registrar. Tente novamente.')
+  const handleFaltou    = b => mudar(() => faltar(b.id), `Registrar que ${nomeDe(b)} faltou à consulta? ${FINAL}`, 'Erro ao registrar. Tente novamente.')
 
   const botaoNav = 'w-11 h-11 md:w-9 md:h-9 flex items-center justify-center border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500'
 
@@ -103,6 +103,9 @@ export default function AgendaPage() {
           <p className="text-xs text-gray-500 mt-0.5">
             {isLoading ? 'Carregando...' : `${plural(qtdAtivas, 'consulta', 'consultas')} ${visao === 'dia' ? 'neste dia' : 'nesta semana'}`}
             {!isLoading && qtdCanceladas > 0 && ` e ${plural(qtdCanceladas, 'cancelada', 'canceladas')}`}
+            {!isLoading && qtdSemRegistro > 0 && (
+              <span className="text-amber-700"> · {plural(qtdSemRegistro, 'aguarda', 'aguardam')} o registro de presença</span>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -157,9 +160,9 @@ export default function AgendaPage() {
       {visao !== 'lista' && (
         <>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
-            {['PENDENTE', 'CONFIRMADO', 'REALIZADO'].map(s => (
+            {['PENDENTE', 'CONFIRMADO', 'REALIZADO', 'FALTOU'].map(s => (
               <span key={s} className="flex items-center gap-1.5">
-                <span className={`w-3 h-3 rounded-sm border-l-4 ${ESTILO_DO_BLOCO[s]}`} />{STATUS_LABEL[s].label}
+                <span className={`w-3 h-3 rounded-sm border-l-4 ${ESTILO_DO_BLOCO[s]}`} />{situacao(s).nome}
               </span>
             ))}
             <span className="flex items-center gap-1.5">
@@ -207,11 +210,11 @@ export default function AgendaPage() {
                     </div>
 
                     {consultasDoDia.map(b => {
-                      const status = STATUS_LABEL[b.status] || STATUS_LABEL.PENDENTE
+                      const status = situacao(b.status)
                       return (
                         <div key={b.id} className="px-5 py-3.5 flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-2">
                           <span className="text-xs text-gray-500 w-10 text-right flex-shrink-0">{paraHora(b.inicio)}</span>
-                          <div className={`w-1 h-10 rounded-full flex-shrink-0 ${status.bar}`}/>
+                          <div className={`w-1 h-10 rounded-full flex-shrink-0 ${status.barra}`}/>
                           <div className="flex-1 min-w-[10rem] md:min-w-0">
                             <p className={`text-sm font-medium text-gray-900 break-words ${b.status === 'CANCELADO' ? 'line-through opacity-60' : ''}`}>
                               {b.paciente?.usuario?.nome}
@@ -219,15 +222,21 @@ export default function AgendaPage() {
                             <p className="text-xs text-gray-500 mt-0.5">{rotulos.tipo(b)} · {b.fim - b.inicio} min</p>
                           </div>
                           <div className="ml-auto flex items-center gap-2 flex-shrink-0">
-                            <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${status.cls}`}>{status.label}</span>
-                            {podeRealizar(b) && (
-                              <button type="button" onClick={() => handleRealizar(b.id)} disabled={realizando}
-                                className="min-h-[44px] md:min-h-[32px] text-xs text-green-600 border border-green-200 px-2.5 rounded-lg hover:bg-green-50 disabled:opacity-50">
-                                Realizada
-                              </button>
+                            <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${status.etiqueta}`}>{status.nome}</span>
+                            {podeRegistrarPresenca(b, agora) && (
+                              <>
+                                <button type="button" onClick={() => handleCompareceu(b)} disabled={ocupado}
+                                  className="min-h-[44px] md:min-h-[32px] text-xs text-green-700 border border-green-200 px-2.5 rounded-lg hover:bg-green-50 disabled:opacity-50">
+                                  Compareceu
+                                </button>
+                                <button type="button" onClick={() => handleFaltou(b)} disabled={ocupado}
+                                  className="min-h-[44px] md:min-h-[32px] text-xs text-gray-700 border border-gray-300 px-2.5 rounded-lg hover:bg-gray-100 disabled:opacity-50">
+                                  Faltou
+                                </button>
+                              </>
                             )}
-                            {podeCancelar(b) && (
-                              <button type="button" onClick={() => handleCancelar(b.id)} disabled={cancelando}
+                            {podeCancelar(b, agora) && (
+                              <button type="button" onClick={() => handleCancelar(b)} disabled={ocupado}
                                 className="min-h-[44px] md:min-h-[32px] text-xs text-red-500 border border-red-200 px-2.5 rounded-lg hover:bg-red-50 disabled:opacity-50">
                                 Cancelar
                               </button>
@@ -248,11 +257,12 @@ export default function AgendaPage() {
         <JanelaConsulta
           consulta={aberta}
           rotulos={rotulos}
-          podeRealizar={podeRealizar(aberta)}
-          podeCancelar={podeCancelar(aberta)}
-          ocupado={cancelando || realizando}
-          onRealizar={() => handleRealizar(aberta.id)}
-          onCancelar={() => handleCancelar(aberta.id)}
+          podeRegistrar={podeRegistrarPresenca(aberta, agora)}
+          podeCancelar={podeCancelar(aberta, agora)}
+          ocupado={ocupado}
+          onCompareceu={() => handleCompareceu(aberta)}
+          onFaltou={() => handleFaltou(aberta)}
+          onCancelar={() => handleCancelar(aberta)}
           onFechar={fecharJanela}
         />
       )}

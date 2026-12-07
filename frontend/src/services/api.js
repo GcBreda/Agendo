@@ -87,7 +87,8 @@ export const agendamentoService = {
   disponiveis:          (params) => api.get('/agendamentos/disponiveis', { params }),
   criar:                (dados)  => api.post('/agendamentos', dados),
   cancelar:             (id)     => api.patch(`/agendamentos/${id}/cancelar`),
-  realizar:             (id)     => api.patch(`/agendamentos/${id}/realizar`)
+  realizar:             (id)     => api.patch(`/agendamentos/${id}/realizar`),
+  registrarFalta:       (id)     => api.patch(`/agendamentos/${id}/falta`)
 }
 
 export const prontuarioService = {

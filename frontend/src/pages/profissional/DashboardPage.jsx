@@ -4,13 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import { saudacao, diasAte } from '../../utils/formato'
-
-const STATUS_LABEL = {
-  PENDENTE:   { label: 'Pendente',   cls: 'bg-amber-50 text-amber-700' },
-  CONFIRMADO: { label: 'Confirmada', cls: 'bg-indigo-50 text-indigo-700' },
-  REALIZADO:  { label: 'Realizada',  cls: 'bg-green-50 text-green-700' },
-  CANCELADO:  { label: 'Cancelada',  cls: 'bg-red-50 text-red-600' },
-}
+import { situacao } from '../../utils/situacao'
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -102,25 +96,21 @@ export default function ProfissionalDashboard() {
           ) : (
             <div className="divide-y divide-gray-100">
               {deHoje.map(ag => {
-                const status = STATUS_LABEL[ag.status] || STATUS_LABEL.PENDENTE
+                const status = situacao(ag.status)
                 return (
                   <div key={ag.id} className="px-5 py-3.5 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-2">
                     <span className="text-xs text-gray-400 w-10 text-right flex-shrink-0">
                       {formatarHora(ag.dataHora)}
                     </span>
-                    <div className={`w-1 h-10 rounded-full flex-shrink-0 ${
-                      ag.status === 'CONFIRMADO' ? 'bg-indigo-500' :
-                      ag.status === 'REALIZADO'  ? 'bg-green-500'  :
-                      ag.status === 'CANCELADO'  ? 'bg-red-400'    : 'bg-amber-400'
-                    }`}/>
+                    <div className={`w-1 h-10 rounded-full flex-shrink-0 ${status.barra}`}/>
                     <div className="flex-1 min-w-[10rem] md:min-w-0">
                       <p className="text-sm font-medium text-gray-900 truncate">
                         {ag.paciente?.usuario?.nome}
                       </p>
                       <p className="text-xs text-gray-400">{TIPO_LABEL[ag.tipoSessao]} · {ag.duracaoMin} min</p>
                     </div>
-                    <span className={`ml-auto text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0 ${status.cls}`}>
-                      {status.label}
+                    <span className={`ml-auto text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0 ${status.etiqueta}`}>
+                      {status.nome}
                     </span>
                   </div>
                 )

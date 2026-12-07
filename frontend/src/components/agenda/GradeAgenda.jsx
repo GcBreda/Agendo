@@ -15,6 +15,7 @@ export const ESTILO_DO_BLOCO = {
   PENDENTE:   'bg-amber-50 text-amber-800 border-amber-400',
   CONFIRMADO: 'bg-indigo-50 text-indigo-800 border-indigo-500',
   REALIZADO:  'bg-green-50 text-green-700 border-green-500',
+  FALTOU:     'bg-gray-100 text-gray-700 border-gray-400',
 }
 
 export default function GradeAgenda({ dias, blocos, faixas, hoje, agoraMin, rotulos, onAbrir, onEscolherDia }) {
@@ -86,7 +87,7 @@ export default function GradeAgenda({ dias, blocos, faixas, hoje, agoraMin, rotu
               {/* Consultas: a altura do bloco é a duração; as que se sobrepõem dividem a largura */}
               {organizarDia(blocosVisiveis.filter(b => b.dia === dia)).map(b => (
                 <button key={b.id} type="button" onClick={() => onAbrir(b)}
-                  aria-label={`${paraHora(b.inicio)} às ${paraHora(b.fim)}, ${b.paciente?.usuario?.nome}, ${rotulos.tipo(b)}, ${rotulos.status(b).label}`}
+                  aria-label={`${paraHora(b.inicio)} às ${paraHora(b.fim)}, ${b.paciente?.usuario?.nome}, ${rotulos.tipo(b)}, ${rotulos.status(b).nome}`}
                   className={`absolute z-[1] flex flex-col overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-left
                     hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
                     ${ESTILO_DO_BLOCO[b.status] || ESTILO_DO_BLOCO.PENDENTE}`}

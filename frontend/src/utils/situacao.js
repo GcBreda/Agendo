@@ -1,0 +1,39 @@
+// Situação de uma consulta: o nome que aparece na tela, as cores e o que ainda dá para fazer com ela.
+// Fica num lugar só para todas as telas mostrarem igual (antes cada tela tinha a sua cópia).
+//
+// "etiqueta" é o selo com o nome da situação; "barra", a faixa fina colorida ao lado da consulta nas listas.
+// As cores usadas aqui já têm versão no tema escuro (tema-escuro.css).
+
+export const SITUACOES = {
+  PENDENTE:   { nome: 'Pendente',   etiqueta: 'bg-amber-50 text-amber-700',   barra: 'bg-amber-400' },
+  CONFIRMADO: { nome: 'Confirmada', etiqueta: 'bg-indigo-50 text-indigo-700', barra: 'bg-indigo-500' },
+  REALIZADO:  { nome: 'Realizada',  etiqueta: 'bg-green-50 text-green-700',   barra: 'bg-green-500' },
+  FALTOU:     { nome: 'Faltou',     etiqueta: 'bg-gray-100 text-gray-700',    barra: 'bg-gray-400' },
+  CANCELADO:  { nome: 'Cancelada',  etiqueta: 'bg-red-50 text-red-600',       barra: 'bg-red-400' },
+  REMARCADO:  { nome: 'Remarcada',  etiqueta: 'bg-gray-100 text-gray-500',    barra: 'bg-gray-300' },
+}
+
+export function situacao(status) {
+  return SITUACOES[status] || SITUACOES.PENDENTE
+}
+
+// Pendente ou confirmada: ainda não teve desfecho. Realizada, falta e cancelada são finais.
+const EM_ABERTO = ['PENDENTE', 'CONFIRMADO']
+
+// true depois do horário de início; data inválida → null
+function comecou(consulta, agora) {
+  const inicio = new Date(consulta?.dataHora)
+  if (Number.isNaN(inicio.getTime())) return null
+  return inicio <= agora
+}
+
+// As mesmas regras do servidor (backend/src/controllers/agendamento.controller.js):
+// antes do horário de início, o paciente ou o profissional podem cancelar;
+// depois, não se cancela mais: o profissional registra se o paciente compareceu ou faltou.
+export function podeCancelar(consulta, agora = new Date()) {
+  return EM_ABERTO.includes(consulta?.status) && comecou(consulta, agora) === false
+}
+
+export function podeRegistrarPresenca(consulta, agora = new Date()) {
+  return EM_ABERTO.includes(consulta?.status) && comecou(consulta, agora) === true
+}
