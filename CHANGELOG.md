@@ -4,7 +4,7 @@ Mudanças do Agendô por semana, da mais recente para a mais antiga. Cada semana
 
 ## Semana de 1 a 8 de dezembro de 2026
 
-Branch `semana/2026-12-07`, a partir da `teste/implementacoes`. Ainda não está na `main`.
+Branch `semana/2026-12-07`, a partir da `teste/implementacoes`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`.
 
 Relatório completo: [`docs/semanas/2026-12-07.md`](docs/semanas/2026-12-07.md).
 
