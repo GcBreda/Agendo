@@ -147,7 +147,9 @@ export default function HistoricoPage() {
           placeholder="Buscar por profissional ou tipo..."
           className="md:flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
         />
-        <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
+        {/* Celular: 2 por linha. Com a aba Faltas, as 4 numa linha só passavam da tela em 320 px
+            (e em 390 px com a letra maior). A partir de 640 px, uma linha só. */}
+        <div className="grid grid-cols-2 sm:flex gap-1 bg-gray-100 rounded-lg p-1">
           {[
             { id: 'todos',     label: 'Todas' },
             { id: 'REALIZADO', label: 'Realizadas' },
