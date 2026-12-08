@@ -105,6 +105,11 @@ export const profissionalService = {
   salvarMeusHorarios: (dados) => api.put('/profissionais/me/horarios', dados)
 }
 
+export const pacienteService = {
+  // Cadastro do paciente logado: telefone e plano de saúde (o servidor sabe quem é pelo token)
+  meuCadastro: () => api.get('/pacientes/me')
+}
+
 export const financeiroService = {
   // Totais de cada mês do ano, do profissional logado (sem dado de paciente)
   resumo: (ano) => api.get('/financeiro/resumo', { params: { ano } })
