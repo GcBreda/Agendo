@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import { saudacao, diasAte } from '../../utils/formato'
-import { situacao } from '../../utils/situacao'
+import { situacao, proximasConsultas } from '../../utils/situacao'
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -26,7 +26,7 @@ export default function ProfissionalDashboard() {
 
   const confirmadas = deHoje.filter(a => a.status === 'CONFIRMADO').length
   const realizadas  = agendamentos.filter(a => a.status === 'REALIZADO').length
-  const proximas    = agendamentos.filter(a => ['PENDENTE', 'CONFIRMADO'].includes(a.status) && new Date(a.dataHora) >= agora)
+  const proximas    = proximasConsultas(agendamentos, agora) // da mais perto para a mais longe
 
   // Pacientes únicos
   const pacientesUnicos = [...new Set(agendamentos.map(a => a.pacienteId))].length

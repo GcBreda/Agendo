@@ -38,6 +38,15 @@ export function podeRegistrarPresenca(consulta, agora = new Date()) {
   return EM_ABERTO.includes(consulta?.status) && comecou(consulta, agora) === true
 }
 
+// Próximas consultas: em aberto e ainda sem começar, da mais perto para a mais longe.
+// A API manda da mais nova para a mais antiga; sem ordenar, o painel do profissional
+// mostrava as mais distantes (18/12, 17/12...) no lugar das de hoje.
+export function proximasConsultas(consultas, agora = new Date()) {
+  return (consultas || [])
+    .filter(consulta => podeCancelar(consulta, agora))
+    .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora))
+}
+
 // Sessões que aconteceram, numa lista de consultas: quantas são e a data da última.
 // Só conta consulta realizada e com horário já passado: futura, cancelada ou com falta não é sessão.
 // (Antes, a tela de Prontuários contava todas e mostrava "última em" com a data de uma consulta futura.)

@@ -1,7 +1,7 @@
 // Testes de utils/situacao.js. Rodam com: npm test (dentro de frontend/)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { situacao, podeCancelar, podeRegistrarPresenca, sessoesRealizadas } from './situacao.js'
+import { situacao, podeCancelar, podeRegistrarPresenca, sessoesRealizadas, proximasConsultas } from './situacao.js'
 
 const agora = new Date('2026-12-07T14:30:00-03:00')
 const consulta = (status, dataHora) => ({ status, dataHora })
@@ -63,4 +63,19 @@ test('sessoesRealizadas sem sessão: 0 e sem data', () => {
   assert.deepEqual(sessoesRealizadas(undefined, agora), { quantidade: 0, ultima: null })
   // realizada com data no futuro (dado errado) também não conta
   assert.deepEqual(sessoesRealizadas([consulta('REALIZADO', '2026-12-20T10:00:00-03:00')], agora), { quantidade: 0, ultima: null })
+})
+
+test('proximasConsultas: só as que ainda não começaram, da mais perto para a mais longe', () => {
+  // na ordem em que a API manda: da mais nova para a mais antiga
+  const daApi = [
+    consulta('PENDENTE',   '2026-12-18T15:30:00-03:00'),
+    consulta('CONFIRMADO', '2026-12-09T09:40:00-03:00'),
+    consulta('CANCELADO',  '2026-12-07T16:00:00-03:00'), // cancelada não é próxima
+    consulta('CONFIRMADO', '2026-12-07T15:00:00-03:00'),
+    consulta('PENDENTE',   '2026-12-07T13:00:00-03:00'), // já começou: espera o registro de presença
+    consulta('REALIZADO',  '2026-12-04T10:00:00-03:00'),
+  ]
+  assert.deepEqual(proximasConsultas(daApi, agora).map(c => c.dataHora),
+    ['2026-12-07T15:00:00-03:00', '2026-12-09T09:40:00-03:00', '2026-12-18T15:30:00-03:00'])
+  assert.deepEqual(proximasConsultas(undefined, agora), [])
 })
