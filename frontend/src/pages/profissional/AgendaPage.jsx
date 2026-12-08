@@ -6,6 +6,7 @@
 // compareceu ou faltou (regras em utils/situacao.js, as mesmas do servidor).
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useAgendamentos, useCancelarAgendamento, useRealizarAgendamento, useRegistrarFalta } from '../../hooks/useAgendamentos'
 import { useMeusHorarios } from '../../hooks/useMeusHorarios'
 import DashboardLayout from '../../components/layout/DashboardLayout'
@@ -27,8 +28,10 @@ const VISOES = [['dia', 'Dia'], ['semana', 'Semana'], ['lista', 'Lista']]
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 
-// No celular começa no dia; do tablet para cima, na semana, como no Google Agenda
-function visaoInicial() {
+// No celular começa no dia; do tablet para cima, na semana, como no Google Agenda.
+// Quem chega pelo "Registrar presença" da Visão geral abre na Lista, onde ficam os botões.
+function visaoInicial(pedida) {
+  if (VISOES.some(([v]) => v === pedida)) return pedida
   return window.matchMedia?.('(min-width: 768px)').matches ? 'semana' : 'dia'
 }
 
@@ -48,7 +51,8 @@ export default function AgendaPage() {
   const { dia: hoje, minutos: agoraMin } = emBrasilia(agora)
 
   const [dia, setDia]       = useState(hoje)        // dia escolhido, no formato AAAA-MM-DD
-  const [visao, setVisao]   = useState(visaoInicial)
+  const pedida = useLocation().state?.visao
+  const [visao, setVisao]   = useState(() => visaoInicial(pedida))
   const [aberta, setAberta] = useState(null)        // consulta aberta na janela de detalhes
   // useCallback: a mesma função a cada renderização (o relógio renderiza a página a cada minuto),
   // para a janela não refazer o efeito da tecla Esc sem necessidade
@@ -70,8 +74,9 @@ export default function AgendaPage() {
 
   // Nomes que a grade e a janela mostram (os mesmos da Lista)
   const rotulos = {
-    tipo:   b => TIPO_LABEL[b.tipoSessao] || 'Consulta',
-    status: b => situacao(b.status),
+    tipo:    b => TIPO_LABEL[b.tipoSessao] || 'Consulta',
+    status:  b => situacao(b.status),
+    aguarda: b => podeRegistrarPresenca(b, agora), // já começou e ainda não tem presença registrada
   }
 
   const ocupado = cancelando || realizando || faltando
@@ -168,6 +173,11 @@ export default function AgendaPage() {
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-gray-50 border border-gray-200" />Fora do expediente
             </span>
+            {qtdSemRegistro > 0 && (
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-amber-500" />Aguarda o registro de presença
+              </span>
+            )}
             {qtdCanceladas > 0 && <span>Canceladas aparecem na Lista.</span>}
           </div>
 

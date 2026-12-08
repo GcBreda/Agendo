@@ -85,9 +85,13 @@ export default function GradeAgenda({ dias, blocos, faixas, hoje, agoraMin, rotu
               ))}
 
               {/* Consultas: a altura do bloco é a duração; as que se sobrepõem dividem a largura */}
-              {organizarDia(blocosVisiveis.filter(b => b.dia === dia)).map(b => (
+              {/* Consulta que já começou e ainda não tem presença registrada: ponto âmbar e
+                  "Registrar presença" no lugar do horário (que a posição na grade já mostra). */}
+              {organizarDia(blocosVisiveis.filter(b => b.dia === dia)).map(b => {
+                const aguarda = !!rotulos.aguarda?.(b)
+                return (
                 <button key={b.id} type="button" onClick={() => onAbrir(b)}
-                  aria-label={`${paraHora(b.inicio)} às ${paraHora(b.fim)}, ${b.paciente?.usuario?.nome}, ${rotulos.tipo(b)}, ${rotulos.status(b).nome}`}
+                  aria-label={`${paraHora(b.inicio)} às ${paraHora(b.fim)}, ${b.paciente?.usuario?.nome}, ${rotulos.tipo(b)}, ${rotulos.status(b).nome}${aguarda ? ', aguarda o registro de presença' : ''}`}
                   className={`absolute z-[1] flex flex-col overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-left
                     hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
                     ${ESTILO_DO_BLOCO[b.status] || ESTILO_DO_BLOCO.PENDENTE}`}
@@ -97,10 +101,14 @@ export default function GradeAgenda({ dias, blocos, faixas, hoje, agoraMin, rotu
                     left: `calc(${(b.coluna / b.colunas) * 100}% + 2px)`,
                     width: `calc(${100 / b.colunas}% - 4px)`,
                   }}>
-                  <span className="truncate text-xs leading-4 font-semibold">{b.paciente?.usuario?.nome}</span>
-                  <span className="truncate text-xs leading-4 opacity-80">{paraHora(b.inicio)}–{paraHora(b.fim)}</span>
+                  {aguarda && <span aria-hidden="true" className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500" />}
+                  <span className={`truncate text-xs leading-4 font-semibold ${aguarda ? 'pr-2.5' : ''}`}>{b.paciente?.usuario?.nome}</span>
+                  {aguarda
+                    ? <span className="truncate text-xs leading-4 font-medium">Registrar presença</span>
+                    : <span className="truncate text-xs leading-4 opacity-80">{paraHora(b.inicio)}–{paraHora(b.fim)}</span>}
                 </button>
-              ))}
+                )
+              })}
 
               {/* Linha vermelha do horário de agora, só na coluna de hoje */}
               {dia === hoje && agoraMin >= inicio && agoraMin <= fim && (

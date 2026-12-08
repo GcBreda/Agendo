@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import { saudacao, diasAte } from '../../utils/formato'
-import { situacao, proximasConsultas } from '../../utils/situacao'
+import { situacao, proximasConsultas, podeRegistrarPresenca } from '../../utils/situacao'
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -25,6 +25,8 @@ export default function ProfissionalDashboard() {
     .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora))
 
   const confirmadas = deHoje.filter(a => a.status === 'CONFIRMADO').length
+  // Já começaram e ainda não têm presença registrada (Compareceu ou Faltou, na Agenda)
+  const semRegistro = deHoje.filter(a => podeRegistrarPresenca(a, agora)).length
   const realizadas  = agendamentos.filter(a => a.status === 'REALIZADO').length
   const proximas    = proximasConsultas(agendamentos, agora) // da mais perto para a mais longe
 
@@ -46,6 +48,9 @@ export default function ProfissionalDashboard() {
           </p>
           <p className="text-xs text-indigo-200 mt-0.5">
             Você tem <strong className="text-white">{deHoje.length} consulta{deHoje.length !== 1 ? 's' : ''}</strong> hoje · {confirmadas} confirmada{confirmadas !== 1 ? 's' : ''}
+            {semRegistro > 0 && (
+              <> · <strong className="text-white">{semRegistro} {semRegistro === 1 ? 'aguarda' : 'aguardam'} o registro de presença</strong></>
+            )}
           </p>
         </div>
         <Link to="/profissional/agenda"
@@ -109,9 +114,18 @@ export default function ProfissionalDashboard() {
                       </p>
                       <p className="text-xs text-gray-400">{TIPO_LABEL[ag.tipoSessao]} · {ag.duracaoMin} min</p>
                     </div>
-                    <span className={`ml-auto text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0 ${status.etiqueta}`}>
-                      {status.nome}
-                    </span>
+                    {/* Já começou e não tem presença: leva para a Lista da Agenda, onde ficam Compareceu e Faltou */}
+                    {podeRegistrarPresenca(ag, agora) ? (
+                      <Link to="/profissional/agenda" state={{ visao: 'lista' }}
+                        aria-label={`Registrar presença de ${ag.paciente?.usuario?.nome || 'paciente'}, consulta das ${formatarHora(ag.dataHora)}`}
+                        className="ml-auto inline-flex items-center min-h-[44px] md:min-h-[28px] px-3 text-xs font-medium flex-shrink-0 rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:underline">
+                        Registrar presença
+                      </Link>
+                    ) : (
+                      <span className={`ml-auto text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0 ${status.etiqueta}`}>
+                        {status.nome}
+                      </span>
+                    )}
                   </div>
                 )
               })}
