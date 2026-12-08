@@ -9,10 +9,12 @@ process.env.JWT_SECRET ||= 'segredo-ficticio-so-para-teste'
 const { randomUUID } = require('node:crypto')
 const { criarBancoFalso } = require('./helpers/banco-falso')
 const { proximo } = require('./helpers/datas')
-const { instanteBrasilia } = require('../src/utils/fuso')
+const { instanteBrasilia, dataBrasilia } = require('../src/utils/fuso')
 
 const segunda = proximo(1)
 const domingo = proximo(0)
+// Uma segunda-feira que já passou (duas semanas antes da próxima)
+const segundaPassada = dataBrasilia(new Date(instanteBrasilia(`${segunda}T12:00`).getTime() - 14 * 864e5))
 
 const profissionalId = randomUUID()
 const banco = criarBancoFalso({
@@ -70,6 +72,10 @@ describe('agenda do profissional nos horários livres e no agendamento', () => {
     const horarios = await livres(segunda)
     assert.deepEqual(horarios.map(h => h.hora), ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'])
     assert.deepEqual(horarios.filter(h => !h.disponivel).map(h => h.hora), ['09:00', '15:00'])
+  })
+
+  test('segunda que já passou: tem faixa de atendimento, mas nenhum horário é oferecido', async () => {
+    assert.deepEqual(await livres(segundaPassada), [])
   })
 
   test('dia sem faixa de atendimento não tem horário', async () => {

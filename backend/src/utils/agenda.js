@@ -70,6 +70,17 @@ function horariosDoDia({ faixas, duracaoMin, intervaloMin = 0, ocupadas = [] }) 
   }))
 }
 
+// Tira os horários que já passaram, para a tela não oferecer o que o servidor vai recusar
+// ("Não é possível agendar em data ou horário passado.").
+// data e hoje: 'AAAA-MM-DD'; agora: 'HH:MM'; tudo em Brasília. Com zeros à esquerda,
+// comparar o texto dá a mesma ordem que comparar as datas e as horas.
+// Dia que já passou: nenhum. Hoje: só os que começam depois de agora. Dia futuro: todos.
+function semHorariosPassados(horarios, { data, hoje, agora }) {
+  if (data < hoje) return []
+  if (data > hoje) return horarios
+  return horarios.filter(h => h.hora > agora)
+}
+
 // Confere uma consulta nova. Devolve null se pode marcar, ou o motivo:
 // 'FORA_DA_AGENDA' (não é um horário da grade do dia) ou 'OCUPADO' (sobrepõe outra consulta).
 function conferirNovaConsulta({ hora, faixas, duracaoMin, intervaloMin = 0, ocupadas = [] }) {
@@ -143,6 +154,6 @@ function errosDasFaixas(faixas, duracaoMin) {
 
 module.exports = {
   DIAS_SEMANA, NOME_DO_DIA, HORA_VALIDA, LIMITES, MENSAGEM_DURACAO, MENSAGEM_INTERVALO,
-  paraMinutos, paraHora, gerarHorarios, sobrepoe, horariosDoDia, conferirNovaConsulta,
+  paraMinutos, paraHora, gerarHorarios, sobrepoe, horariosDoDia, semHorariosPassados, conferirNovaConsulta,
   duracaoValida, intervaloValido, errosDaConfiguracao, errosDasFaixas
 }

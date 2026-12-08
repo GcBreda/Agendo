@@ -2,7 +2,7 @@
 const { prisma }  = require('../prisma/client')
 const { agendarNotificacoes } = require('../jobs/notificacao.job')
 const { instanteBrasilia, diaDaSemana, limitesDoDia, horaBrasilia, dataBrasilia } = require('../utils/fuso')
-const { DIAS_SEMANA, horariosDoDia, conferirNovaConsulta } = require('../utils/agenda')
+const { DIAS_SEMANA, horariosDoDia, semHorariosPassados, conferirNovaConsulta } = require('../utils/agenda')
 
 // Consultas que ocupam horário na agenda
 const STATUS_QUE_OCUPAM = ['PENDENTE', 'CONFIRMADO']
@@ -70,7 +70,10 @@ async function horariosDisponiveis(req, res, next) {
 
     // Todas as faixas do dia, com a duração e o intervalo escolhidos pelo profissional
     // (utils/agenda.js); ocupado = encosta em alguma consulta já marcada.
-    res.json({ horarios: horariosDoDia(await agendaDoDia(profissional, data)) })
+    // Sem os que já passaram: hoje às 11:40, 09:00 não aparece mais como livre.
+    const agora = new Date()
+    const horarios = horariosDoDia(await agendaDoDia(profissional, data))
+    res.json({ horarios: semHorariosPassados(horarios, { data, hoje: dataBrasilia(agora), agora: horaBrasilia(agora) }) })
   } catch (err) {
     next(err)
   }
