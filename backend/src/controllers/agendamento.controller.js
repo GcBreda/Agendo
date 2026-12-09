@@ -1,6 +1,8 @@
 // backend/src/controllers/agendamento.controller.js
 const { prisma }  = require('../prisma/client')
-const { agendarNotificacoes } = require('../jobs/notificacao.job')
+// O módulo inteiro (e não só a função): assim o teste troca agendarNotificacoes por uma fila parada
+const notificacoes = require('../jobs/notificacao.job')
+const { resumoDoErro } = require('../utils/log')
 const { instanteBrasilia, diaDaSemana, limitesDoDia, horaBrasilia, dataBrasilia } = require('../utils/fuso')
 const { DIAS_SEMANA, horariosDoDia, semHorariosPassados, conferirNovaConsulta } = require('../utils/agenda')
 
@@ -141,8 +143,11 @@ async function criar(req, res, next) {
       }
     })
 
-    // Dispara jobs de lembrete assíncronos
-    await agendarNotificacoes(agendamento)
+    // Lembretes em segundo plano: a resposta não espera a fila. Com o Redis (Memurai) parado, a fila
+    // espera a conexão sem prazo: antes, a consulta era gravada e o paciente ficava sem resposta (e, ao
+    // tentar de novo, recebia "Horário já ocupado"). Se a fila falhar, a consulta continua marcada.
+    notificacoes.agendarNotificacoes(agendamento).catch(err =>
+      console.error(`[Lembretes] não agendados para a consulta ${agendamento.id}: ${resumoDoErro(err)}`))
 
     res.status(201).json({ agendamento })
   } catch (err) {
