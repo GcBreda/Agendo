@@ -1,0 +1,127 @@
+// Teste de guarda de acessibilidade. Ele lê o código das telas (.jsx) e barra um erro
+// que o teste de telas de 07/12 achou:
+//  1. Elemento que não é botão nem link com onClick. O mouse e o dedo usam, mas o teclado
+//     (Tab, Enter, Espaço) e o leitor de tela não chegam nele. Era o caso dos cartões de
+//     profissional do Agendar: sem mouse, não dava para marcar consulta (problema 1).
+// Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const PASTA_SRC = fileURLToPath(new URL('.', import.meta.url))
+
+// Elementos que o teclado já alcança e aciona sozinho
+const INTERATIVOS = new Set(['button', 'a', 'input', 'select', 'textarea', 'summary'])
+
+function arquivosJsx(pasta) {
+  return readdirSync(pasta).flatMap(nome => {
+    const caminho = join(pasta, nome)
+    if (statSync(caminho).isDirectory()) return arquivosJsx(caminho)
+    return nome.endsWith('.jsx') ? [caminho] : []
+  })
+}
+
+// Troca os comentários por espaços (do mesmo tamanho, para as linhas não mudarem de número)
+function semComentarios(codigo) {
+  const apagar = trecho => trecho.replace(/[^\n]/g, ' ')
+  return codigo
+    .replace(/\/\*[\s\S]*?\*\//g, apagar)
+    .replace(/^[ \t]*\/\/.*$/gm, apagar)
+}
+
+// Acha as tags de abertura do JSX. Para cada uma devolve o nome, o texto dos atributos,
+// a linha e, nos botões, o que vem até o </button>.
+export function tagsDeAbertura(fonte) {
+  const codigo = semComentarios(fonte)
+  const tags = []
+  const inicioDeTag = /<([A-Za-z][\w.]*)(?=[\s>/])/g
+  let achado
+  let linha = 1
+  let contouAte = 0
+  while ((achado = inicioDeTag.exec(codigo))) {
+    for (; contouAte < achado.index; contouAte++) if (codigo[contouAte] === '\n') linha++
+
+    // "a < b" e "lista<b" são comparações, não JSX: no JSX, antes do "<" não vem nome nem ")"
+    // (a não ser a palavra return, como em "return <div>")
+    let k = achado.index - 1
+    while (k >= 0 && /\s/.test(codigo[k])) k--
+    const ehComparacao = /[\w)\]]/.test(codigo[k] ?? '') && !/(^|[^\w$])return$/.test(codigo.slice(Math.max(0, k - 6), k + 1))
+    if (ehComparacao) continue
+
+    // Anda até o ">" que fecha a tag. Dentro de { } (código), de aspas e de crases,
+    // um ">" não fecha nada: é o caso de onClick={() => a > b}.
+    const pilha = ['tag']
+    let i = inicioDeTag.lastIndex
+    for (; i < codigo.length && pilha.length; i++) {
+      const c = codigo[i]
+      const onde = pilha[pilha.length - 1]
+      if (onde === 'tag' || onde === 'codigo') {
+        if (c === '{') pilha.push('codigo')
+        else if (c === '}' && onde === 'codigo') pilha.pop()
+        else if (c === '"' || c === "'") {
+          i++
+          while (i < codigo.length && codigo[i] !== c) i += codigo[i] === '\\' ? 2 : 1
+        }
+        else if (c === '`' && onde === 'codigo') pilha.push('crase')
+        else if (c === '>' && onde === 'tag') pilha.pop()
+      } else if (onde === 'crase') {
+        if (c === '\\') i++
+        else if (c === '`') pilha.pop()
+        else if (c === '$' && codigo[i + 1] === '{') { pilha.push('codigo'); i++ }
+      }
+    }
+    const atributos = codigo.slice(inicioDeTag.lastIndex, i - 1)
+    const tag = { tag: achado[1], atributos, linha }
+    if (tag.tag === 'button' && !atributos.trimEnd().endsWith('/')) {
+      const fim = codigo.indexOf('</button>', i)
+      tag.conteudo = codigo.slice(i, fim).replace(/\{\s*\}/g, '').trim()
+    }
+    tags.push(tag)
+  }
+  return tags
+}
+
+function todasAsTags() {
+  return arquivosJsx(PASTA_SRC).flatMap(arquivo => {
+    const nome = relative(PASTA_SRC, arquivo).split(sep).join('/')
+    return tagsDeAbertura(readFileSync(arquivo, 'utf8')).map(t => ({ ...t, arquivo: nome }))
+  })
+}
+
+test('a leitura de tags entende setas, aspas e crases dentro dos atributos', () => {
+  const exemplo = [
+    'const menor = a < b',
+    'return (',
+    "  <div className={`p-2 ${ativo ? 'a' : 'b'}`} onClick={() => n > 1 && abrir('>')}>",
+    '    {/* <span onClick={x}> dentro de comentário não conta */}',
+    '    <button aria-label="Fechar" onClick={fechar}>✕</button>',
+    '    <Icone tamanho={2} />',
+    '  </div>',
+    ')',
+  ].join('\n')
+  const tags = tagsDeAbertura(exemplo)
+  assert.deepEqual(tags.map(t => t.tag), ['div', 'button', 'Icone'])
+  assert.match(tags[0].atributos, /onClick=\{\(\) => n > 1 && abrir\('>'\)\}$/)
+  assert.equal(tags[0].linha, 3)
+  assert.equal(tags[1].conteudo, '✕')
+})
+
+test('só botão e link recebem onClick (o teclado e o leitor de tela chegam neles)', () => {
+  const ehFundoDeJanela = t => /className="[^"]*\bfixed inset-0\b/.test(t.atributos)
+  const soParaOClique = t => /onClick=\{\s*\(?\s*(\w+)\s*\)?\s*=>\s*\1\.stopPropagation\(\)\s*\}/.test(t.atributos)
+
+  const problemas = todasAsTags()
+    .filter(t => /\bonClick=/.test(t.atributos))
+    // Componente com letra maiúscula (<Botao onClick>) decide sozinho o que desenha; o arquivo dele é lido também.
+    .filter(t => /^[a-z]/.test(t.tag) && !INTERATIVOS.has(t.tag))
+    // Exceções: o fundo escuro atrás das janelas e do menu (clicar fora fecha; o teclado fecha com Esc
+    // ou com o botão Fechar) e o onClick que só impede o clique de chegar a esse fundo.
+    .filter(t => !ehFundoDeJanela(t) && !soParaOClique(t))
+    .map(t => `${t.arquivo}:${t.linha} <${t.tag} onClick>`)
+
+  assert.deepEqual(problemas, [],
+    'Use <button type="button"> para ações (ou <a>/<Link> quando leva a outra página). ' +
+    'Um <div> com onClick não recebe o foco do Tab nem responde a Enter e Espaço.')
+})
