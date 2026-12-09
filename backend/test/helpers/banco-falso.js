@@ -59,7 +59,7 @@ function criarBancoFalso(inicial = {}) {
   const acharProfissional = where =>
     db.profissionais.find(p => (where.id ? p.id === where.id : p.usuarioId === where.usuarioId)) || null
 
-  return {
+  const cliente = {
     _dados: db,
 
     usuario: {
@@ -136,8 +136,17 @@ function criarBancoFalso(inicial = {}) {
         .filter(a => noIntervalo(a.dataHora, where.dataHora))
         .filter(a => !where.status?.in || where.status.in.includes(a.status))
         .map(a => escolher(a, select)),
+      // Como o índice agendamentos_horario_em_aberto_key do banco: duas consultas em aberto no mesmo
+      // horário do mesmo profissional dão o erro P2002 do Prisma
       create: async ({ data }) => {
-        const novo = { id: randomUUID(), duracaoMin: 50, ...data }
+        const novo = { id: randomUUID(), duracaoMin: 50, status: 'PENDENTE', ...data }
+        const emAberto = s => s === 'PENDENTE' || s === 'CONFIRMADO'
+        const repetida = emAberto(novo.status) && db.agendamentos.some(a => emAberto(a.status) &&
+          a.profissionalId === novo.profissionalId && a.dataHora.getTime() === novo.dataHora.getTime())
+        if (repetida) {
+          throw Object.assign(new Error('Unique constraint failed (banco falso)'),
+            { name: 'PrismaClientKnownRequestError', code: 'P2002' })
+        }
         db.agendamentos.push(novo)
         return { ...novo }
       }
@@ -174,10 +183,14 @@ function criarBancoFalso(inicial = {}) {
       }
     },
 
-    // Como no Prisma, o array de operações roda todo ou nada; aqui basta esperar todas
-    $transaction: async operacoes => Promise.all(operacoes),
+    // Lista de operações (todas ou nada; aqui basta esperar todas) ou função que recebe a transação.
+    // No banco falso não há outra conexão: a "transação" é o próprio banco.
+    $transaction: async operacoes => (typeof operacoes === 'function' ? operacoes(cliente) : Promise.all(operacoes)),
+    // SELECT ... FOR UPDATE da trava do profissional: no banco falso não há o que travar
+    $queryRaw: async () => [],
     $disconnect: async () => {}
   }
+  return cliente
 }
 
 module.exports = { criarBancoFalso }

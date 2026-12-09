@@ -120,6 +120,17 @@ describe('agenda do profissional nos horários livres e no agendamento', () => {
     banco._dados.profissionais[0].ativo = true
   })
 
+  test('se a trava do banco recusar (P2002), a resposta é 409 "Horário já ocupado."', async t => {
+    // Finge que a conferência da agenda não viu a consulta das 09:00 (como num pedido simultâneo):
+    // quem recusa é o banco (o banco falso imita o índice agendamentos_horario_em_aberto_key)
+    t.mock.method(banco.agendamento, 'findMany', async () => [])
+    const antes = banco._dados.agendamentos.length
+    const res = await agendar('09:00:00')
+    assert.equal(res.status, 409)
+    assert.equal((await res.json()).error, 'Horário já ocupado.')
+    assert.equal(banco._dados.agendamentos.length, antes)
+  })
+
   test('o valor fica na consulta: mudar o preço depois não muda o que já foi marcado', async () => {
     banco._dados.profissionais[0].valorSessao = 200
     const res = await agendar('11:00:00')

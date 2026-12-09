@@ -225,6 +225,10 @@ model Agendamento {
   notificacoes  Notificacao[]
   avaliacao     Avaliacao?
 
+  // Trava contra marcação dupla: índice único parcial "agendamentos_horario_em_aberto_key"
+  // (profissional_id, data_hora) WHERE status IN ('PENDENTE', 'CONFIRMADO'), da migration
+  // 20261209003000_trava_marcacao_dupla. O Prisma 5 não descreve índice com WHERE aqui: numa migration
+  // nova, apague um DROP INDEX dele se aparecer (o teste padroes-seguros.test.js confere).
   @@map("agendamentos")
 }
 

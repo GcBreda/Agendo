@@ -95,3 +95,29 @@ test('nenhum log de backend/src escreve err.message, e-mail, CPF, senha, telefon
     'Log com dado pessoal. Use resumoDoErro(err) de src/utils/log.js e identifique a pessoa pelo id ' +
     '(regra em CLAUDE.md, "Logs da aplicação nunca contêm...").')
 })
+
+// Trava contra marcação dupla no banco: o índice parcial agendamentos_horario_em_aberto_key
+// (migration 20261209003000_trava_marcacao_dupla). O Prisma 5 não descreve índice com WHERE no
+// schema.prisma; por isso, ao gerar uma migration nova, ele pode escrever um DROP INDEX desse índice.
+const PASTA_MIGRATIONS = path.join(__dirname, '../src/prisma/migrations')
+const INDICE_DA_TRAVA = 'agendamentos_horario_em_aberto_key'
+const migrations = () => fs.readdirSync(PASTA_MIGRATIONS, { withFileTypes: true })
+  .filter(item => item.isDirectory())
+  .map(item => ({ nome: item.name, sql: fs.readFileSync(path.join(PASTA_MIGRATIONS, item.name, 'migration.sql'), 'utf8') }))
+// O SQL sem os comentários (linhas com --), para o aviso dentro da própria migration não contar
+const semComentarios = sql => sql.split('\n').filter(linha => !linha.trim().startsWith('--')).join('\n')
+
+test('a trava contra marcação dupla continua criada nas migrations', () => {
+  const quemCria = migrations().filter(m =>
+    new RegExp(`CREATE\\s+UNIQUE\\s+INDEX\\s+"?${INDICE_DA_TRAVA}"?[\\s\\S]*WHERE`, 'i').test(semComentarios(m.sql)))
+  assert.deepEqual(quemCria.map(m => m.nome), ['20261209003000_trava_marcacao_dupla'])
+})
+
+test('nenhuma migration apaga a trava contra marcação dupla', () => {
+  const quemApaga = migrations().filter(m =>
+    new RegExp(`DROP\\s+INDEX[^;]*${INDICE_DA_TRAVA}`, 'i').test(semComentarios(m.sql)))
+  assert.deepEqual(quemApaga.map(m => m.nome), [],
+    `Migration apagando o índice ${INDICE_DA_TRAVA}. O Prisma 5 não o descreve no schema e gera esse ` +
+    'DROP INDEX sozinho: apague a linha do migration.sql antes de aplicar (veja o comentário na migration ' +
+    '20261209003000_trava_marcacao_dupla).')
+})

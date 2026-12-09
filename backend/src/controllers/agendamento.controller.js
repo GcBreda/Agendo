@@ -32,10 +32,11 @@ async function mudarSituacao(id, novaSituacao) {
 
 // Faixas de atendimento do profissional num dia 'AAAA-MM-DD' e as consultas já marcadas nele
 // (cada uma com a própria duração, para conferir sobreposição).
-async function agendaDoDia(profissional, data) {
+// cliente: o prisma de sempre ou, ao marcar consulta, a transação (para ler já com a trava do profissional)
+async function agendaDoDia(profissional, data, cliente = prisma) {
   const diaSemana = DIAS_SEMANA[diaDaSemana(data)]
   const faixas = profissional.disponibilidades.filter(d => d.diaSemana === diaSemana && d.ativo)
-  const marcadas = await prisma.agendamento.findMany({
+  const marcadas = await cliente.agendamento.findMany({
     where: {
       profissionalId: profissional.id,
       dataHora: limitesDoDia(data),
@@ -114,34 +115,48 @@ async function criar(req, res, next) {
 
     // O servidor confere o horário de novo: o que vem do site não é confiável.
     // Precisa ser um horário da grade do profissional (minuto cheio) e não pode encostar em outra consulta.
-    // Falta ainda uma trava no próprio banco para dois pedidos no mesmo instante (outra migration, a aprovar).
     const data = dataBrasilia(instante)
     const minutoCheio = instante.getUTCSeconds() === 0 && instante.getUTCMilliseconds() === 0
-    const motivo = minutoCheio
-      ? conferirNovaConsulta({ hora: horaBrasilia(instante), ...(await agendaDoDia(profissional, data)) })
-      : 'FORA_DA_AGENDA'
-    if (motivo === 'FORA_DA_AGENDA') {
+    if (!minutoCheio) return res.status(400).json({ error: 'Esse horário não está na agenda do profissional.' })
+
+    // Marcação dupla: antes, dois pedidos ao mesmo tempo passavam juntos pela conferência e os dois
+    // gravavam (no teste de 08/12, 6 pedidos simultâneos viraram 3 consultas no mesmo horário). Duas travas:
+    // 1. Aqui: conferir e gravar numa transação que trava a linha do profissional no PostgreSQL
+    //    (SELECT ... FOR UPDATE). Outra marcação do mesmo profissional espera esta terminar e só então
+    //    confere a agenda, já vendo a consulta nova.
+    // 2. No banco: o índice agendamentos_horario_em_aberto_key recusa duas consultas em aberto no mesmo
+    //    horário do mesmo profissional (migration 20261209003000_trava_marcacao_dupla). O erro vira 409 abaixo.
+    const resultado = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM profissionais WHERE id = ${profissional.id} FOR UPDATE`
+
+      const motivo = conferirNovaConsulta({ hora: horaBrasilia(instante), ...(await agendaDoDia(profissional, data, tx)) })
+      if (motivo) return { motivo }
+
+      const agendamento = await tx.agendamento.create({
+        data: {
+          pacienteId:    paciente.id,
+          profissionalId,
+          pagamentoId:   null,
+          dataHora:      instante,
+          duracaoMin:    profissional.duracaoPadrao,
+          valor:         profissional.valorSessao, // fica gravado: mudar o preço depois não muda esta consulta
+          tipoSessao:    tipoSessao.toUpperCase(),
+          observacoes,
+          status:        'PENDENTE' // até existir pagamento de verdade, toda consulta nasce pendente
+        },
+        include: {
+          profissional: { include: { usuario: { select: { nome: true } } } },
+          paciente:     { include: { usuario: { select: { nome: true } } } }
+        }
+      })
+      return { agendamento }
+    })
+
+    if (resultado.motivo === 'FORA_DA_AGENDA') {
       return res.status(400).json({ error: 'Esse horário não está na agenda do profissional.' })
     }
-    if (motivo === 'OCUPADO') return res.status(409).json({ error: 'Horário já ocupado.' })
-
-    const agendamento = await prisma.agendamento.create({
-      data: {
-        pacienteId:    paciente.id,
-        profissionalId,
-        pagamentoId:   null,
-        dataHora:      instante,
-        duracaoMin:    profissional.duracaoPadrao,
-        valor:         profissional.valorSessao, // fica gravado: mudar o preço depois não muda esta consulta
-        tipoSessao:    tipoSessao.toUpperCase(),
-        observacoes,
-        status:        'PENDENTE' // até existir pagamento de verdade, toda consulta nasce pendente
-      },
-      include: {
-        profissional: { include: { usuario: { select: { nome: true } } } },
-        paciente:     { include: { usuario: { select: { nome: true } } } }
-      }
-    })
+    if (resultado.motivo === 'OCUPADO') return res.status(409).json({ error: 'Horário já ocupado.' })
+    const { agendamento } = resultado
 
     // Lembretes em segundo plano: a resposta não espera a fila. Com o Redis (Memurai) parado, a fila
     // espera a conexão sem prazo: antes, a consulta era gravada e o paciente ficava sem resposta (e, ao
@@ -151,6 +166,8 @@ async function criar(req, res, next) {
 
     res.status(201).json({ agendamento })
   } catch (err) {
+    // A trava do banco recusou (P2002: já existe consulta em aberto neste horário)
+    if (err.code === 'P2002') return res.status(409).json({ error: 'Horário já ocupado.' })
     next(err)
   }
 }
