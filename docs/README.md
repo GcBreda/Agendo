@@ -8,7 +8,7 @@
 |---|---|
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Histórico de mudanças, semana a semana, em poucas linhas |
 | [`semanas/`](semanas) | Relatório de cada semana: o que mudou, antes e depois, como testar e o que falta |
-| [`semanas/2026-12-07.md`](semanas/2026-12-07.md) | Semana de 1 a 8 de dezembro de 2026: agenda em grade, registro de presença, trava do cancelamento, Configurações sem aviso falso, cinco correções de segurança e correções de tela |
+| [`semanas/2026-12-07.md`](semanas/2026-12-07.md) | Semana de 1 a 8 de dezembro de 2026: agenda em grade, registro de presença, trava do cancelamento, Configurações sem aviso falso, cinco correções de segurança, Agendar com teclado e correções de tela |
 | [`decisoes.md`](decisoes.md) | Decisões do P.O. e de técnica, com data e motivo |
 
 ## Planos e roteiros

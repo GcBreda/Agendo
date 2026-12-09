@@ -204,7 +204,7 @@ node --env-file=.env.test node_modules/prisma/build/index.js migrate deploy --sc
 npm test
 ```
 
-No frontend, os testes cobrem as funções de `src/utils` e não precisam de banco. Dentro de `frontend`:
+No frontend, os testes cobrem as funções de `src/utils` e não precisam de banco. Um teste de guarda (`src/acessibilidade.test.js`) também lê o código das telas: toda ação precisa ficar num botão ou num link, e o ✕ das janelas precisa de nome. Dentro de `frontend`:
 
 ```bash
 npm test
@@ -248,6 +248,7 @@ Agendo/
 - [x] Agenda em grade de horários, com as visões Dia, Semana e Lista
 - [x] Registro de presença (compareceu ou faltou) e cancelamento só antes do horário
 - [x] Testes automáticos no frontend, também no CI
+- [x] Marcar consulta só com o teclado, também com leitor de tela
 - [ ] Rotas do prontuário: leitura, criação e edição, com registro de cada acesso
 - [ ] Tela de consentimento no cadastro do paciente
 - [ ] Confirmação da consulta pelo profissional, criando o vínculo

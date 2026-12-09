@@ -17,6 +17,8 @@ Relatório completo: [`docs/semanas/2026-12-07.md`](docs/semanas/2026-12-07.md).
 - Testes automáticos no frontend (`npm test`), também no CI (`f053ae5`).
 - Depois do horário, a consulta sem presença registrada aparece em destaque: ponto âmbar e "Registrar presença" na Agenda, contagem e link na Visão geral (`9728813`).
 - Teste da marcação dupla no PostgreSQL de verdade, com 12 pedidos ao mesmo tempo (`5e67bbf`).
+- Componente `BotaoFechar`, o ✕ das janelas com o nome "Fechar" para o leitor de tela e 44 × 44 px (`a196155`).
+- Teste de guarda de acessibilidade no frontend: toda ação fica num botão ou num link, e o ✕ das janelas precisa de nome (`152208d`, `a196155`).
 
 ### Alterado
 
@@ -41,6 +43,10 @@ Relatório completo: [`docs/semanas/2026-12-07.md`](docs/semanas/2026-12-07.md).
 - "Próximas consultas", na Visão geral, mostrava as mais distantes em vez das mais próximas (`f8714c9`).
 - Os filtros do Histórico e um botão das Configurações passavam da tela em 320 px (`5b29a04`).
 - Com o Redis desligado, marcar consulta gravava e não respondia (`d49da33`).
+- No Agendar, o Tab não chegava nos cartões de profissional, e sem mouse não dava para marcar consulta. Agora os cartões são botões, o foco acompanha os passos, e a marcação funciona só com o teclado e com leitor de tela (`152208d`).
+- Com "Horário já ocupado.", o foco do teclado se perdia ao confirmar. Agora continua no botão Confirmar (`152208d`).
+- No celular, os horários do Agendar ficaram com 44 px de altura (`152208d`).
+- O ✕ das janelas do Histórico, de Pacientes e de Prontuários tinha 15 × 28 px, e o leitor de tela falava só "botão". Agora as janelas usam o `BotaoFechar`, e o "X" da busca do DSM-5 se chama "Limpar a busca" (`a196155`).
 
 ### Segurança
 
