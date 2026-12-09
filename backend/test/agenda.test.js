@@ -4,7 +4,7 @@
 const { test, describe } = require('node:test')
 const assert = require('node:assert/strict')
 const {
-  gerarHorarios, sobrepoe, horariosDoDia, conferirNovaConsulta, errosDaConfiguracao, paraMinutos
+  gerarHorarios, sobrepoe, horariosDoDia, semHorariosPassados, conferirNovaConsulta, errosDaConfiguracao, paraMinutos
 } = require('../src/utils/agenda')
 
 const manha = { diaSemana: 'SEGUNDA', horaInicio: '08:00', horaFim: '12:00' }
@@ -139,5 +139,30 @@ describe('errosDaConfiguracao', () => {
     const cinco = ['07:00', '09:00', '11:00', '13:00', '15:00'].map((h, i) =>
       ({ diaSemana: 'QUARTA', horaInicio: h, horaFim: ['08:00', '10:00', '12:00', '14:00', '16:00'][i] }))
     assert.deepEqual(errosDaConfiguracao({ ...valida, duracaoMin: 60, faixas: cinco }), ['Quarta: no máximo 4 faixas por dia.'])
+  })
+})
+
+describe('semHorariosPassados', () => {
+  const dia = ['09:00', '10:00', '11:00', '11:20', '12:00'].map(hora => ({ hora, disponivel: true }))
+  const horas = lista => lista.map(h => h.hora)
+
+  test('hoje às 11:20: some o que já começou, inclusive 11:20', () => {
+    assert.deepEqual(horas(semHorariosPassados(dia, { data: '2026-12-08', hoje: '2026-12-08', agora: '11:20' })), ['12:00'])
+  })
+
+  test('hoje às 08:59: todos continuam', () => {
+    assert.deepEqual(horas(semHorariosPassados(dia, { data: '2026-12-08', hoje: '2026-12-08', agora: '08:59' })), horas(dia))
+  })
+
+  test('dia que já passou: nenhum; dia futuro: todos, mesmo antes da hora de agora', () => {
+    assert.deepEqual(semHorariosPassados(dia, { data: '2026-12-07', hoje: '2026-12-08', agora: '08:00' }), [])
+    assert.deepEqual(horas(semHorariosPassados(dia, { data: '2026-12-09', hoje: '2026-12-08', agora: '23:00' })), horas(dia))
+    // virada de mês e de ano: a comparação de texto segue a ordem das datas
+    assert.deepEqual(semHorariosPassados(dia, { data: '2026-12-31', hoje: '2027-01-01', agora: '00:00' }), [])
+  })
+
+  test('não muda o "disponivel" dos que ficam', () => {
+    const comOcupado = [{ hora: '13:00', disponivel: false }, { hora: '14:00', disponivel: true }]
+    assert.deepEqual(semHorariosPassados(comOcupado, { data: '2026-12-08', hoje: '2026-12-08', agora: '11:20' }), comOcupado)
   })
 })

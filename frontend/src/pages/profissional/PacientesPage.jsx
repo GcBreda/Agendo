@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import BotaoFechar from '../../components/BotaoFechar'
+import { situacao } from '../../utils/situacao'
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -28,6 +30,7 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
     .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora))
 
   const realizadas  = sessoes.filter(a => a.status === 'REALIZADO').length
+  const faltas      = sessoes.filter(a => a.status === 'FALTOU').length
   const canceladas  = sessoes.filter(a => a.status === 'CANCELADO').length
   const agora       = new Date()
   // sessoes está em ordem decrescente; a próxima é a futura mais próxima de agora
@@ -59,7 +62,7 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
               )}
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-lg flex-shrink-0">✕</button>
+          <BotaoFechar onClick={onClose} className="-mr-3" />
         </div>
 
         {/* Métricas */}
@@ -72,6 +75,10 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
           <div className="text-center">
             <p className="text-lg font-semibold text-green-600">{realizadas}</p>
             <p className="text-xs text-gray-400">Realizadas</p>
+          </div>
+          <div className="text-center">
+            <p className="text-lg font-semibold text-gray-700">{faltas}</p>
+            <p className="text-xs text-gray-400">Faltas</p>
           </div>
           <div className="text-center">
             <p className="text-lg font-semibold text-red-500">{canceladas}</p>
@@ -105,23 +112,13 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
                       {new Date(ag.dataHora).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}
                     </p>
                   </div>
-                  <div className={`w-1 h-8 rounded-full flex-shrink-0 ${
-                    ag.status === 'REALIZADO'  ? 'bg-green-400' :
-                    ag.status === 'CONFIRMADO' ? 'bg-indigo-400' :
-                    ag.status === 'CANCELADO'  ? 'bg-red-300' : 'bg-amber-400'
-                  }`}/>
+                  <div className={`w-1 h-8 rounded-full flex-shrink-0 ${situacao(ag.status).barra}`}/>
                   <div className="min-w-0 flex-[1_1_7rem]">
                     <p className="text-xs font-medium text-gray-800">{TIPO_LABEL[ag.tipoSessao]}</p>
                     <p className="text-xs text-gray-400">{formatarHora(ag.dataHora)}</p>
                   </div>
-                  <span className={`ml-auto text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${
-                    ag.status === 'REALIZADO'  ? 'bg-green-50 text-green-700' :
-                    ag.status === 'CONFIRMADO' ? 'bg-indigo-50 text-indigo-700' :
-                    ag.status === 'CANCELADO'  ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-700'
-                  }`}>
-                    {ag.status === 'REALIZADO' ? 'Realizada' :
-                     ag.status === 'CONFIRMADO' ? 'Confirmada' :
-                     ag.status === 'CANCELADO' ? 'Cancelada' : 'Pendente'}
+                  <span className={`ml-auto text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${situacao(ag.status).etiqueta}`}>
+                    {situacao(ag.status).nome}
                   </span>
                 </div>
               ))}

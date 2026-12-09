@@ -1,0 +1,37 @@
+# Documentação do Agendô
+
+Índice dos documentos do projeto. Todos usam dados fictícios.
+
+## Mudanças e decisões
+
+| Documento | O que tem |
+|---|---|
+| [`../CHANGELOG.md`](../CHANGELOG.md) | Histórico de mudanças, semana a semana, em poucas linhas |
+| [`semanas/`](semanas) | Relatório de cada semana: o que mudou, antes e depois, como testar e o que falta |
+| [`semanas/2026-12-07.md`](semanas/2026-12-07.md) | Semana de 1 a 8 de dezembro de 2026: agenda em grade, registro de presença, trava do cancelamento, Configurações sem aviso falso, cinco correções de segurança, Agendar com teclado e correções de tela |
+| [`decisoes.md`](decisoes.md) | Decisões do P.O. e de técnica, com data e motivo |
+
+## Planos e roteiros
+
+| Documento | O que tem |
+|---|---|
+| [`plano.md`](plano.md) | Plano de desenvolvimento (novembro de 2026) |
+| [`plano-melhorias.md`](plano-melhorias.md) | Plano de melhorias (10/11/2026) |
+| [`testes-implementacoes.md`](testes-implementacoes.md) | Roteiro de testes da branch `teste/implementacoes` (23/11/2026) |
+
+## Referência técnica
+
+| Documento | O que tem |
+|---|---|
+| [`banco.md`](banco.md) | Modelo de dados e limites conhecidos (Anexo A) |
+| [`demo-online.md`](demo-online.md) | Como funciona a demonstração online |
+| [`img/`](img) | Imagens das telas usadas no README e nos relatórios |
+
+## Como manter
+
+- **Toda semana com mudança:**
+  - crie `semanas/AAAA-MM-DD.md`, com a data da segunda-feira da semana;
+  - acrescente a semana no topo do [`CHANGELOG.md`](../CHANGELOG.md).
+- **Decisões:** quando o P.O. decidir algo, acrescente uma linha no topo de [`decisoes.md`](decisoes.md).
+- **Imagens:** as de um relatório ficam em `img/semana-AAAA-MM-DD/`.
+- **Dados:** use só dados fictícios. Nenhum documento leva dado real de paciente, senha ou chave.

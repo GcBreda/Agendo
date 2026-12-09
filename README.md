@@ -13,11 +13,11 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B-4169E1?logo=postgresql&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-5-2D3748?logo=prisma&logoColor=white)
 
-[Sobre](#sobre) · [Telas](#telas) · [Funcionalidades](#funcionalidades) · [Segurança](#segurança-e-privacidade) · [Arquitetura](#arquitetura) · [Como rodar](#como-rodar-localmente) · [Roteiro](#roteiro) · [Equipe](#equipe) · [Licença](#licença)
+[Sobre](#sobre) · [Telas](#telas) · [Funcionalidades](#funcionalidades) · [Segurança](#segurança-e-privacidade) · [Arquitetura](#arquitetura) · [Como rodar](#como-rodar-localmente) · [Roteiro](#roteiro) · [Documentação](#documentação) · [Equipe](#equipe) · [Licença](#licença)
 
 <br>
 
-<img src="docs/img/destaque.png" alt="Agenda semanal do profissional no computador e a mesma agenda no celular, com um seletor de dias" width="100%">
+<img src="docs/img/destaque.png" alt="Agenda do profissional em grade de horários: a semana no computador e o dia no celular, com as consultas na altura do horário" width="100%">
 
 </div>
 
@@ -40,10 +40,12 @@ Todas as telas abaixo usam dados fictícios.
 | Paciente: escolha de data e horário | Profissional: lista de pacientes |
 |---|---|
 | <img src="docs/img/agendar.png" alt="Passo de escolha de data e horário no agendamento de consulta"> | <img src="docs/img/pacientes.png" alt="Lista de pacientes com sessões, próxima consulta e status"> |
+| **Profissional: registro de presença depois do horário** | **Paciente: histórico com realizadas, faltas e canceladas** |
+| <img src="docs/img/presenca.png" alt="Janela da consulta perguntando se o paciente compareceu, com os botões Compareceu e Faltou"> | <img src="docs/img/historico.png" alt="Histórico do paciente com totais de sessões, realizadas, faltas e canceladas, e a lista por mês"> |
 
-No celular, o menu lateral vira uma gaveta e a agenda mostra um dia por vez:
+No celular, o menu lateral vira uma gaveta e a agenda abre na visão Dia, com a faixa dos dias da semana:
 
-<img src="docs/img/celular.png" alt="Três telas no celular: agenda com seletor de dias, menu aberto e escolha de horário" width="100%">
+<img src="docs/img/celular.png" alt="Três telas no celular: agenda do dia em grade de horários, menu aberto e escolha de horário no agendamento" width="100%">
 
 ## Funcionalidades
 
@@ -51,20 +53,20 @@ No celular, o menu lateral vira uma gaveta e a agenda mostra um dia por vez:
 |---|---|
 | Cadastro e login | Pronto |
 | Agendamento: profissional, data, horário e tipo de sessão | Pronto |
-| Minhas consultas, cancelamento e histórico com filtros | Pronto |
+| Minhas consultas, cancelamento antes do horário e histórico com filtros (realizadas, faltas e canceladas) | Pronto |
 | Lembretes 3 dias, 1 dia e 2 horas antes da consulta | Parcial: a fila agenda os lembretes, mas o envio de e-mail ainda é simulado |
-| Recuperação de senha | Simulado: o código aparece só no terminal do servidor |
+| Recuperação de senha | Simulado: nenhum código é gerado nem enviado ainda |
 | Pagamento online | Planejado |
 
 | Para o profissional | Situação |
 |---|---|
-| Visão geral do dia e agenda semanal | Pronto |
-| Marcar consulta como realizada | Pronto |
-| Pacientes: busca, filtros e histórico de sessões | Pronto |
-| Prontuário cifrado e versionado | Em construção: o banco está pronto e as rotas estão sendo escritas |
+| Visão geral do dia e agenda em grade de horários (Dia, Semana e Lista) | Pronto |
+| Registro de presença depois do horário (compareceu ou faltou), com destaque para as consultas que esperam o registro | Pronto |
+| Pacientes: busca, filtros, histórico de sessões e contagem de faltas | Pronto |
+| Prontuário cifrado e versionado | Em construção: o banco está pronto e as rotas estão sendo escritas. A tela avisa isso |
 | Financeiro | Parcial: os números vêm das consultas, mas o valor da sessão ainda é fixo |
 | Material de consulta: Código de Ética, DSM-5 e documentos do CFP | Pronto |
-| Configurações | Simulado: a tela ainda não grava as alterações |
+| Configurações | Parcial: mostra os dados da conta; o que ainda não grava aparece como "Em breve" |
 
 ## Segurança e privacidade
 
@@ -78,8 +80,11 @@ A base de proteção do prontuário já está pronta no banco de dados e no mód
 
 No restante do sistema:
 
-- **Autenticação.** Senhas com bcrypt, token de acesso de 15 minutos e token de renovação de 7 dias, validação de entrada com express-validator, limite de requisições e CORS com lista de origens permitidas.
-- **Testes do que protege o dado.** Testes automatizados cobrem a cifragem e os gatilhos do banco. Uma trava impede que eles rodem em qualquer banco cujo nome não termine em `_test`.
+- **Autenticação.** Senhas com bcrypt, token de acesso de 15 minutos e token de renovação de 7 dias, validação de entrada com express-validator, limite de requisições e CORS com lista de origens permitidas. Cada campo é conferido como texto antes de chegar ao banco: dado no formato errado recebe 422, e a resposta não repete o valor enviado.
+- **Consultas.** Só se cancela antes do horário de início, e só o profissional da consulta registra a presença depois dele. A situação muda numa gravação condicional, para dois pedidos ao mesmo tempo não se sobreporem.
+- **Um horário, uma consulta.** O servidor trava o profissional enquanto confere a agenda e grava, e um índice do banco recusa uma segunda consulta em aberto no mesmo horário.
+- **Log sem dados pessoais.** O log do servidor guarda o tipo e o código de cada erro, sem e-mail, CPF, senha ou token. Um teste barra código novo que tente escrever esses dados.
+- **Testes do que protege o dado.** Testes automatizados cobrem a cifragem, os gatilhos do banco, as regras de quem pode mudar cada consulta e a marcação dupla, no banco de verdade. Uma trava impede que os testes de banco rodem em qualquer banco cujo nome não termine em `_test`.
 
 O que ainda falta está registrado em [Limites conhecidos](docs/banco.md#6-limites-conhecidos) e no [roteiro](#roteiro). Para relatar uma vulnerabilidade, veja a [política de segurança](SECURITY.md).
 
@@ -199,6 +204,12 @@ node --env-file=.env.test node_modules/prisma/build/index.js migrate deploy --sc
 npm test
 ```
 
+No frontend, os testes cobrem as funções de `src/utils` e não precisam de banco. Um teste de guarda (`src/acessibilidade.test.js`) também lê o código das telas: toda ação precisa ficar num botão ou num link, e o ✕ das janelas precisa de nome. Dentro de `frontend`:
+
+```bash
+npm test
+```
+
 ## Estrutura
 
 ```text
@@ -216,11 +227,17 @@ Agendo/
 ├── frontend/
 │   └── src/
 │       ├── pages/         telas de acesso, do paciente e do profissional
-│       ├── components/    layout do painel
+│       ├── components/    layout do painel e grade da agenda
 │       ├── context/       sessão do usuário
 │       ├── hooks/         consultas à API
-│       └── services/      cliente HTTP
-└── docs/                  modelo de dados, planos e imagens
+│       ├── services/      cliente HTTP
+│       └── utils/         datas, textos e regras das consultas, com testes
+├── docs/
+│   ├── semanas/           relatório de cada semana
+│   ├── decisoes.md        decisões do P.O. e de técnica
+│   ├── img/               imagens das telas
+│   └── README.md          índice da documentação, planos e modelo de dados
+└── CHANGELOG.md           histórico de mudanças por semana
 ```
 
 ## Roteiro
@@ -228,16 +245,27 @@ Agendo/
 - [x] Prontuário cifrado e versionado no banco, com consentimento, vínculo e log de acesso
 - [x] Gatilhos que impedem alterar ou apagar o histórico
 - [x] Painel responsivo: menu em gaveta, agenda com seletor de dias e lista de pacientes em cartões
+- [x] Agenda em grade de horários, com as visões Dia, Semana e Lista
+- [x] Registro de presença (compareceu ou faltou) e cancelamento só antes do horário
+- [x] Testes automáticos no frontend, também no CI
+- [x] Marcar consulta só com o teclado, também com leitor de tela
 - [ ] Rotas do prontuário: leitura, criação e edição, com registro de cada acesso
 - [ ] Tela de consentimento no cadastro do paciente
 - [ ] Confirmação da consulta pelo profissional, criando o vínculo
 - [ ] Fuso horário único na agenda: UTC no banco e horário de Brasília na tela
-- [ ] Garantia, no banco, de um só agendamento por horário de cada profissional
+- [x] Garantia, no banco, de um só agendamento por horário de cada profissional
 - [ ] Tokens em cookies `httpOnly` e token de renovação guardado com hash
 - [ ] Recuperação de senha e lembretes por e-mail de verdade
 - [ ] Backup cifrado do banco, com teste de restauração
 
 O plano detalhado está em [`docs/plano-melhorias.md`](docs/plano-melhorias.md).
+
+## Documentação
+
+- [`CHANGELOG.md`](CHANGELOG.md): o que mudou em cada semana, em poucas linhas.
+- [`docs/semanas`](docs/semanas): o relatório de cada semana, com antes e depois, como testar e o que falta. O mais recente é o da [semana de 1 a 8 de dezembro de 2026](docs/semanas/2026-12-07.md).
+- [`docs/decisoes.md`](docs/decisoes.md): as decisões do P.O. e de técnica, com data e motivo.
+- [`docs/README.md`](docs/README.md): o índice de todos os documentos.
 
 ## Como o projeto é desenvolvido
 

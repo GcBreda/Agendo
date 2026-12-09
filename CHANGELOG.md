@@ -1,0 +1,69 @@
+# Histórico de mudanças
+
+Mudanças do Agendô por semana, da mais recente para a mais antiga. Cada semana separa o que foi adicionado, alterado e corrigido, e o que mexe em segurança ou no banco de dados. O relatório completo de cada semana fica em [`docs/semanas`](docs/semanas), com imagens, explicações e o roteiro para testar.
+
+## Semana de 1 a 8 de dezembro de 2026
+
+Branch `semana/2026-12-07`, a partir da `teste/implementacoes`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`.
+
+Relatório completo: [`docs/semanas/2026-12-07.md`](docs/semanas/2026-12-07.md).
+
+### Adicionado
+
+- Agenda do profissional em grade de horários, com as visões Dia, Semana e Lista, a linha da hora atual e o tempo fora do expediente em cinza (`f466424`).
+- Registro de presença: depois do horário da consulta, o profissional marca Compareceu ou Faltou (`fb31ca9`, `8d9a1ef`).
+- Situação "Faltou", com contagem de faltas em Pacientes e filtro Faltas no Histórico do paciente (`8d9a1ef`).
+- Rota `PATCH /api/agendamentos/:id/falta`, só para o profissional da consulta (`fb31ca9`).
+- Testes automáticos no frontend (`npm test`), também no CI (`f053ae5`).
+- Depois do horário, a consulta sem presença registrada aparece em destaque: ponto âmbar e "Registrar presença" na Agenda, contagem e link na Visão geral (`9728813`).
+- Teste da marcação dupla no PostgreSQL de verdade, com 12 pedidos ao mesmo tempo (`5e67bbf`).
+- Componente `BotaoFechar`, o ✕ das janelas com o nome "Fechar" para o leitor de tela e 44 × 44 px (`a196155`).
+- Teste de guarda de acessibilidade no frontend: toda ação fica num botão ou num link, e o ✕ das janelas precisa de nome (`152208d`, `a196155`).
+
+### Alterado
+
+- O cancelamento só vale antes do horário de início, para o paciente e para o profissional (`fb31ca9`).
+- Nomes e cores das situações ficam num lugar só, `frontend/src/utils/situacao.js` (`8d9a1ef`).
+- Prontuários e a lista de pacientes contam só as sessões realizadas (`57f7cb7`).
+- A Visão geral do profissional conta "hoje" pelo dia de Brasília, igual à Agenda (`ef94586`).
+- Configurações mostram os dados reais só para leitura, e o que ainda não grava aparece desligado, marcado "Em breve". O plano de saúde aparece só para o paciente (`89b2f4f`).
+- O servidor não aceita mais `pagamentoId` vindo do site: toda consulta nasce Pendente até existir pagamento de verdade (`c07035f`).
+- Marcar consulta não espera a fila de lembretes: com o Redis desligado, a resposta chega na hora (`d49da33`).
+
+### Corrigido
+
+- Saudação "Bom dia, Dra.!" a qualquer hora: agora segue a hora de Brasília e usa o primeiro nome (`ef94586`).
+- "Próxima consulta em 3 dias" para depois de amanhã: agora conta dias do calendário (`ef94586`).
+- Preço "R$ 160.00": agora "R$ 180,00" (`ef94586`).
+- Datas com "De" maiúsculo (`ef94586`).
+- A tela de sucesso do agendamento não promete mais e-mail nem lembretes, que ainda são simulados (`ef94586`).
+- Prontuários com a API em 503: em vez de "Nenhuma anotação registrada" e de um botão que dava erro, a tela avisa que o prontuário está em construção (`57f7cb7`).
+- Configurações diziam "Salvo com sucesso!" e "Senha atualizada!" sem gravar, e "Excluir conta" só saía da conta (`89b2f4f`).
+- O Agendar oferecia horários de hoje que já tinham passado (`90cd774`).
+- "Próximas consultas", na Visão geral, mostrava as mais distantes em vez das mais próximas (`f8714c9`).
+- Os filtros do Histórico e um botão das Configurações passavam da tela em 320 px (`5b29a04`).
+- Com o Redis desligado, marcar consulta gravava e não respondia (`d49da33`).
+- No Agendar, o Tab não chegava nos cartões de profissional, e sem mouse não dava para marcar consulta. Agora os cartões são botões, o foco acompanha os passos, e a marcação funciona só com o teclado e com leitor de tela (`152208d`).
+- Com "Horário já ocupado.", o foco do teclado se perdia ao confirmar. Agora continua no botão Confirmar (`152208d`).
+- No celular, os horários do Agendar ficaram com 44 px de altura (`152208d`).
+- O ✕ das janelas do Histórico, de Pacientes e de Prontuários tinha 15 × 28 px, e o leitor de tela falava só "botão". Agora as janelas usam o `BotaoFechar`, e o "X" da busca do DSM-5 se chama "Limpar a busca" (`a196155`).
+
+### Segurança
+
+- A API não deixa mais cancelar uma consulta realizada, com falta ou já cancelada. Antes, um paciente conseguia tirar uma sessão realizada do Financeiro do profissional (`fb31ca9`).
+- A situação da consulta muda numa gravação condicional. Com dois pedidos ao mesmo tempo, o segundo não apaga o primeiro (`fb31ca9`).
+- O id da consulta na URL precisa ser um UUID (`fb31ca9`).
+- Logout e refresh só aceitam o token como texto. Antes, sem login, um objeto no lugar do token apagava as sessões de todos os usuários (`05235e1`).
+- O log do servidor não guarda mais dados pessoais: erros do Prisma e JSON quebrado entram só com tipo e código; recuperar senha e o lembrete não escrevem e-mail nem código. Um teste barra log novo com esses dados (`896357e`).
+- Entradas com o tipo errado (objeto, lista ou número) recebem 422 em vez de erro 500, e a resposta não repete o valor enviado. O cadastro de profissional exige CRP e especialidade (`c07035f`).
+- Um horário aceita uma só consulta em aberto: o servidor trava o profissional enquanto confere e grava, e um índice do banco recusa a segunda (`5e67bbf`).
+
+### Banco de dados
+
+- Migration `20261207150000_situacao_faltou`: acrescenta FALTOU a `StatusAgendamento` e não muda nenhuma consulta existente (`fb31ca9`).
+- Migration `20261209003000_trava_marcacao_dupla`: índice único `agendamentos_horario_em_aberto_key`, uma só consulta pendente ou confirmada por horário de cada profissional (`5e67bbf`). O Prisma 5 não descreve esse índice no `schema.prisma`: numa migration nova, apague um `DROP INDEX` dele se aparecer.
+- Depois de baixar a branch, rode `npx prisma migrate deploy` e `npx prisma generate`, também no banco de teste, como explica o relatório.
+
+## Antes de dezembro de 2026
+
+O histórico anterior está nos commits (`git log`) e nos documentos de [`docs`](docs/README.md). Um deles é o roteiro de testes da `teste/implementacoes`, de 23/11/2026, com as mudanças feitas depois da apresentação na Unimed.

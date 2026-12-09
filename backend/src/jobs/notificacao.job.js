@@ -3,6 +3,7 @@
 
 const { Queue, Worker } = require('bullmq')
 const { prisma } = require('../prisma/client')
+const { resumoDoErro } = require('../utils/log')
 
 // Em produção sem REDIS_URL (como na demonstração online), os lembretes ficam desligados
 // e o agendamento continua funcionando. Em desenvolvimento e nos testes, usa o Redis local.
@@ -66,6 +67,7 @@ async function processarLembrete(job) {
 
   if (!agendamento || agendamento.status === 'CANCELADO') return
 
+  // Destinatário e texto do e-mail: serão usados pelo envio de verdade, que ainda não existe
   const emailPaciente = agendamento.paciente.usuario.email
   const nomeProfissional = agendamento.profissional.usuario.nome
   const dataFormatada = new Date(agendamento.dataHora).toLocaleString('pt-BR')
@@ -76,8 +78,9 @@ async function processarLembrete(job) {
     '2_HORAS_ANTES': `Sua consulta começa em 2 horas. ${nomeProfissional} — ${dataFormatada}.`
   }
 
-  console.log(`[Job] Enviando ${tipo} para ${emailPaciente}: ${mensagens[tipo]}`)
-  // Em produção: chamar nodemailer/SendGrid aqui
+  // Envio simulado (CLAUDE.md). O log mostra só o tipo e a consulta: o e-mail e a mensagem
+  // (com o nome do profissional) ficam fora. Em produção: chamar nodemailer/SendGrid aqui.
+  console.log(`[Lembrete simulado] ${tipo} da consulta ${agendamento.id}`)
 
   await prisma.notificacao.create({
     data: {
@@ -98,7 +101,7 @@ const worker = filaAtiva
 
 if (worker) {
   worker.on('failed', (job, err) => {
-    console.error(`[Job falhou] ${job.id}:`, err.message)
+    console.error(`[Lembrete falhou] job ${job?.id}: ${resumoDoErro(err)}`)
   })
 }
 

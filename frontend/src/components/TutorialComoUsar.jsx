@@ -3,6 +3,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import TamanhoLetraControle from './TamanhoLetraControle'
 import TemaSwitch from './TemaSwitch'
+import { situacao } from '../utils/situacao'
 
 // Guia "Como usar o Agendô": uma janela com poucos passos, diferente para paciente e para profissional.
 // Abre sozinho na primeira entrada de cada perfil neste navegador e de novo pelo botão "?" do topo
@@ -16,12 +17,8 @@ import TemaSwitch from './TemaSwitch'
 //
 // Ao mudar uma tela do sistema, confira se o passo que fala dela continua certo.
 
-const STATUS = [
-  ['Pendente', 'bg-amber-50 text-amber-700'],
-  ['Confirmada', 'bg-indigo-50 text-indigo-700'],
-  ['Realizada', 'bg-green-50 text-green-700'],
-  ['Cancelada', 'bg-red-50 text-red-600']
-]
+// Os nomes e as cores vêm de utils/situacao.js, os mesmos das telas
+const STATUS = ['PENDENTE', 'CONFIRMADO', 'REALIZADO', 'FALTOU', 'CANCELADO'].map(s => [situacao(s).nome, situacao(s).etiqueta])
 
 const PASSOS = {
   PACIENTE: [
@@ -48,7 +45,7 @@ const PASSOS = {
     {
       titulo: 'Acompanhe suas consultas',
       corpo: <>
-        <p>Em <R>Minhas consultas</R> ficam as próximas sessões. Se não puder ir, toque em <R>Cancelar</R> na consulta.</p>
+        <p>Em <R>Minhas consultas</R> ficam as próximas sessões. Se não puder ir, toque em <R>Cancelar</R> na consulta, antes do horário dela.</p>
         <p>No <R>Histórico</R> ficam as sessões que já passaram, com busca e filtro.</p>
         <LegendaStatus />
       </>
@@ -77,7 +74,7 @@ const PASSOS = {
       titulo: 'Seu dia e sua semana',
       corpo: <>
         <p>A <R>Visão geral</R> mostra as consultas de hoje e as próximas.</p>
-        <p>Na <R>Agenda</R>, use <R>‹</R> e <R>›</R> para trocar de semana e <R>Hoje</R> para voltar. Depois do horário da sessão, marque <R>Realizada</R>. Se ela não for acontecer, clique em <R>Cancelar</R>.</p>
+        <p>Na <R>Agenda</R>, cada consulta aparece na altura do seu horário. Escolha <R>Dia</R>, <R>Semana</R> ou <R>Lista</R>, use <R>‹</R> e <R>›</R> para andar e <R>Hoje</R> para voltar. Clique numa consulta para ver os detalhes. Antes do horário, dá para <R>Cancelar consulta</R>. Depois do horário, registre se o paciente <R>Compareceu</R> ou <R>Faltou</R>.</p>
         <p>Em <R>Meus horários</R>, escolha os dias e as faixas em que atende, a duração da consulta e o intervalo. Os pacientes só marcam nesses horários.</p>
         <LegendaStatus />
       </>

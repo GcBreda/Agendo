@@ -3,13 +3,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
-
-const STATUS_LABEL = {
-  PENDENTE:   { label: 'Pendente',   cls: 'bg-amber-50 text-amber-700' },
-  CONFIRMADO: { label: 'Confirmada', cls: 'bg-indigo-50 text-indigo-700' },
-  REALIZADO:  { label: 'Realizada',  cls: 'bg-green-50 text-green-700' },
-  CANCELADO:  { label: 'Cancelada',  cls: 'bg-red-50 text-red-600' },
-}
+import { saudacao, diasAte } from '../../utils/formato'
+import { situacao, proximasConsultas, podeRegistrarPresenca } from '../../utils/situacao'
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -22,17 +17,18 @@ export default function ProfissionalDashboard() {
   const { usuario } = useAuth()
   const { data: agendamentos = [], isLoading } = useAgendamentos()
 
-  const hoje = new Date().toLocaleDateString('pt-BR', { dateStyle: 'short' })
+  const agora = new Date()
 
-  const deHoje = agendamentos.filter(ag => {
-    const d = new Date(ag.dataHora).toLocaleDateString('pt-BR', { dateStyle: 'short' })
-    return d === hoje
-  }).sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora))
+  // "Hoje" pelo calendário de Brasília, o mesmo da Agenda (0 dias de distância = hoje)
+  const deHoje = agendamentos
+    .filter(ag => diasAte(ag.dataHora, agora) === 0)
+    .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora))
 
   const confirmadas = deHoje.filter(a => a.status === 'CONFIRMADO').length
+  // Já começaram e ainda não têm presença registrada (Compareceu ou Faltou, na Agenda)
+  const semRegistro = deHoje.filter(a => podeRegistrarPresenca(a, agora)).length
   const realizadas  = agendamentos.filter(a => a.status === 'REALIZADO').length
-  const agora       = new Date()
-  const proximas    = agendamentos.filter(a => ['PENDENTE', 'CONFIRMADO'].includes(a.status) && new Date(a.dataHora) >= agora)
+  const proximas    = proximasConsultas(agendamentos, agora) // da mais perto para a mais longe
 
   // Pacientes únicos
   const pacientesUnicos = [...new Set(agendamentos.map(a => a.pacienteId))].length
@@ -48,10 +44,13 @@ export default function ProfissionalDashboard() {
       <div className="bg-indigo-600 rounded-xl px-5 py-4 flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="text-sm font-medium text-white">
-            Bom dia, {usuario?.nome?.split(' ')[0]}!
+            {saudacao(usuario?.nome, agora)}
           </p>
           <p className="text-xs text-indigo-200 mt-0.5">
             Você tem <strong className="text-white">{deHoje.length} consulta{deHoje.length !== 1 ? 's' : ''}</strong> hoje · {confirmadas} confirmada{confirmadas !== 1 ? 's' : ''}
+            {semRegistro > 0 && (
+              <> · <strong className="text-white">{semRegistro} {semRegistro === 1 ? 'aguarda' : 'aguardam'} o registro de presença</strong></>
+            )}
           </p>
         </div>
         <Link to="/profissional/agenda"
@@ -65,7 +64,7 @@ export default function ProfissionalDashboard() {
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 mb-1">Consultas hoje</p>
           <p className="text-2xl font-semibold text-gray-900">{isLoading ? '...' : deHoje.length}</p>
-          <p className="text-xs text-indigo-600 mt-1">{confirmadas} confirmadas</p>
+          <p className="text-xs text-indigo-600 mt-1">{confirmadas} {confirmadas === 1 ? 'confirmada' : 'confirmadas'}</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 mb-1">Próximas</p>
@@ -102,26 +101,31 @@ export default function ProfissionalDashboard() {
           ) : (
             <div className="divide-y divide-gray-100">
               {deHoje.map(ag => {
-                const status = STATUS_LABEL[ag.status] || STATUS_LABEL.PENDENTE
+                const status = situacao(ag.status)
                 return (
                   <div key={ag.id} className="px-5 py-3.5 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-2">
                     <span className="text-xs text-gray-400 w-10 text-right flex-shrink-0">
                       {formatarHora(ag.dataHora)}
                     </span>
-                    <div className={`w-1 h-10 rounded-full flex-shrink-0 ${
-                      ag.status === 'CONFIRMADO' ? 'bg-indigo-500' :
-                      ag.status === 'REALIZADO'  ? 'bg-green-500'  :
-                      ag.status === 'CANCELADO'  ? 'bg-red-400'    : 'bg-amber-400'
-                    }`}/>
+                    <div className={`w-1 h-10 rounded-full flex-shrink-0 ${status.barra}`}/>
                     <div className="flex-1 min-w-[10rem] md:min-w-0">
                       <p className="text-sm font-medium text-gray-900 truncate">
                         {ag.paciente?.usuario?.nome}
                       </p>
                       <p className="text-xs text-gray-400">{TIPO_LABEL[ag.tipoSessao]} · {ag.duracaoMin} min</p>
                     </div>
-                    <span className={`ml-auto text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0 ${status.cls}`}>
-                      {status.label}
-                    </span>
+                    {/* Já começou e não tem presença: leva para a Lista da Agenda, onde ficam Compareceu e Faltou */}
+                    {podeRegistrarPresenca(ag, agora) ? (
+                      <Link to="/profissional/agenda" state={{ visao: 'lista' }}
+                        aria-label={`Registrar presença de ${ag.paciente?.usuario?.nome || 'paciente'}, consulta das ${formatarHora(ag.dataHora)}`}
+                        className="ml-auto inline-flex items-center min-h-[44px] md:min-h-[28px] px-3 text-xs font-medium flex-shrink-0 rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:underline">
+                        Registrar presença
+                      </Link>
+                    ) : (
+                      <span className={`ml-auto text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0 ${status.etiqueta}`}>
+                        {status.nome}
+                      </span>
+                    )}
                   </div>
                 )
               })}

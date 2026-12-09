@@ -69,7 +69,7 @@ Se uma tarefa pedida conflitar com qualquer regra abaixo, **pare, avise e propon
 - **Fora do código, a cargo do grupo:** revogar a chave do GNews que está no histórico; trocar os segredos de JWT e Redis usados em produção.
 - Configurações ("salvo!" sem salvar), recuperação de senha, 2FA, lembretes, e-mail e pagamento ainda são simulados: não tratar como funcionando.
 - Valor da sessão: vem do cadastro do profissional e fica gravado em cada consulta (o Financeiro soma esse valor). Pagamentos ainda não são registrados, então o Financeiro mostra o valor das sessões, não o recebido.
-- Testes automatizados só no backend (`npm test`, também no CI a cada PR); o frontend ainda não tem.
+- Testes automatizados no backend e nas funções de `frontend/src/utils` (`npm test` em cada pasta, também no CI a cada PR); as telas do frontend ainda não têm.
 
 ## Como trabalhar comigo (estilo de colaboração)
 Quem usa este projeto é **estudante de 2º semestre de ADS** e quer **aprender**, não só receber código.

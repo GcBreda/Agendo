@@ -107,7 +107,8 @@ async function login(req, res, next) {
 async function refresh(req, res, next) {
   try {
     const { refreshToken } = req.body
-    if (!refreshToken) {
+    // A rota já recusa o que não é texto; a conferência aqui é a segunda trava
+    if (typeof refreshToken !== 'string' || !refreshToken) {
       return res.status(401).json({ error: 'Refresh token não fornecido.' })
     }
 
@@ -136,7 +137,9 @@ async function refresh(req, res, next) {
 async function logout(req, res, next) {
   try {
     const { refreshToken } = req.body
-    if (refreshToken) {
+    // Só texto: apaga a sessão deste token e nenhuma outra.
+    // A rota já recusa objeto; a conferência aqui é a segunda trava.
+    if (typeof refreshToken === 'string' && refreshToken) {
       await prisma.refreshToken.deleteMany({ where: { token: refreshToken } })
     }
     res.json({ message: 'Logout realizado com sucesso.' })
@@ -156,10 +159,9 @@ async function solicitarRecuperacao(req, res, next) {
       return res.json({ message: 'Se o e-mail existir, você receberá o código.' })
     }
 
-    // Em produção: gerar OTP, salvar no Redis com TTL de 10min e enviar por e-mail
-    // Exemplo simplificado para o projeto acadêmico:
-    const otp = Math.floor(100000 + Math.random() * 900000).toString()
-    console.log(`[DEV] OTP para ${email}: ${otp}`)
+    // A recuperação ainda é simulada (CLAUDE.md): nenhum código é gerado, guardado ou enviado.
+    // Antes, um código de mentira ia para o log junto com o e-mail. Quando for de verdade, o código
+    // vai por e-mail, com prazo e limite de tentativas, e nunca para o log.
 
     res.json({ message: 'Se o e-mail existir, você receberá o código.' })
   } catch (err) {

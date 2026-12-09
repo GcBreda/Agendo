@@ -9,10 +9,12 @@ process.env.JWT_SECRET ||= 'segredo-ficticio-so-para-teste'
 const { randomUUID } = require('node:crypto')
 const { criarBancoFalso } = require('./helpers/banco-falso')
 const { proximo } = require('./helpers/datas')
-const { instanteBrasilia } = require('../src/utils/fuso')
+const { instanteBrasilia, dataBrasilia } = require('../src/utils/fuso')
 
 const segunda = proximo(1)
 const domingo = proximo(0)
+// Uma segunda-feira que já passou (duas semanas antes da próxima)
+const segundaPassada = dataBrasilia(new Date(instanteBrasilia(`${segunda}T12:00`).getTime() - 14 * 864e5))
 
 const profissionalId = randomUUID()
 const banco = criarBancoFalso({
@@ -72,6 +74,10 @@ describe('agenda do profissional nos horários livres e no agendamento', () => {
     assert.deepEqual(horarios.filter(h => !h.disponivel).map(h => h.hora), ['09:00', '15:00'])
   })
 
+  test('segunda que já passou: tem faixa de atendimento, mas nenhum horário é oferecido', async () => {
+    assert.deepEqual(await livres(segundaPassada), [])
+  })
+
   test('dia sem faixa de atendimento não tem horário', async () => {
     assert.deepEqual(await livres(domingo), [])
   })
@@ -112,6 +118,17 @@ describe('agenda do profissional nos horários livres e no agendamento', () => {
     assert.deepEqual(await livres(segunda), [])
     assert.equal((await agendar('11:00:00')).status, 404)
     banco._dados.profissionais[0].ativo = true
+  })
+
+  test('se a trava do banco recusar (P2002), a resposta é 409 "Horário já ocupado."', async t => {
+    // Finge que a conferência da agenda não viu a consulta das 09:00 (como num pedido simultâneo):
+    // quem recusa é o banco (o banco falso imita o índice agendamentos_horario_em_aberto_key)
+    t.mock.method(banco.agendamento, 'findMany', async () => [])
+    const antes = banco._dados.agendamentos.length
+    const res = await agendar('09:00:00')
+    assert.equal(res.status, 409)
+    assert.equal((await res.json()).error, 'Horário já ocupado.')
+    assert.equal(banco._dados.agendamentos.length, antes)
   })
 
   test('o valor fica na consulta: mudar o preço depois não muda o que já foi marcado', async () => {

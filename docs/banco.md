@@ -10,6 +10,8 @@ Documento gerado a partir de `backend/src/prisma/schema.prisma` e das três migr
 
 Banco: PostgreSQL. Acesso pela aplicação: Prisma 5 (consultas sempre com parâmetros). Todos os dados de exemplo e de teste são fictícios.
 
+> Este documento é um retrato do banco em 10/11/2026, feito para o relatório (Anexo A). As migrations seguintes estão nos commits e, a partir de dezembro de 2026, no [`CHANGELOG.md`](../CHANGELOG.md). A de 09/12/2026, `20261209003000_trava_marcacao_dupla`, resolve a primeira duplicidade do item 6.2.6.
+
 ---
 
 ## 1. Diagrama entidade-relacionamento
@@ -572,7 +574,7 @@ Estes pontos não estão no comentário da Tarefa 4. Hoje dependem do código da
 3. **Paciente e profissional copiados podem divergir da consulta.** Em `prontuarios` e `avaliacoes`, nada impede que `paciente_id` e `profissional_id` sejam diferentes dos da consulta apontada.
 4. **`motivo` só quando `NEGADO`:** a regra está no comentário do schema, sem regra CHECK no banco.
 5. **Faixas de valores ainda sem CHECK** (planejado na B3): nota de 1 a 5, `duracao_min > 0`, `valor >= 0`, `fim_em > inicio_em` no vínculo.
-6. **Duplicidades ainda possíveis:** dois agendamentos ativos no mesmo horário do mesmo profissional (B3), dois vínculos ativos para o mesmo par profissional e paciente (B5), dois consentimentos válidos ao mesmo tempo para o mesmo paciente.
+6. **Duplicidades ainda possíveis:** ~~dois agendamentos ativos no mesmo horário do mesmo profissional (B3)~~ (resolvido em 09/12/2026 pelo índice `agendamentos_horario_em_aberto_key`), dois vínculos ativos para o mesmo par profissional e paciente (B5), dois consentimentos válidos ao mesmo tempo para o mesmo paciente.
 7. **Datas sem fuso horário** (`timestamp(3)`): a mudança para `timestamptz` (UTC no banco) está planejada na B4.
 8. **Texto aberto que pode receber dado de saúde.** `agendamentos.observacoes` (preenchido pelo paciente ao agendar) e `pacientes.observacoes` não são cifrados. Se alguém escrever ali algo clínico, esse dado sensível fica fora da proteção do prontuário. Sugestão para o grupo: deixar claro na tela que o campo não é para informação clínica, ou limitar o que ele aceita.
 9. **`refresh_tokens.token` em texto aberto:** quem lê o banco consegue reaproveitar um token válido. O hash do token está planejado para a Sprint 2.
