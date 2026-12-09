@@ -1,8 +1,10 @@
-// Teste de guarda de acessibilidade. Ele lê o código das telas (.jsx) e barra um erro
+// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram dois erros
 // que o teste de telas de 07/12 achou:
 //  1. Elemento que não é botão nem link com onClick. O mouse e o dedo usam, mas o teclado
 //     (Tab, Enter, Espaço) e o leitor de tela não chegam nele. Era o caso dos cartões de
 //     profissional do Agendar: sem mouse, não dava para marcar consulta (problema 1).
+//  2. Botão que mostra só "✕" ou "×", sem aria-label. O leitor de tela fala só "botão",
+//     sem dizer para que serve (problema 22).
 // Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -124,4 +126,13 @@ test('só botão e link recebem onClick (o teclado e o leitor de tela chegam nel
   assert.deepEqual(problemas, [],
     'Use <button type="button"> para ações (ou <a>/<Link> quando leva a outra página). ' +
     'Um <div> com onClick não recebe o foco do Tab nem responde a Enter e Espaço.')
+})
+
+test('botão que mostra só ✕ ou × tem aria-label (o leitor de tela precisa de um nome)', () => {
+  const problemas = todasAsTags()
+    .filter(t => t.tag === 'button' && /^(✕|×|✖|&times;|x|X)$/.test(t.conteudo ?? ''))
+    .filter(t => !/\baria-label=/.test(t.atributos))
+    .map(t => `${t.arquivo}:${t.linha} <button>${t.conteudo}</button>`)
+
+  assert.deepEqual(problemas, [], 'Use o componente BotaoFechar, que já tem aria-label="Fechar" e 44 × 44 px.')
 })

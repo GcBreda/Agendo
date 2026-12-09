@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import BotaoFechar from '../../components/BotaoFechar'
 import { dataPorExtenso } from '../../utils/formato'
 import { situacao } from '../../utils/situacao'
 
@@ -28,7 +29,7 @@ function ModalSessao({ agendamento, onClose }) {
             <h2 className="text-sm font-medium text-gray-900">Detalhes da sessão</h2>
             <p className="text-xs text-gray-400 mt-0.5">{dataPorExtenso(agendamento.dataHora)}</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-lg">✕</button>
+          <BotaoFechar onClick={onClose} className="-mr-3 -my-1" />
         </div>
 
         <div className="p-6 space-y-4">

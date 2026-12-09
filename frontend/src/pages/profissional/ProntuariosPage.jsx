@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import { prontuarioService } from '../../services/api'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import BotaoFechar from '../../components/BotaoFechar'
 import { sessoesRealizadas } from '../../utils/situacao'
 
 const TIPO_LABEL = {
@@ -51,7 +52,7 @@ function ModalAnotacao({ agendamento, onClose, onSalvar }) {
               {agendamento.paciente?.usuario?.nome} · {formatarData(agendamento.dataHora)} · {formatarHora(agendamento.dataHora)}
             </p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-lg">✕</button>
+          <BotaoFechar onClick={onClose} className="-mr-3 -my-1" />
         </div>
 
         {erro && (

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import BotaoFechar from '../../components/BotaoFechar'
 import { situacao } from '../../utils/situacao'
 
 const TIPO_LABEL = {
@@ -61,7 +62,7 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
               )}
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-lg flex-shrink-0">✕</button>
+          <BotaoFechar onClick={onClose} className="-mr-3" />
         </div>
 
         {/* Métricas */}

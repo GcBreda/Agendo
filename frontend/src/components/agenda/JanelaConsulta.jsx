@@ -9,6 +9,7 @@
 
 import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import BotaoFechar from '../BotaoFechar'
 import { paraHora, descreverDia } from '../../utils/agendaGrade'
 import { formatarReais } from '../../utils/formato'
 
@@ -56,13 +57,7 @@ export default function JanelaConsulta({ consulta, rotulos, podeRegistrar, podeC
               {status.nome}
             </span>
           </div>
-          <button ref={fecharRef} type="button" onClick={onFechar} aria-label="Fechar" title="Fechar"
-            className="w-11 h-11 -mr-2 -mt-1 flex flex-shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100
-              focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-            <svg className="h-3.5 w-3.5" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
-          </button>
+          <BotaoFechar ref={fecharRef} onClick={onFechar} className="-mr-2 -mt-1" />
         </div>
 
         <dl className="px-5 py-3 divide-y divide-gray-100">
