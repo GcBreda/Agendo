@@ -107,7 +107,8 @@ async function login(req, res, next) {
 async function refresh(req, res, next) {
   try {
     const { refreshToken } = req.body
-    if (!refreshToken) {
+    // A rota já recusa o que não é texto; a conferência aqui é a segunda trava
+    if (typeof refreshToken !== 'string' || !refreshToken) {
       return res.status(401).json({ error: 'Refresh token não fornecido.' })
     }
 
@@ -136,7 +137,9 @@ async function refresh(req, res, next) {
 async function logout(req, res, next) {
   try {
     const { refreshToken } = req.body
-    if (refreshToken) {
+    // Só texto: apaga a sessão deste token e nenhuma outra.
+    // A rota já recusa objeto; a conferência aqui é a segunda trava.
+    if (typeof refreshToken === 'string' && refreshToken) {
       await prisma.refreshToken.deleteMany({ where: { token: refreshToken } })
     }
     res.json({ message: 'Logout realizado com sucesso.' })
