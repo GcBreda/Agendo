@@ -159,10 +159,9 @@ async function solicitarRecuperacao(req, res, next) {
       return res.json({ message: 'Se o e-mail existir, você receberá o código.' })
     }
 
-    // Em produção: gerar OTP, salvar no Redis com TTL de 10min e enviar por e-mail
-    // Exemplo simplificado para o projeto acadêmico:
-    const otp = Math.floor(100000 + Math.random() * 900000).toString()
-    console.log(`[DEV] OTP para ${email}: ${otp}`)
+    // A recuperação ainda é simulada (CLAUDE.md): nenhum código é gerado, guardado ou enviado.
+    // Antes, um código de mentira ia para o log junto com o e-mail. Quando for de verdade, o código
+    // vai por e-mail, com prazo e limite de tentativas, e nunca para o log.
 
     res.json({ message: 'Se o e-mail existir, você receberá o código.' })
   } catch (err) {

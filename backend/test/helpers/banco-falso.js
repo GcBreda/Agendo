@@ -63,7 +63,9 @@ function criarBancoFalso(inicial = {}) {
     _dados: db,
 
     usuario: {
-      findUnique: async ({ where, select }) => escolher(db.usuarios.find(u => u.id === where.id), select)
+      // Pelo id ou pelo e-mail (recuperar senha busca pelo e-mail)
+      findUnique: async ({ where, select }) => escolher(
+        db.usuarios.find(u => (where.id !== undefined ? u.id === where.id : u.email === where.email)), select)
     },
 
     paciente: {

@@ -63,3 +63,35 @@ test('nenhum filtro do Prisma (where) usa "?." em backend/src', () => {
     'Filtro com "?." pode virar undefined e o Prisma ignora o filtro. Busque o registro, responda 403/404 se ' +
     'ele não existir e só então filtre (regra em CLAUDE.md, "Regras de segurança no código").')
 })
+
+// Log com dado pessoal. "Logs da aplicação nunca contêm ... senha, token ou documento de paciente" (CLAUDE.md).
+// Já aconteceu: console.error('[Erro]', err.message) escrevia o e-mail, o CPF e o hash da senha que vinham
+// na mensagem do Prisma; recuperar senha escrevia o e-mail e um código; o lembrete, o e-mail do paciente.
+// O certo: registrar o erro com resumoDoErro (src/utils/log.js) e identificar a pessoa pelo id, nunca pelo dado.
+const LOG_PERIGOSO = /console\.(log|error|warn|info)\([^)]*(err\.message|\$\{[^}]*(email|cpf|senha|telefone|token|otp)[^}]*\})/i
+
+test('o próprio teste-guarda reconhece log com dado pessoal', () => {
+  assert.equal(LOG_PERIGOSO.test("console.error('[Erro]', err.message)"), true)
+  assert.equal(LOG_PERIGOSO.test('console.log(`[DEV] OTP para ${email}: ${otp}`)'), true)
+  assert.equal(LOG_PERIGOSO.test('console.log(`[Job] Enviando ${tipo} para ${emailPaciente}`)'), true)
+  assert.equal(LOG_PERIGOSO.test('console.error(`[Erro] ${req.method} ${caminho} → ${resumoDoErro(err)}`)'), false)
+  assert.equal(LOG_PERIGOSO.test('console.log(`[Lembrete simulado] ${tipo} da consulta ${agendamento.id}`)'), false)
+})
+
+// Fora da regra: os scripts de seed (src/prisma/seed*.js). Eles não fazem parte do servidor: rodam no
+// terminal de quem desenvolve e mostram os logins fictícios que acabaram de criar.
+const ehSeed = arquivo => /[\\/]prisma[\\/]seed[^\\/]*\.js$/.test(arquivo)
+
+test('nenhum log de backend/src escreve err.message, e-mail, CPF, senha, telefone, token ou código', () => {
+  const problemas = []
+  for (const arquivo of arquivosJs(PASTA_SRC).filter(a => !ehSeed(a))) {
+    fs.readFileSync(arquivo, 'utf8').split('\n').forEach((linha, i) => {
+      if (LOG_PERIGOSO.test(linha)) {
+        problemas.push(`${path.relative(path.join(__dirname, '..'), arquivo)}:${i + 1}  ${linha.trim().slice(0, 90)}`)
+      }
+    })
+  }
+  assert.deepEqual(problemas, [],
+    'Log com dado pessoal. Use resumoDoErro(err) de src/utils/log.js e identifique a pessoa pelo id ' +
+    '(regra em CLAUDE.md, "Logs da aplicação nunca contêm...").')
+})
