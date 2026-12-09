@@ -15,6 +15,8 @@ Relatório completo: [`docs/semanas/2026-12-07.md`](docs/semanas/2026-12-07.md).
 - Situação "Faltou", com contagem de faltas em Pacientes e filtro Faltas no Histórico do paciente (`8d9a1ef`).
 - Rota `PATCH /api/agendamentos/:id/falta`, só para o profissional da consulta (`fb31ca9`).
 - Testes automáticos no frontend (`npm test`), também no CI (`f053ae5`).
+- Depois do horário, a consulta sem presença registrada aparece em destaque: ponto âmbar e "Registrar presença" na Agenda, contagem e link na Visão geral (`9728813`).
+- Teste da marcação dupla no PostgreSQL de verdade, com 12 pedidos ao mesmo tempo (`5e67bbf`).
 
 ### Alterado
 
@@ -22,6 +24,9 @@ Relatório completo: [`docs/semanas/2026-12-07.md`](docs/semanas/2026-12-07.md).
 - Nomes e cores das situações ficam num lugar só, `frontend/src/utils/situacao.js` (`8d9a1ef`).
 - Prontuários e a lista de pacientes contam só as sessões realizadas (`57f7cb7`).
 - A Visão geral do profissional conta "hoje" pelo dia de Brasília, igual à Agenda (`ef94586`).
+- Configurações mostram os dados reais só para leitura, e o que ainda não grava aparece desligado, marcado "Em breve". O plano de saúde aparece só para o paciente (`89b2f4f`).
+- O servidor não aceita mais `pagamentoId` vindo do site: toda consulta nasce Pendente até existir pagamento de verdade (`c07035f`).
+- Marcar consulta não espera a fila de lembretes: com o Redis desligado, a resposta chega na hora (`d49da33`).
 
 ### Corrigido
 
@@ -31,16 +36,27 @@ Relatório completo: [`docs/semanas/2026-12-07.md`](docs/semanas/2026-12-07.md).
 - Datas com "De" maiúsculo (`ef94586`).
 - A tela de sucesso do agendamento não promete mais e-mail nem lembretes, que ainda são simulados (`ef94586`).
 - Prontuários com a API em 503: em vez de "Nenhuma anotação registrada" e de um botão que dava erro, a tela avisa que o prontuário está em construção (`57f7cb7`).
+- Configurações diziam "Salvo com sucesso!" e "Senha atualizada!" sem gravar, e "Excluir conta" só saía da conta (`89b2f4f`).
+- O Agendar oferecia horários de hoje que já tinham passado (`90cd774`).
+- "Próximas consultas", na Visão geral, mostrava as mais distantes em vez das mais próximas (`f8714c9`).
+- Os filtros do Histórico e um botão das Configurações passavam da tela em 320 px (`5b29a04`).
+- Com o Redis desligado, marcar consulta gravava e não respondia (`d49da33`).
 
 ### Segurança
 
 - A API não deixa mais cancelar uma consulta realizada, com falta ou já cancelada. Antes, um paciente conseguia tirar uma sessão realizada do Financeiro do profissional (`fb31ca9`).
 - A situação da consulta muda numa gravação condicional. Com dois pedidos ao mesmo tempo, o segundo não apaga o primeiro (`fb31ca9`).
 - O id da consulta na URL precisa ser um UUID (`fb31ca9`).
+- Logout e refresh só aceitam o token como texto. Antes, sem login, um objeto no lugar do token apagava as sessões de todos os usuários (`05235e1`).
+- O log do servidor não guarda mais dados pessoais: erros do Prisma e JSON quebrado entram só com tipo e código; recuperar senha e o lembrete não escrevem e-mail nem código. Um teste barra log novo com esses dados (`896357e`).
+- Entradas com o tipo errado (objeto, lista ou número) recebem 422 em vez de erro 500, e a resposta não repete o valor enviado. O cadastro de profissional exige CRP e especialidade (`c07035f`).
+- Um horário aceita uma só consulta em aberto: o servidor trava o profissional enquanto confere e grava, e um índice do banco recusa a segunda (`5e67bbf`).
 
 ### Banco de dados
 
-- Migration `20261207150000_situacao_faltou`: acrescenta FALTOU a `StatusAgendamento` e não muda nenhuma consulta existente (`fb31ca9`). Depois de baixar a branch, rode `npx prisma migrate deploy` e `npx prisma generate`, como explica o relatório.
+- Migration `20261207150000_situacao_faltou`: acrescenta FALTOU a `StatusAgendamento` e não muda nenhuma consulta existente (`fb31ca9`).
+- Migration `20261209003000_trava_marcacao_dupla`: índice único `agendamentos_horario_em_aberto_key`, uma só consulta pendente ou confirmada por horário de cada profissional (`5e67bbf`). O Prisma 5 não descreve esse índice no `schema.prisma`: numa migration nova, apague um `DROP INDEX` dele se aparecer.
+- Depois de baixar a branch, rode `npx prisma migrate deploy` e `npx prisma generate`, também no banco de teste, como explica o relatório.
 
 ## Antes de dezembro de 2026
 

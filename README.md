@@ -55,18 +55,18 @@ No celular, o menu lateral vira uma gaveta e a agenda abre na visão Dia, com a 
 | Agendamento: profissional, data, horário e tipo de sessão | Pronto |
 | Minhas consultas, cancelamento antes do horário e histórico com filtros (realizadas, faltas e canceladas) | Pronto |
 | Lembretes 3 dias, 1 dia e 2 horas antes da consulta | Parcial: a fila agenda os lembretes, mas o envio de e-mail ainda é simulado |
-| Recuperação de senha | Simulado: o código aparece só no terminal do servidor |
+| Recuperação de senha | Simulado: nenhum código é gerado nem enviado ainda |
 | Pagamento online | Planejado |
 
 | Para o profissional | Situação |
 |---|---|
 | Visão geral do dia e agenda em grade de horários (Dia, Semana e Lista) | Pronto |
-| Registro de presença depois do horário: compareceu ou faltou | Pronto |
+| Registro de presença depois do horário (compareceu ou faltou), com destaque para as consultas que esperam o registro | Pronto |
 | Pacientes: busca, filtros, histórico de sessões e contagem de faltas | Pronto |
 | Prontuário cifrado e versionado | Em construção: o banco está pronto e as rotas estão sendo escritas. A tela avisa isso |
 | Financeiro | Parcial: os números vêm das consultas, mas o valor da sessão ainda é fixo |
 | Material de consulta: Código de Ética, DSM-5 e documentos do CFP | Pronto |
-| Configurações | Simulado: a tela ainda não grava as alterações |
+| Configurações | Parcial: mostra os dados da conta; o que ainda não grava aparece como "Em breve" |
 
 ## Segurança e privacidade
 
@@ -80,9 +80,11 @@ A base de proteção do prontuário já está pronta no banco de dados e no mód
 
 No restante do sistema:
 
-- **Autenticação.** Senhas com bcrypt, token de acesso de 15 minutos e token de renovação de 7 dias, validação de entrada com express-validator, limite de requisições e CORS com lista de origens permitidas.
+- **Autenticação.** Senhas com bcrypt, token de acesso de 15 minutos e token de renovação de 7 dias, validação de entrada com express-validator, limite de requisições e CORS com lista de origens permitidas. Cada campo é conferido como texto antes de chegar ao banco: dado no formato errado recebe 422, e a resposta não repete o valor enviado.
 - **Consultas.** Só se cancela antes do horário de início, e só o profissional da consulta registra a presença depois dele. A situação muda numa gravação condicional, para dois pedidos ao mesmo tempo não se sobreporem.
-- **Testes do que protege o dado.** Testes automatizados cobrem a cifragem, os gatilhos do banco e as regras de quem pode mudar cada consulta. Uma trava impede que os testes de banco rodem em qualquer banco cujo nome não termine em `_test`.
+- **Um horário, uma consulta.** O servidor trava o profissional enquanto confere a agenda e grava, e um índice do banco recusa uma segunda consulta em aberto no mesmo horário.
+- **Log sem dados pessoais.** O log do servidor guarda o tipo e o código de cada erro, sem e-mail, CPF, senha ou token. Um teste barra código novo que tente escrever esses dados.
+- **Testes do que protege o dado.** Testes automatizados cobrem a cifragem, os gatilhos do banco, as regras de quem pode mudar cada consulta e a marcação dupla, no banco de verdade. Uma trava impede que os testes de banco rodem em qualquer banco cujo nome não termine em `_test`.
 
 O que ainda falta está registrado em [Limites conhecidos](docs/banco.md#6-limites-conhecidos) e no [roteiro](#roteiro). Para relatar uma vulnerabilidade, veja a [política de segurança](SECURITY.md).
 
@@ -250,7 +252,7 @@ Agendo/
 - [ ] Tela de consentimento no cadastro do paciente
 - [ ] Confirmação da consulta pelo profissional, criando o vínculo
 - [ ] Fuso horário único na agenda: UTC no banco e horário de Brasília na tela
-- [ ] Garantia, no banco, de um só agendamento por horário de cada profissional
+- [x] Garantia, no banco, de um só agendamento por horário de cada profissional
 - [ ] Tokens em cookies `httpOnly` e token de renovação guardado com hash
 - [ ] Recuperação de senha e lembretes por e-mail de verdade
 - [ ] Backup cifrado do banco, com teste de restauração
