@@ -82,7 +82,9 @@ async function horariosDisponiveis(req, res, next) {
 // ── POST /api/agendamentos ───────────────────────────────────
 async function criar(req, res, next) {
   try {
-    const { profissionalId, dataHora, tipoSessao, observacoes, pagamentoId } = req.body
+    // pagamentoId não é lido do pedido: o pagamento ainda é simulado, e qualquer id enviado pelo site
+    // deixava a consulta "Confirmada" (ou dava erro 500, se o pagamento não existisse)
+    const { profissionalId, dataHora, tipoSessao, observacoes } = req.body
     const pacienteId = req.user.id // vem do JWT — nunca do body
 
     // Busca o paciente pelo usuário autenticado
@@ -125,13 +127,13 @@ async function criar(req, res, next) {
       data: {
         pacienteId:    paciente.id,
         profissionalId,
-        pagamentoId:   pagamentoId || null,
+        pagamentoId:   null,
         dataHora:      instante,
         duracaoMin:    profissional.duracaoPadrao,
         valor:         profissional.valorSessao, // fica gravado: mudar o preço depois não muda esta consulta
         tipoSessao:    tipoSessao.toUpperCase(),
         observacoes,
-        status:        pagamentoId ? 'CONFIRMADO' : 'PENDENTE'
+        status:        'PENDENTE' // até existir pagamento de verdade, toda consulta nasce pendente
       },
       include: {
         profissional: { include: { usuario: { select: { nome: true } } } },

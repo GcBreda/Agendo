@@ -10,10 +10,12 @@ const router = Router()
 
 router.use(authMiddleware)
 
+// isString() primeiro: com "?profissionalId[not]=x" ou o parâmetro repetido, o valor vira objeto ou
+// lista; sem essa regra, ele chegava ao Prisma e o servidor respondia erro 500.
 router.get('/disponiveis',
   [
-    query('profissionalId').notEmpty(),
-    query('data').isDate()
+    query('profissionalId').isString().bail().isUUID(),
+    query('data').isString().bail().isDate()
   ],
   validate,
   horariosDisponiveis
@@ -24,9 +26,13 @@ router.get('/', listar)
 router.post('/',
   requireRole('PACIENTE'),
   [
-    body('profissionalId').isUUID(),
-    body('dataHora').isISO8601(),
-    body('tipoSessao').isIn(['AVALIACAO_INICIAL','ACOMPANHAMENTO','TCC','PSICANALISE'])
+    body('profissionalId').isString().bail().isUUID(),
+    body('dataHora').isString().bail().isISO8601(),
+    body('tipoSessao').isString().bail().isIn(['AVALIACAO_INICIAL','ACOMPANHAMENTO','TCC','PSICANALISE']),
+    // Opcional; se vier, texto de até 1000 letras (objeto dava erro 500)
+    body('observacoes').optional({ values: 'falsy' })
+      .isString().withMessage('Observações inválidas').bail()
+      .isLength({ max: 1000 }).withMessage('Observações com mais de 1000 letras')
   ],
   validate,
   criar

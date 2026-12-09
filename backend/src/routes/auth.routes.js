@@ -8,13 +8,41 @@ const {
 
 const router = Router()
 
+// Mesmos valores do enum Especialidade (schema.prisma) e do campo do Cadastro
+const ESPECIALIDADES = ['PSICOLOGIA_CLINICA', 'PSIQUIATRIA', 'TCC', 'PSICANALISE', 'FAMILIAR', 'INFANTIL']
+
+// Campos que só o profissional preenche: obrigatórios só quando o perfil é PROFISSIONAL
+const doProfissional = campo => body(campo).if(body('perfil').equals('PROFISSIONAL'))
+
+// Todo campo começa com isString(): objeto, lista e número são recusados (422) antes de chegar ao
+// bcrypt ou ao Prisma. Antes, notEmpty() e isIn() deixavam passar, e o servidor respondia erro 500:
+// senha como número no login, perfil como lista, telefone como objeto, profissional sem CRP.
 router.post('/cadastro',
   [
-    body('nome').trim().notEmpty().withMessage('Nome obrigatório'),
+    body('nome').isString().withMessage('Nome obrigatório').bail()
+      .trim().notEmpty().withMessage('Nome obrigatório')
+      .isLength({ max: 120 }).withMessage('Nome muito longo'),
     body('email').isEmail().withMessage('E-mail inválido'),
-    body('cpf').matches(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/).withMessage('CPF inválido'),
-    body('senha').isLength({ min: 8 }).withMessage('Senha deve ter pelo menos 8 caracteres'),
-    body('perfil').isIn(['PACIENTE', 'PROFISSIONAL']).withMessage('Perfil inválido')
+    body('cpf').isString().withMessage('CPF inválido').bail().matches(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/).withMessage('CPF inválido'),
+    body('senha').isString().withMessage('Senha inválida').bail()
+      .isLength({ min: 8 }).withMessage('Senha deve ter pelo menos 8 caracteres'),
+    body('perfil').isString().withMessage('Perfil inválido').bail().isIn(['PACIENTE', 'PROFISSIONAL']).withMessage('Perfil inválido'),
+    // Opcionais: em branco pode; se vierem, são texto
+    body('telefone').optional({ values: 'falsy' })
+      .isString().withMessage('Telefone inválido').bail()
+      .isLength({ max: 20 }).withMessage('Telefone inválido'),
+    body('planoSaude').optional({ values: 'falsy' })
+      .isString().withMessage('Plano de saúde inválido').bail()
+      .isLength({ max: 100 }).withMessage('Plano de saúde inválido'),
+    body('dataNascimento').optional({ values: 'falsy' })
+      .isString().withMessage('Data de nascimento inválida').bail()
+      .isISO8601({ strict: true }).withMessage('Data de nascimento inválida'),
+    // Profissional: CRP e especialidade obrigatórios
+    doProfissional('crp').isString().withMessage('CRP é obrigatório').bail()
+      .trim().notEmpty().withMessage('CRP é obrigatório')
+      .isLength({ max: 20 }).withMessage('CRP inválido'),
+    doProfissional('especialidade').isString().withMessage('Especialidade inválida').bail()
+      .isIn(ESPECIALIDADES).withMessage('Especialidade inválida')
   ],
   validate,
   cadastro
@@ -23,7 +51,7 @@ router.post('/cadastro',
 router.post('/login',
   [
     body('email').isEmail(),
-    body('senha').notEmpty()
+    body('senha').isString().bail().notEmpty()
   ],
   validate,
   login

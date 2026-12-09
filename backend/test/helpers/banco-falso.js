@@ -65,7 +65,18 @@ function criarBancoFalso(inicial = {}) {
     usuario: {
       // Pelo id ou pelo e-mail (recuperar senha busca pelo e-mail)
       findUnique: async ({ where, select }) => escolher(
-        db.usuarios.find(u => (where.id !== undefined ? u.id === where.id : u.email === where.email)), select)
+        db.usuarios.find(u => (where.id !== undefined ? u.id === where.id : u.email === where.email)), select),
+      // Cadastro: procura e-mail ou CPF repetido ({ OR: [{ email }, { cpf }] })
+      findFirst: async ({ where }) => db.usuarios.find(u => (where.OR || [where]).some(c => combina(u, c))) || null,
+      // Cadastro: cria o usuário e, junto, o paciente ou o profissional (o "create" aninhado do Prisma)
+      create: async ({ data, select }) => {
+        const { paciente, profissional, ...campos } = data
+        const usuario = { id: randomUUID(), ...campos }
+        db.usuarios.push(usuario)
+        if (paciente?.create) db.pacientes.push({ id: randomUUID(), usuarioId: usuario.id, ...paciente.create })
+        if (profissional?.create) db.profissionais.push({ id: randomUUID(), usuarioId: usuario.id, ativo: true, ...profissional.create })
+        return escolher(usuario, select)
+      }
     },
 
     paciente: {
