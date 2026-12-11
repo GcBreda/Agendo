@@ -30,6 +30,10 @@
   import ConfiguracoesPage from './pages/ConfiguracoesPage'
   import NotFoundPage      from './pages/NotFoundPage'
 
+  // Aba Testes da página inicial: comparações visuais (só prints) para o grupo ver pelo link do site
+  import TestesPage           from './pages/testes/TestesPage'
+  import TesteFundoPastelPage from './pages/testes/TesteFundoPastelPage'
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 1000 * 60 * 5 } }
 })
@@ -55,7 +59,8 @@ function RotaPublica({ children }) {
 function AjustesNasTelasDeEntrada() {
   const { pathname } = useLocation()
   const temTopoProprio = pathname === '/' || pathname.startsWith('/paciente') ||
-    pathname.startsWith('/profissional') || pathname.startsWith('/configuracoes')
+    pathname.startsWith('/profissional') || pathname.startsWith('/configuracoes') ||
+    pathname.startsWith('/testes') // a aba Testes tem o cabeçalho da página inicial, com o tema
   if (temTopoProprio) return null
   return (
     <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
@@ -79,6 +84,10 @@ export default function App() {
             <Route path="/login"          element={<RotaPublica><LoginPage /></RotaPublica>} />
             <Route path="/cadastro"       element={<RotaPublica><CadastroPage /></RotaPublica>} />
             <Route path="/recuperar-senha" element={<RecuperarSenhaPage />} />
+
+            {/* Sem login e sem RotaPublica: quem já entrou também pode ver os testes */}
+            <Route path="/testes" element={<TestesPage />} />
+            <Route path="/testes/fundo-pastel" element={<TesteFundoPastelPage />} />
 
             <Route path="/paciente" element={<RotaProtegida perfil="PACIENTE"><PacienteDashboard /></RotaProtegida>} />
             <Route path="/paciente/consultas" element={<RotaProtegida perfil="PACIENTE"><PacienteConsultas /></RotaProtegida>} />
