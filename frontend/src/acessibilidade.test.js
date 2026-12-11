@@ -1,10 +1,12 @@
-// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram dois erros
+// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram três erros
 // que o teste de telas de 07/12 achou:
 //  1. Elemento que não é botão nem link com onClick. O mouse e o dedo usam, mas o teclado
 //     (Tab, Enter, Espaço) e o leitor de tela não chegam nele. Era o caso dos cartões de
 //     profissional do Agendar: sem mouse, não dava para marcar consulta (problema 1).
 //  2. Botão que mostra só "✕" ou "×", sem aria-label. O leitor de tela fala só "botão",
 //     sem dizer para que serve (problema 22).
+//  3. Link ou botão de texto pequeno com menos de 44 px de altura no celular, difícil de
+//     acertar com o dedo (problema 4). Por enquanto, só nas telas já corrigidas (Dia 9).
 // Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -135,4 +137,34 @@ test('botão que mostra só ✕ ou × tem aria-label (o leitor de tela precisa d
     .map(t => `${t.arquivo}:${t.linha} <button>${t.conteudo}</button>`)
 
   assert.deepEqual(problemas, [], 'Use o componente BotaoFechar, que já tem aria-label="Fechar" e 44 × 44 px.')
+})
+
+test('links e botões de texto pequeno têm 44 px de altura no celular (telas do Dia 9)', () => {
+  // Telas já corrigidas. Quando outra tela for corrigida, ela entra nesta lista.
+  const TELAS = [
+    'pages/auth/LoginPage.jsx',
+    'pages/paciente/DashboardPage.jsx',
+    'pages/paciente/ConsultasPage.jsx',
+    'pages/profissional/DashboardPage.jsx',
+    'pages/profissional/CodigoEticaPage.jsx',
+    'pages/profissional/DocumentosCfpPage.jsx',
+    'components/layout/DashboardLayout.jsx',
+  ]
+  // O que garante 44 px: altura mínima de 44 px, altura fixa de 44 px ou mais (h-11 em diante)
+  // ou espaço interno que já soma isso com uma linha de texto (py-3.5 ou mais; py-3 com text-sm,
+  // porque a linha do text-sm tem 20 px e 12 + 20 + 12 = 44).
+  const temAltura = a =>
+    /min-h-\[44px\]|\bh-(1[1-9]|[2-9]\d)\b|\bpy-(3\.5|[4-9])\b/.test(a) || (/\bpy-3\b/.test(a) && /\btext-(sm|base)\b/.test(a))
+
+  const problemas = todasAsTags()
+    .filter(t => TELAS.includes(t.arquivo))
+    // Link é texto, e texto solto tem a altura da linha (cerca de 16 px). Botão só entra quando
+    // tem texto pequeno: os cartões e cabeçalhos de seção já são altos por causa do conteúdo.
+    .filter(t => /^(a|Link)$/.test(t.tag) || (t.tag === 'button' && /\btext-(xs|sm)\b/.test(t.atributos)))
+    .filter(t => !temAltura(t.atributos))
+    .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
+
+  assert.deepEqual(problemas, [],
+    'No celular, use min-h-[44px] sm:min-h-0 (com inline-flex items-center num link de texto). ' +
+    'A partir de 640 px, sm:min-h-0 devolve o tamanho de antes.')
 })

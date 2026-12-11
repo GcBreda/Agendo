@@ -104,13 +104,15 @@ export default function DashboardLayout({ children, titulo }) {
           </span>
         </div>
 
+        {/* min-h-[44px] sm:min-h-0: no celular, os itens do menu têm 44 px de altura, o mínimo confortável
+            para o dedo; a partir de 640 px, voltam ao tamanho de antes. Se não couberem, o menu rola. */}
         <nav className="flex-1 overflow-y-auto py-3 px-2">
           {nav.map(({ path, label, icon: Icon }) => {
             const active = location.pathname === path
             return (
               <Link
                 key={path} to={path}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs mb-0.5 transition-colors
+                className={`flex items-center gap-2.5 min-h-[44px] sm:min-h-0 px-3 py-2 rounded-lg text-xs mb-0.5 transition-colors
                   ${active
                     ? 'bg-indigo-50 text-indigo-700 font-medium border-l-2 border-indigo-600 rounded-l-none'
                     : 'text-gray-500 hover:bg-gray-50 hover:text-gray-800'
@@ -139,10 +141,10 @@ export default function DashboardLayout({ children, titulo }) {
             </div>
           </div>
           <div className="flex gap-1">
-            <Link to="/configuracoes" className="flex-1 text-center text-xs text-gray-400 hover:text-gray-700 py-1.5 rounded-md hover:bg-gray-50">
+            <Link to="/configuracoes" className="flex-1 flex items-center justify-center min-h-[44px] sm:min-h-0 text-xs text-gray-400 hover:text-gray-700 py-1.5 rounded-md hover:bg-gray-50">
               Config.
             </Link>
-            <button onClick={handleLogout} className="flex-1 text-center text-xs text-gray-400 hover:text-red-600 py-1.5 rounded-md hover:bg-red-50">
+            <button onClick={handleLogout} className="flex-1 min-h-[44px] sm:min-h-0 text-center text-xs text-gray-400 hover:text-red-600 py-1.5 rounded-md hover:bg-red-50">
               Sair
             </button>
           </div>

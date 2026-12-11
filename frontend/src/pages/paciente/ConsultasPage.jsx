@@ -57,7 +57,7 @@ export default function ConsultasPage() {
       {/* Botão agendar */}
       <div className="flex justify-end">
         <Link to="/paciente/agendar"
-          className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
+          className="inline-flex items-center min-h-[44px] sm:min-h-0 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
           + Nova consulta
         </Link>
       </div>
@@ -79,7 +79,7 @@ export default function ConsultasPage() {
             </div>
             <p className="text-sm text-gray-500 mb-3">Nenhuma consulta agendada</p>
             <Link to="/paciente/agendar"
-              className="text-sm font-medium text-indigo-600 hover:underline">
+              className="inline-flex items-center min-h-[44px] sm:inline sm:min-h-0 text-sm font-medium text-indigo-600 hover:underline">
               Agendar agora →
             </Link>
           </div>
@@ -124,7 +124,7 @@ export default function ConsultasPage() {
                       <button
                         onClick={() => handleCancelar(ag.id)}
                         disabled={cancelando}
-                        className="text-xs text-red-500 hover:text-red-700 border border-red-200 hover:border-red-400 px-2.5 py-1 rounded-lg transition-colors disabled:opacity-50"
+                        className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs text-red-500 hover:text-red-700 border border-red-200 hover:border-red-400 px-2.5 py-1 rounded-lg transition-colors disabled:opacity-50"
                       >
                         Cancelar
                       </button>
@@ -145,7 +145,7 @@ export default function ConsultasPage() {
               <h2 className="text-sm font-medium text-gray-900">Histórico</h2>
               <p className="text-xs text-gray-400 mt-0.5">{passadas.length} {passadas.length === 1 ? 'sessão' : 'sessões'}</p>
             </div>
-            <Link to="/paciente/historico" className="text-xs text-indigo-600 hover:underline">
+            <Link to="/paciente/historico" className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs text-indigo-600 hover:underline">
               Ver tudo →
             </Link>
           </div>
