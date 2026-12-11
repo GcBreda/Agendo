@@ -3,9 +3,13 @@
   import DocumentosCfpPage from './pages/profissional/DocumentosCfpPage'
   import DsmPage from './pages/profissional/DsmPage'
   import CodigoEticaPage from './pages/profissional/CodigoEticaPage'
-  import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+  import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
   import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
   import { AuthProvider, useAuth } from './context/AuthContext'
+  import { TemaProvider } from './context/TemaContext'
+  import { TamanhoLetraProvider } from './context/TamanhoLetraContext'
+  import TemaSwitch from './components/TemaSwitch'
+  import TamanhoLetraControle from './components/TamanhoLetraControle'
 
   import LandingPage        from './pages/LandingPage'
   import LoginPage          from './pages/auth/LoginPage'
@@ -25,6 +29,10 @@
 
   import ConfiguracoesPage from './pages/ConfiguracoesPage'
   import NotFoundPage      from './pages/NotFoundPage'
+
+  // Aba Testes da página inicial: comparações visuais (só prints) para o grupo ver pelo link do site
+  import TestesPage           from './pages/testes/TestesPage'
+  import TesteFundoPastelPage from './pages/testes/TesteFundoPastelPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 1000 * 60 * 5 } }
@@ -46,17 +54,40 @@ function RotaPublica({ children }) {
   return children
 }
 
+// Telas sem cabeçalho próprio (entrar, cadastro, recuperar senha, página não encontrada):
+// o tamanho da letra e o tema ficam no canto de cima. As outras têm os botões no próprio topo.
+function AjustesNasTelasDeEntrada() {
+  const { pathname } = useLocation()
+  const temTopoProprio = pathname === '/' || pathname.startsWith('/paciente') ||
+    pathname.startsWith('/profissional') || pathname.startsWith('/configuracoes') ||
+    pathname.startsWith('/testes') // a aba Testes tem o cabeçalho da página inicial, com o tema
+  if (temTopoProprio) return null
+  return (
+    <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+      <TamanhoLetraControle />
+      <TemaSwitch />
+    </div>
+  )
+}
+
 export default function App() {
   return (
+    <TemaProvider>
+    <TamanhoLetraProvider>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
+          <AjustesNasTelasDeEntrada />
           <Routes>
 
             <Route path="/" element={<LandingPage />} />
             <Route path="/login"          element={<RotaPublica><LoginPage /></RotaPublica>} />
             <Route path="/cadastro"       element={<RotaPublica><CadastroPage /></RotaPublica>} />
             <Route path="/recuperar-senha" element={<RecuperarSenhaPage />} />
+
+            {/* Sem login e sem RotaPublica: quem já entrou também pode ver os testes */}
+            <Route path="/testes" element={<TestesPage />} />
+            <Route path="/testes/fundo-pastel" element={<TesteFundoPastelPage />} />
 
             <Route path="/paciente" element={<RotaProtegida perfil="PACIENTE"><PacienteDashboard /></RotaProtegida>} />
             <Route path="/paciente/consultas" element={<RotaProtegida perfil="PACIENTE"><PacienteConsultas /></RotaProtegida>} />
@@ -80,5 +111,7 @@ export default function App() {
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>
+    </TamanhoLetraProvider>
+    </TemaProvider>
   )
 }   
