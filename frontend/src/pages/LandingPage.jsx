@@ -22,6 +22,8 @@ export default function LandingPage() {
         <div className="ml-auto flex items-center gap-2 sm:gap-4">
           <span className="hidden sm:inline text-sm text-gray-500 cursor-pointer hover:text-gray-800">Funcionalidades</span>
           <span className="hidden sm:inline text-sm text-gray-500 cursor-pointer hover:text-gray-800">Planos</span>
+          {/* Aba Testes: comparações visuais para o grupo opinar. Aparece também no celular, com 44 px de altura */}
+          <Link to="/testes" className="inline-flex items-center min-h-[44px] sm:min-h-0 px-1 text-sm text-gray-600 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">Testes</Link>
           {/* Tema: no celular, um botão só (claro/escuro); a partir de 640 px, as três opções */}
           <span className="sm:hidden"><TemaSwitch compacto /></span>
           <span className="hidden sm:block"><TemaSwitch /></span>
