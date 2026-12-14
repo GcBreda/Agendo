@@ -1,4 +1,4 @@
-// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram três erros
+// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram quatro erros
 // que o teste de telas de 07/12 achou:
 //  1. Elemento que não é botão nem link com onClick. O mouse e o dedo usam, mas o teclado
 //     (Tab, Enter, Espaço) e o leitor de tela não chegam nele. Era o caso dos cartões de
@@ -7,6 +7,9 @@
 //     sem dizer para que serve (problema 22).
 //  3. Link ou botão de texto pequeno com menos de 44 px de altura no celular, difícil de
 //     acertar com o dedo (problema 4). Por enquanto, só nas telas já corrigidas (Dia 9).
+//  4. Campo com letra menor que 16 px no celular: o iPhone dá zoom sozinho ao tocar nele
+//     (problema 9). Quem garante os 16 px é uma regra do index.css (Dia 10); o teste confere a
+//     regra e que nenhum campo usa um tamanho que ela não cobre.
 // Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -167,4 +170,25 @@ test('links e botões de texto pequeno têm 44 px de altura no celular (telas do
   assert.deepEqual(problemas, [],
     'No celular, use min-h-[44px] sm:min-h-0 (com inline-flex items-center num link de texto). ' +
     'A partir de 640 px, sm:min-h-0 devolve o tamanho de antes.')
+})
+
+test('campos com pelo menos 16 px no celular e em telas de toque (regra do index.css)', () => {
+  // 1) A regra existe, com o piso de 16 px para cada tamanho que os campos usam
+  const css = readFileSync(join(PASTA_SRC, 'index.css'), 'utf8').replace(/\r\n/g, '\n')
+  const bloco = css.match(/@media \(max-width: 639\.98px\), \(pointer: coarse\) \{\n([\s\S]*?)\n\}/)
+  assert.ok(bloco, 'index.css: falta o @media (max-width: 639.98px), (pointer: coarse) dos campos')
+  const regras = bloco[1]
+  assert.match(regras, /^\s*input, select, textarea \{ font-size: max\(16px, 1rem\); \}/m, 'falta o piso dos campos sem classe de tamanho')
+  for (const [classe, rem] of [['xs', '0.75rem'], ['sm', '0.875rem'], ['base', '1rem'], ['lg', '1.125rem']]) {
+    const linha = new RegExp(`:is\\(input, select, textarea\\)\\.text-${classe}\\s+\\{ font-size: max\\(16px, ${rem.replace('.', '\\.')}\\); \\}`)
+    assert.match(regras, linha, `falta o piso de 16 px para campos com text-${classe}`)
+  }
+
+  // 2) Nenhum campo foge da regra: tamanho em px no Tailwind (text-[13px]) ou fontSize no style
+  const fora = todasAsTags()
+    .filter(t => ['input', 'select', 'textarea'].includes(t.tag))
+    .filter(t => /\btext-\[/.test(t.atributos) || /fontSize/.test(t.atributos))
+    .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
+  assert.deepEqual(fora, [],
+    'Use text-xs, text-sm, text-base ou text-lg nos campos: são os tamanhos que a regra do index.css cobre.')
 })
