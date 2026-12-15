@@ -206,7 +206,7 @@ function DocumentosCfpPage() {
         {DOCUMENTOS.map(function(d) {
           const c = COR[d.cor]
           return (
-            <button key={d.id} onClick={function() { toggleDoc(d.id) }}
+            <button key={d.id} onClick={function() { toggleDoc(d.id) }} aria-expanded={docAberto === d.id}
               className={'border rounded-xl p-3 text-left transition-all hover:shadow-sm ' + c.bg + ' ' + c.border + (docAberto === d.id ? ' ring-2 ring-indigo-400' : '')}>
               <div className="text-xl mb-2">{d.icone}</div>
               <p className={'text-xs font-medium ' + c.text}>{d.nome}</p>
@@ -246,7 +246,7 @@ function DocumentosCfpPage() {
           return (
             <div key={doc.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
 
-              <button onClick={function() { toggleDoc(doc.id) }}
+              <button onClick={function() { toggleDoc(doc.id) }} aria-expanded={aberto}
                 className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50">
                 <div className="flex items-center gap-3">
                   <div className={'w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ' + c.bg}>
@@ -257,7 +257,7 @@ function DocumentosCfpPage() {
                     <p className="text-xs text-gray-400 mt-0.5">{doc.resolucao}</p>
                   </div>
                 </div>
-                <span className="text-gray-400">{aberto ? '▲' : '▼'}</span>
+                <span aria-hidden="true" className="text-gray-400">{aberto ? '▲' : '▼'}</span>
               </button>
 
               {aberto && (
@@ -266,7 +266,7 @@ function DocumentosCfpPage() {
                   <div className="flex border-b border-gray-100 overflow-x-auto">
                     {abas.map(function(tab) {
                       return (
-                        <button key={tab.id} onClick={function() { setAba(doc.id, tab.id) }}
+                        <button key={tab.id} onClick={function() { setAba(doc.id, tab.id) }} aria-pressed={aba === tab.id}
                           className={'min-h-[44px] sm:min-h-0 px-4 py-2.5 text-xs font-medium transition-colors border-b-2 flex-shrink-0 ' + (aba === tab.id ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700')}>
                           {tab.label}
                         </button>

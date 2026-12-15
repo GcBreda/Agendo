@@ -1,4 +1,4 @@
-// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram oito erros
+// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram nove erros
 // que o teste de telas de 07/12 achou:
 //  1. Elemento que não é botão nem link com onClick. O mouse e o dedo usam, mas o teclado
 //     (Tab, Enter, Espaço) e o leitor de tela não chegam nele. Era o caso dos cartões de
@@ -22,6 +22,8 @@
 //     demais, com até 265 letras em 1920 px (problema 12). O confortável é de 60 a 90.
 //  8. Nome de pessoa cortado com "..." (problema 17, Dia 13): nas listas, o nome quebra linha e
 //     aparece inteiro.
+//  9. Seção que abre e fecha sem dizer se está aberta (problema 22, Dia 13): o leitor de tela fala
+//     "botão" e mais nada; com aria-expanded, fala "recolhido" ou "expandido".
 // Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -336,4 +338,22 @@ test('nome de pessoa não é cortado com "..." (Dia 13)', () => {
     }
   }
   assert.deepEqual(cortados, [], 'Nome de pessoa com truncate: use break-words, e o nome quebra linha e aparece inteiro.')
+})
+
+test('botão que abre e fecha uma seção diz se ela está aberta (aria-expanded) (Dia 13)', () => {
+  const tags = todasAsTags()
+  // Pela convenção das telas, quem abre e fecha seções chama uma função toggle... (toggleTitulo, toggleDoc...)
+  const semEstado = tags
+    .filter(t => t.tag === 'button' && /onClick=\{[^}]*\btoggle[A-Z]\w*\(/.test(t.atributos) && !/\baria-expanded=/.test(t.atributos))
+    .map(t => `${t.arquivo}:${t.linha} <button>`)
+  assert.deepEqual(semEstado, [], 'Botão que abre e fecha uma seção precisa de aria-expanded={aberta}.')
+
+  // A setinha ▲ ▼ é só desenho: sem aria-hidden, o leitor de tela lê "triângulo preto para cima"
+  const setasLidas = []
+  for (const arquivo of arquivosJsx(PASTA_SRC)) {
+    const codigo = semComentarios(readFileSync(arquivo, 'utf8'))
+    for (const m of codigo.matchAll(/<span\b([^>]*)>\{[^{}]*'▲'[^{}]*\}<\/span>/g))
+      if (!/aria-hidden="true"/.test(m[1])) setasLidas.push(`${relative(PASTA_SRC, arquivo).split(sep).join('/')}:${codigo.slice(0, m.index).split('\n').length}`)
+  }
+  assert.deepEqual(setasLidas, [], 'Ponha aria-hidden="true" na setinha ▲ ▼.')
 })

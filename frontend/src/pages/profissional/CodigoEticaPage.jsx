@@ -246,6 +246,7 @@ function CodigoEticaPage() {
 
               <button
                 onClick={function() { toggleTitulo(ti) }}
+                aria-expanded={tituloAberto === ti || !!busca}
                 className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50"
               >
                 <div className="flex items-center gap-3">
@@ -257,7 +258,7 @@ function CodigoEticaPage() {
                     <p className="text-xs text-gray-400">{titulo.artigos.length} itens</p>
                   </div>
                 </div>
-                <span className="text-gray-400">{tituloAberto === ti || busca ? '▲' : '▼'}</span>
+                <span aria-hidden="true" className="text-gray-400">{tituloAberto === ti || busca ? '▲' : '▼'}</span>
               </button>
 
               {(tituloAberto === ti || busca) && (
@@ -269,6 +270,7 @@ function CodigoEticaPage() {
                       <div key={ai} className="border-b border-gray-100 last:border-0">
                         <button
                           onClick={function() { toggleArtigo(key) }}
+                          aria-expanded={aberto}
                           className="w-full flex items-start gap-3 px-5 py-3.5 text-left hover:bg-gray-50"
                         >
                           <span className="text-xs font-medium text-indigo-600 w-24 flex-shrink-0 mt-0.5">
@@ -277,7 +279,7 @@ function CodigoEticaPage() {
                           <p className="text-sm text-gray-700 flex-1 max-w-prose leading-relaxed line-clamp-2">
                             {artigo.texto.split('\n')[0]}
                           </p>
-                          <span className="text-gray-300 text-sm flex-shrink-0 ml-auto">{aberto ? '▲' : '▼'}</span>
+                          <span aria-hidden="true" className="text-gray-300 text-sm flex-shrink-0 ml-auto">{aberto ? '▲' : '▼'}</span>
                         </button>
 
                         {aberto && (

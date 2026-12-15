@@ -206,6 +206,7 @@ function DsmPage() {
             <button
               key={s.id}
               onClick={function() { toggleSecao(s.id) }}
+              aria-expanded={secaoAberta === s.id || (!!busca && resultados.some(function(r) { return r.id === s.id }))}
               className={`${c.bg} ${c.border} border rounded-xl p-4 text-left transition-all hover:shadow-sm`}
             >
               <div className="text-xl mb-2">{s.icone}</div>
@@ -258,6 +259,7 @@ function DsmPage() {
 
               <button
                 onClick={function() { toggleSecao(secao.id) }}
+                aria-expanded={!!aberta}
                 className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50"
               >
                 <div className="flex items-center gap-3">
@@ -269,7 +271,7 @@ function DsmPage() {
                     <p className="text-xs text-gray-400">{secao.itens.length} tópico{secao.itens.length !== 1 ? 's' : ''}</p>
                   </div>
                 </div>
-                <span className="text-gray-400">{aberta ? '▲' : '▼'}</span>
+                <span aria-hidden="true" className="text-gray-400">{aberta ? '▲' : '▼'}</span>
               </button>
 
               {aberta && (
@@ -281,6 +283,7 @@ function DsmPage() {
                       <div key={ii}>
                         <button
                           onClick={function() { toggleItem(key) }}
+                          aria-expanded={aberto}
                           className="w-full flex items-start gap-3 px-5 py-4 text-left hover:bg-gray-50"
                         >
                           <div className="flex-1">
@@ -294,7 +297,7 @@ function DsmPage() {
                             </div>
                             <p className="text-xs text-gray-500 max-w-prose leading-relaxed line-clamp-2">{item.conteudo}</p>
                           </div>
-                          <span className="text-gray-300 text-sm flex-shrink-0 mt-1">{aberto ? '▲' : '▼'}</span>
+                          <span aria-hidden="true" className="text-gray-300 text-sm flex-shrink-0 mt-1">{aberto ? '▲' : '▼'}</span>
                         </button>
 
                         {aberto && (
