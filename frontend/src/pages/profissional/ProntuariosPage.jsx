@@ -223,7 +223,7 @@ export default function ProntuariosPage() {
                       {iniciais(p.nome)}
                     </div>
                     <div className="min-w-0">
-                      <p className={`text-xs font-medium truncate ${pacienteSelecionado?.id === p.id ? 'text-indigo-700' : 'text-gray-900'}`}>
+                      <p className={`text-xs font-medium break-words ${pacienteSelecionado?.id === p.id ? 'text-indigo-700' : 'text-gray-900'}`}>
                         {p.nome}
                       </p>
                       <p className="text-xs text-gray-500">{p.sessoes} {p.sessoes === 1 ? 'sessão' : 'sessões'}</p>

@@ -109,7 +109,7 @@ export default function ProfissionalDashboard() {
                     </span>
                     <div className={`w-1 h-10 rounded-full flex-shrink-0 ${status.barra}`}/>
                     <div className="flex-1 min-w-[10rem] md:min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
+                      <p className="text-sm font-medium text-gray-900 break-words">
                         {ag.paciente?.usuario?.nome}
                       </p>
                       <p className="text-xs text-gray-400">{TIPO_LABEL[ag.tipoSessao]} · {ag.duracaoMin} min</p>
@@ -149,7 +149,7 @@ export default function ProfissionalDashboard() {
                       {ag.paciente?.usuario?.nome?.split(' ').slice(0,2).map(n=>n[0]).join('')}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium text-gray-900 truncate">{ag.paciente?.usuario?.nome}</p>
+                      <p className="text-xs font-medium text-gray-900 break-words">{ag.paciente?.usuario?.nome}</p>
                       <p className="text-xs text-gray-400">
                         {new Date(ag.dataHora).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} · {formatarHora(ag.dataHora)}
                       </p>

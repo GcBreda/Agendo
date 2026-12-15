@@ -72,7 +72,7 @@ export default function PacienteDashboard() {
             </span>
             <div className="w-0.5 h-9 rounded-full bg-indigo-500 flex-shrink-0"/>
             <div className="flex-1 min-w-[10rem] md:min-w-0">
-              <p className="text-xs font-medium text-gray-900 truncate">{ag.profissional?.usuario?.nome}</p>
+              <p className="text-xs font-medium text-gray-900 break-words">{ag.profissional?.usuario?.nome}</p>
               <p className="text-xs text-gray-400">{new Date(ag.dataHora).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · {ag.tipoSessao?.replace(/_/g,' ')}</p>
             </div>
             <span className={`ml-auto text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${ag.status === 'CONFIRMADO' ? 'bg-indigo-50 text-indigo-700' : 'bg-gray-100 text-gray-500'}`}>

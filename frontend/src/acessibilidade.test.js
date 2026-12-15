@@ -1,4 +1,4 @@
-// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram sete erros
+// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram oito erros
 // que o teste de telas de 07/12 achou:
 //  1. Elemento que não é botão nem link com onClick. O mouse e o dedo usam, mas o teclado
 //     (Tab, Enter, Espaço) e o leitor de tela não chegam nele. Era o caso dos cartões de
@@ -20,6 +20,8 @@
 //     Recuperar senha e o topo da página inicial (estes dois em 320 px com letra 125%).
 //  7. Telas largas (Dia 13): conteúdo esticado na largura toda (problema 13) e linhas de texto longas
 //     demais, com até 265 letras em 1920 px (problema 12). O confortável é de 60 a 90.
+//  8. Nome de pessoa cortado com "..." (problema 17, Dia 13): nas listas, o nome quebra linha e
+//     aparece inteiro.
 // Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -313,4 +315,25 @@ test('telas largas: conteúdo com no máximo 72rem e texto longo com no máximo 
     .filter(t => /\bleading-relaxed\b/.test(t.atributos) && !/\bmax-w-prose\b/.test(t.atributos))
     .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
   assert.deepEqual(semLimite, [], 'Texto longo (leading-relaxed) sem max-w-prose: em tela larga, a linha passa de 90 letras.')
+})
+
+test('nome de pessoa não é cortado com "..." (Dia 13)', () => {
+  // Exceções, com o nome inteiro em outro lugar:
+  // - o próprio nome de quem entrou, no pé do menu lateral (inteiro nas Configurações);
+  // - o bloco da grade da Agenda, que tem a altura da consulta: o nome fica numa linha, e aparece inteiro
+  //   ao tocar no bloco (janela da consulta) e na visão Lista. Em 2 linhas, o horário ficava por cima.
+  const EXCECOES = ['components/layout/DashboardLayout.jsx', 'components/agenda/GradeAgenda.jsx']
+  const cortados = []
+  for (const arquivo of arquivosJsx(PASTA_SRC)) {
+    const nome = relative(PASTA_SRC, arquivo).split(sep).join('/')
+    if (EXCECOES.includes(nome)) continue
+    const codigo = semComentarios(readFileSync(arquivo, 'utf8'))
+    // className com truncate, e o conteúdo logo depois é um nome ({...nome})
+    const achado = /className=(\{`[^`]*`\}|"[^"]*")[^<>]*>\s*\{[^{}]*\bnome\}/g
+    let m
+    while ((m = achado.exec(codigo))) {
+      if (/\btruncate\b/.test(m[1])) cortados.push(`${nome}:${codigo.slice(0, m.index).split('\n').length}`)
+    }
+  }
+  assert.deepEqual(cortados, [], 'Nome de pessoa com truncate: use break-words, e o nome quebra linha e aparece inteiro.')
 })

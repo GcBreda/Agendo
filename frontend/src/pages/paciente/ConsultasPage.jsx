@@ -104,7 +104,7 @@ export default function ConsultasPage() {
 
                   {/* Info */}
                   <div className="flex-1 min-w-[10rem] md:min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
+                    <p className="text-sm font-medium text-gray-900 break-words">
                       {ag.profissional?.usuario?.nome}
                     </p>
                     <p className="text-xs text-gray-400 mt-0.5">
@@ -164,7 +164,7 @@ export default function ConsultasPage() {
                   </div>
                   <div className="w-1 h-12 rounded-full flex-shrink-0 bg-gray-200"/>
                   <div className="flex-1 min-w-[10rem] md:min-w-0">
-                    <p className="text-sm font-medium text-gray-600 truncate">
+                    <p className="text-sm font-medium text-gray-600 break-words">
                       {ag.profissional?.usuario?.nome}
                     </p>
                     <p className="text-xs text-gray-400 mt-0.5">

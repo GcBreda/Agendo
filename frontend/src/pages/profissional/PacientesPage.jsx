@@ -269,7 +269,7 @@ export default function PacientesPage() {
                     {iniciais(p.nome)}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{p.nome}</p>
+                    <p className="text-sm font-medium text-gray-900 break-words">{p.nome}</p>
                     <p className="text-xs text-gray-400 truncate">{p.email}</p>
                   </div>
                 </div>

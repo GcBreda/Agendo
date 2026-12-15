@@ -171,7 +171,7 @@ function VisaoMes({ resumo, mes, sessoes }) {
                   <p className="text-xs text-gray-400">{MESES[mes - 1].slice(0, 3)}</p>
                 </div>
                 <div className="flex-1 min-w-[9rem]">
-                  <p className="text-sm font-medium text-gray-900 truncate">{ag.paciente?.usuario?.nome}</p>
+                  <p className="text-sm font-medium text-gray-900 break-words">{ag.paciente?.usuario?.nome}</p>
                   <p className="text-xs text-gray-400 mt-0.5">
                     {TIPO_LABEL[ag.tipoSessao] ?? ag.tipoSessao} · {horaDeBrasilia(ag.dataHora)}
                   </p>
