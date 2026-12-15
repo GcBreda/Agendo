@@ -28,7 +28,7 @@ export default function PacienteDashboard() {
               Próxima consulta <strong>{quando(proxima.dataHora, agora)}</strong> — {formatarData(proxima.dataHora)} com {proxima.profissional?.usuario?.nome}
             </p>
           </div>
-          <Link to="/paciente/consultas" className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs font-medium text-indigo-700 bg-indigo-100 px-3 py-1.5 rounded-lg hover:bg-indigo-200">
+          <Link to="/paciente/consultas" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs font-medium text-indigo-700 bg-indigo-100 px-3 py-1.5 rounded-lg hover:bg-indigo-200">
             Ver detalhes
           </Link>
         </div>
@@ -55,13 +55,13 @@ export default function PacienteDashboard() {
       <div className="bg-white border border-gray-200 rounded-xl p-5">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-sm font-medium text-gray-900">Próximas consultas</h2>
-          <Link to="/paciente/consultas" className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs text-indigo-600 hover:underline">Ver todas</Link>
+          <Link to="/paciente/consultas" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 hover:underline">Ver todas</Link>
         </div>
         {isLoading ? <p className="text-sm text-gray-400">Carregando...</p> :
          proximas.length === 0 ? (
           <div className="text-center py-6">
             <p className="text-sm text-gray-500 mb-3">Nenhuma consulta agendada</p>
-            <Link to="/paciente/agendar" className="inline-flex items-center min-h-[44px] sm:inline sm:min-h-0 text-sm font-medium text-white bg-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-700">
+            <Link to="/paciente/agendar" className="inline-flex items-center min-h-[44px] mouse:inline mouse:min-h-0 text-sm font-medium text-white bg-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-700">
               Agendar agora
             </Link>
           </div>

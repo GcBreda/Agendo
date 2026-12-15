@@ -186,7 +186,7 @@ export default function CadastroPage() {
               ))}
             </div>
             <button onClick={avancar}
-              className="w-full py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 mt-2">
+              className="w-full py-2.5 min-h-[44px] mouse:min-h-0 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 mt-2">
               Continuar →
             </button>
           </div>
@@ -252,11 +252,11 @@ export default function CadastroPage() {
 
             <div className="flex gap-2 pt-1">
               <button onClick={() => setEtapa(1)}
-                className="flex-1 py-2.5 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+                className="flex-1 py-2.5 min-h-[44px] mouse:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
                 ← Voltar
               </button>
               <button onClick={avancar}
-                className="flex-[2] py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
+                className="flex-[2] py-2.5 min-h-[44px] mouse:min-h-0 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
                 Continuar →
               </button>
             </div>
@@ -297,11 +297,11 @@ export default function CadastroPage() {
             </div>
             <div className="flex gap-2 pt-1">
               <button onClick={() => setEtapa(2)}
-                className="flex-1 py-2.5 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+                className="flex-1 py-2.5 min-h-[44px] mouse:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
                 ← Voltar
               </button>
               <button onClick={handleSubmit} disabled={loading}
-                className="flex-[2] py-2.5 bg-indigo-600 disabled:opacity-50 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
+                className="flex-[2] py-2.5 min-h-[44px] mouse:min-h-0 bg-indigo-600 disabled:opacity-50 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
                 {loading ? 'Criando conta...' : 'Criar minha conta'}
               </button>
             </div>
@@ -310,7 +310,7 @@ export default function CadastroPage() {
 
         <p className="text-center text-sm text-gray-500 mt-5">
           Já tem conta?{' '}
-          <Link to="/login" className="text-indigo-600 font-medium hover:underline">Entrar</Link>
+          <Link to="/login" className="inline-flex items-center min-h-[44px] px-1 mouse:inline mouse:min-h-0 mouse:px-0 text-indigo-600 font-medium hover:underline">Entrar</Link>
         </p>
       </div>
     </div>

@@ -94,11 +94,11 @@ function ModalAnotacao({ agendamento, onClose, onSalvar }) {
 
         <div className="flex justify-end gap-2 mt-5">
           <button onClick={onClose}
-            className="px-4 py-2 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+            className="px-4 py-2 min-h-[44px] mouse:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
             Cancelar
           </button>
           <button onClick={handleSalvar} disabled={salvando}
-            className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50">
+            className="px-4 py-2 min-h-[44px] mouse:min-h-0 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50">
             {salvando ? 'Salvando...' : 'Salvar anotação'}
           </button>
         </div>
@@ -201,7 +201,7 @@ export default function ProntuariosPage() {
                 value={busca}
                 onChange={e => setBusca(e.target.value)}
                 placeholder="Buscar..."
-                className="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:border-indigo-500"
+                className="min-h-[44px] mouse:min-h-0 w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:border-indigo-500"
               />
             </div>
 
@@ -248,7 +248,7 @@ export default function ProntuariosPage() {
               {/* Só no celular: volta para a lista (apenas limpa a seleção; nada é buscado nem gravado) */}
               <button type="button" onClick={() => setPacienteSelecionado(null)}
                 aria-label="Voltar para a lista de pacientes"
-                className="md:hidden -ml-1 mb-2 px-1 py-2.5 text-sm font-medium text-indigo-600 hover:text-indigo-800">
+                className="md:hidden -ml-1 mb-2 px-1 py-2.5 min-h-[44px] mouse:min-h-0 text-sm font-medium text-indigo-600 hover:text-indigo-800">
                 ← Pacientes
               </button>
 
@@ -271,7 +271,7 @@ export default function ProntuariosPage() {
                     <div className="w-full sm:w-auto sm:text-right">
                       <p className="text-xs text-amber-600 mb-1">{semProntuario.length} {semProntuario.length === 1 ? 'sessão' : 'sessões'} sem anotação</p>
                       <button onClick={() => setAgendamentoModal(semProntuario[0])}
-                        className="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700">
+                        className="min-h-[44px] mouse:min-h-0 text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700">
                         + Nova anotação
                       </button>
                     </div>
@@ -312,7 +312,7 @@ export default function ProntuariosPage() {
                       <p className="text-sm text-gray-400 mb-3">Nenhuma anotação registrada</p>
                       {semProntuario.length > 0 && (
                         <button onClick={() => setAgendamentoModal(semProntuario[0])}
-                          className="text-sm text-indigo-600 hover:underline">
+                          className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-sm text-indigo-600 hover:underline">
                           Criar primeira anotação →
                         </button>
                       )}

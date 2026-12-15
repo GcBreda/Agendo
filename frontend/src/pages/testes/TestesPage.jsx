@@ -22,7 +22,7 @@ export default function TestesPage() {
           {TESTES.map(teste => (
             <li key={teste.id}>
               <Link to={teste.rota}
-                className={`block h-full bg-white border border-gray-200 rounded-xl overflow-hidden hover:bg-gray-50 ${ANEL_DE_FOCO}`}>
+                className={`block h-full min-h-[44px] bg-white border border-gray-200 rounded-xl overflow-hidden hover:bg-gray-50 ${ANEL_DE_FOCO}`}>
                 <img src={teste.capa} alt="" className="block w-full aspect-[12/7] object-cover border-b border-gray-100" />
                 <span className="block p-4">
                   <span className="block text-xs text-gray-500">{teste.data}</span>

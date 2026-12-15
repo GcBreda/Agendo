@@ -54,7 +54,7 @@ export default function ProfissionalDashboard() {
           </p>
         </div>
         <Link to="/profissional/agenda"
-          className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs font-medium text-indigo-700 bg-white px-3 py-1.5 rounded-lg hover:bg-indigo-50">
+          className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs font-medium text-indigo-700 bg-white px-3 py-1.5 rounded-lg hover:bg-indigo-50">
           Ver agenda →
         </Link>
       </div>
@@ -89,7 +89,7 @@ export default function ProfissionalDashboard() {
         <div className="md:col-span-2 bg-white border border-gray-200 rounded-xl overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <h2 className="text-sm font-medium text-gray-900">Agenda de hoje</h2>
-            <Link to="/profissional/agenda" className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs text-indigo-600 hover:underline">Ver completa →</Link>
+            <Link to="/profissional/agenda" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 hover:underline">Ver completa →</Link>
           </div>
 
           {isLoading ? (
@@ -118,7 +118,7 @@ export default function ProfissionalDashboard() {
                     {podeRegistrarPresenca(ag, agora) ? (
                       <Link to="/profissional/agenda" state={{ visao: 'lista' }}
                         aria-label={`Registrar presença de ${ag.paciente?.usuario?.nome || 'paciente'}, consulta das ${formatarHora(ag.dataHora)}`}
-                        className="ml-auto inline-flex items-center min-h-[44px] md:min-h-[28px] px-3 text-xs font-medium flex-shrink-0 rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:underline">
+                        className="ml-auto inline-flex items-center min-h-[44px] mouse:min-h-[28px] px-3 text-xs font-medium flex-shrink-0 rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:underline">
                         Registrar presença
                       </Link>
                     ) : (
@@ -165,17 +165,17 @@ export default function ProfissionalDashboard() {
             <h2 className="text-sm font-medium text-gray-900 mb-3">Acesso rápido</h2>
             <div className="flex flex-col gap-2">
               <Link to="/profissional/pacientes"
-                className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-xs text-gray-600 hover:text-indigo-600 py-1.5">
+                className="flex items-center gap-2 min-h-[44px] mouse:min-h-0 text-xs text-gray-600 hover:text-indigo-600 py-1.5">
                 <span className="w-6 h-6 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">👥</span>
                 Ver pacientes
               </Link>
               <Link to="/profissional/prontuarios"
-                className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-xs text-gray-600 hover:text-indigo-600 py-1.5">
+                className="flex items-center gap-2 min-h-[44px] mouse:min-h-0 text-xs text-gray-600 hover:text-indigo-600 py-1.5">
                 <span className="w-6 h-6 rounded-lg bg-green-50 flex items-center justify-center">📋</span>
                 Prontuários
               </Link>
               <Link to="/profissional/financeiro"
-                className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-xs text-gray-600 hover:text-indigo-600 py-1.5">
+                className="flex items-center gap-2 min-h-[44px] mouse:min-h-0 text-xs text-gray-600 hover:text-indigo-600 py-1.5">
                 <span className="w-6 h-6 rounded-lg bg-amber-50 flex items-center justify-center">💰</span>
                 Financeiro
               </Link>

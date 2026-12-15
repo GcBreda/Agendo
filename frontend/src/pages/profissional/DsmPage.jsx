@@ -194,7 +194,7 @@ function DsmPage() {
             <p className="text-xs text-white font-medium">DSM-5-TR</p>
             <p className="text-xs text-indigo-200">2022</p>
           </div>
-          <a href="https://membros.analysispsicologia.com.br/wp-content/uploads/2024/06/DSM-V.pdf" target="_blank" rel="noreferrer" className="bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 text-center">
+          <a href="https://membros.analysispsicologia.com.br/wp-content/uploads/2024/06/DSM-V.pdf" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center min-h-[44px] mouse:min-h-0 bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 text-center">
             DSM-5 completo
           </a>
         </div>
@@ -222,7 +222,7 @@ function DsmPage() {
           value={busca}
           onChange={function(e) { setBusca(e.target.value); setSecaoAberta(null); setItemAberto(null) }}
           placeholder="Buscar por transtorno, critério ou termo... Ex: autismo, luto, TDAH"
-          className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
+          className="w-full pl-4 pr-11 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
         />
         {busca && (
           <button
@@ -230,7 +230,7 @@ function DsmPage() {
             onClick={function() { setBusca('') }}
             aria-label="Limpar a busca"
             title="Limpar a busca"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 mouse:w-9 mouse:h-9 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600"
           >
             X
           </button>

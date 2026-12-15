@@ -45,7 +45,7 @@ export default function TesteFundoPastelPage() {
       <CabecalhoTestes />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-10">
-        <Link to="/testes" className={`inline-flex items-center min-h-[44px] sm:min-h-0 text-sm text-indigo-600 hover:underline rounded ${ANEL_DE_FOCO}`}>
+        <Link to="/testes" className={`inline-flex items-center min-h-[44px] mouse:min-h-0 text-sm text-indigo-600 hover:underline rounded ${ANEL_DE_FOCO}`}>
           ← Todos os testes
         </Link>
         <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-gray-900">Fundo pastel</h1>

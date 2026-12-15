@@ -130,7 +130,7 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
 
         <div className="px-6 pb-5">
           <button onClick={onClose}
-            className="w-full py-2.5 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+            className="w-full py-2.5 min-h-[44px] mouse:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
             Fechar
           </button>
         </div>
@@ -224,7 +224,7 @@ export default function PacientesPage() {
           value={busca}
           onChange={e => setBusca(e.target.value)}
           placeholder="Buscar por nome ou e-mail..."
-          className="md:flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
+          className="min-h-[44px] mouse:min-h-0 md:flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
         />
         <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
           {[
@@ -233,7 +233,7 @@ export default function PacientesPage() {
             { id: 'novo',  label: 'Novos' },
           ].map(f => (
             <button key={f.id} onClick={() => setFiltroStatus(f.id)}
-              className={`flex-1 md:flex-none min-h-[40px] md:min-h-0 px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+              className={`flex-1 md:flex-none min-h-[44px] mouse:min-h-0 px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
                 filtroStatus === f.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}>
               {f.label}
@@ -311,7 +311,7 @@ export default function PacientesPage() {
                 {/* Ação */}
                 <div className="flex md:col-span-1 md:justify-end">
                   <button onClick={() => setPacienteModal(p)}
-                    className="w-full md:w-auto min-h-[40px] md:min-h-0 text-xs text-indigo-600 border border-indigo-200 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50">
+                    className="w-full md:w-auto min-h-[44px] min-w-[44px] mouse:min-h-0 mouse:min-w-0 text-xs text-indigo-600 border border-indigo-200 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50">
                     Ver
                   </button>
                 </div>

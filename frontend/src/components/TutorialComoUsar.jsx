@@ -187,8 +187,9 @@ export default function TutorialComoUsar({ perfil, aoFechar, devolverFocoPara })
           </div>
           {passo.aoVivo && (
             <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-gray-100 bg-gray-50 p-3">
-              <TamanhoLetraControle />
-              <TemaSwitch />
+              {/* No celular e em tela de toque, botões de 44 px; com mouse, os do topo da tela */}
+              <span className="contents mouse:hidden"><TamanhoLetraControle toque /><TemaSwitch toque /></span>
+              <span className="hidden mouse:contents"><TamanhoLetraControle /><TemaSwitch /></span>
             </div>
           )}
         </div>
@@ -198,17 +199,17 @@ export default function TutorialComoUsar({ perfil, aoFechar, devolverFocoPara })
               com o teclado ficaria com o foco num "Pular" (que fecha o guia) */}
           {primeiro ? (
             <button key="pular" type="button" onClick={aoFechar}
-              className="-ml-2 mr-auto rounded-lg px-2 py-2 text-sm text-gray-500 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+              className="-ml-2 mr-auto rounded-lg min-h-[44px] mouse:min-h-0 px-2 py-2 text-sm text-gray-500 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
               Pular
             </button>
           ) : (
             <button key="voltar" type="button" onClick={() => setI(n => n - 1)}
-              className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+              className="rounded-lg min-h-[44px] mouse:min-h-0 border border-gray-200 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
               Voltar
             </button>
           )}
           <button ref={principalRef} type="button" onClick={ultimo ? aoFechar : () => setI(n => n + 1)}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2">
+            className="rounded-lg min-h-[44px] mouse:min-h-0 bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2">
             {ultimo ? 'Concluir' : 'Próximo'}
           </button>
         </div>

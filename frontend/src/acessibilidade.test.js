@@ -6,7 +6,8 @@
 //  2. Botão que mostra só "✕" ou "×", sem aria-label. O leitor de tela fala só "botão",
 //     sem dizer para que serve (problema 22).
 //  3. Link ou botão de texto pequeno com menos de 44 px de altura no celular, difícil de
-//     acertar com o dedo (problema 4). Por enquanto, só nas telas já corrigidas (Dia 9).
+//     acertar com o dedo (problema 4). Em todas as telas, e também nas telas de toque mais largas
+//     (celular deitado, tablet): o tamanho de computador só volta com mouse (variante mouse:).
 //  4. Campo com letra menor que 16 px no celular: o iPhone dá zoom sozinho ao tocar nele
 //     (problema 9). Quem garante os 16 px é uma regra do index.css (Dia 10); o teste confere a
 //     regra e que nenhum campo usa um tamanho que ela não cobre.
@@ -156,36 +157,36 @@ test('botão que mostra só ✕ ou × tem aria-label (o leitor de tela precisa d
   assert.deepEqual(problemas, [], 'Use o componente BotaoFechar, que já tem aria-label="Fechar" e 44 × 44 px.')
 })
 
-test('links e botões de texto pequeno têm 44 px de altura no celular (telas do Dia 9 e do Dia 12)', () => {
-  // Telas já corrigidas. Quando outra tela for corrigida, ela entra nesta lista.
-  const TELAS = [
-    'pages/paciente/AgendarPage.jsx',
-    'pages/paciente/HistoricoPage.jsx',
-    'pages/auth/LoginPage.jsx',
-    'pages/paciente/DashboardPage.jsx',
-    'pages/paciente/ConsultasPage.jsx',
-    'pages/profissional/DashboardPage.jsx',
-    'pages/profissional/CodigoEticaPage.jsx',
-    'pages/profissional/DocumentosCfpPage.jsx',
-    'components/layout/DashboardLayout.jsx',
-  ]
-  // O que garante 44 px: altura mínima de 44 px, altura fixa de 44 px ou mais (h-11 em diante)
+test('links e botões de texto pequeno têm 44 px de altura no celular e em tela de toque (todas as telas)', () => {
+  // O que garante 44 px: altura mínima de 44 px ou mais, altura fixa de 44 px ou mais (h-11 em diante)
   // ou espaço interno que já soma isso com uma linha de texto (py-3.5 ou mais; py-3 com text-sm,
   // porque a linha do text-sm tem 20 px e 12 + 20 + 12 = 44).
   const temAltura = a =>
-    /min-h-\[44px\]|\bh-(1[1-9]|[2-9]\d)\b|\bpy-(3\.5|[4-9])\b/.test(a) || (/\bpy-3\b/.test(a) && /\btext-(sm|base)\b/.test(a))
+    /min-h-\[(4[4-9]|[5-9]\d|\d{3})px\]|\bh-(1[1-9]|[2-9]\d)\b|\bpy-(3\.5|[4-9])\b/.test(a) || (/\bpy-3\b/.test(a) && /\btext-(sm|base)\b/.test(a))
+  // Exceção: os links "Termos de Uso" e "Política de Privacidade" do Cadastro ainda não levam a lugar
+  // nenhum (href="#"): é o problema 5, que a etapa 3 (Dia 21) refaz.
+  const linkMorto = t => /href="#"/.test(t.atributos)
 
   const problemas = todasAsTags()
-    .filter(t => TELAS.includes(t.arquivo))
     // Link é texto, e texto solto tem a altura da linha (cerca de 16 px). Botão só entra quando
     // tem texto pequeno: os cartões e cabeçalhos de seção já são altos por causa do conteúdo.
     .filter(t => /^(a|Link)$/.test(t.tag) || (t.tag === 'button' && /\btext-(xs|sm)\b/.test(t.atributos)))
-    .filter(t => !temAltura(t.atributos))
+    .filter(t => !temAltura(t.atributos) && !linkMorto(t))
     .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
 
   assert.deepEqual(problemas, [],
-    'No celular, use min-h-[44px] sm:min-h-0 (com inline-flex items-center num link de texto). ' +
-    'A partir de 640 px, sm:min-h-0 devolve o tamanho de antes.')
+    'No celular, use min-h-[44px] mouse:min-h-0 (com inline-flex items-center num link de texto). ' +
+    'A partir de 640 px com mouse, mouse:min-h-0 devolve o tamanho de antes.')
+
+  // O tamanho de computador só volta com mouse. Com sm: (só a largura), o celular deitado e o tablet,
+  // que são de toque, ficavam com os alvos pequenos do computador.
+  const voltaSemMouse = todasAsTags()
+    .filter(t => /(^|[\s"'`])(sm|md):min-h-/.test(t.atributos))
+    .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
+  assert.deepEqual(voltaSemMouse, [], 'Use mouse:min-h-0 no lugar de sm:min-h-0 ou md:min-h-0.')
+  const config = readFileSync(fileURLToPath(new URL('../tailwind.config.js', import.meta.url)), 'utf8')
+  assert.match(config, /mouse: \{ raw: '\(min-width: 640px\) and \(pointer: fine\)' \}/,
+    'tailwind.config.js: falta a variante mouse: (a partir de 640 px e com mouse).')
 })
 
 test('campos com pelo menos 16 px no celular e em telas de toque (regra do index.css)', () => {
@@ -223,20 +224,20 @@ test('topo do painel no celular: título inteiro e botões de 44 px (Dia 11)', (
   assert.doesNotMatch(titulo.atributos, /\btruncate\b/, 'Título com truncate: no celular ele é cortado com "...".')
   assert.match(titulo.atributos, /\bline-clamp-2\b/, 'Use line-clamp-2 no título: ele quebra em até 2 linhas.')
 
-  // 2) Todo botão do topo tem 44 × 44 px no celular. Só contam as classes sem "sm:", "lg:" etc.,
-  //    que são as que valem abaixo de 640 px. p-3 serve porque o ícone do menu tem 20 px (12 + 20 + 12).
-  const soCelular = a => a.replace(/(^|\s)(sm|md|lg|xl|2xl):\S+/g, ' ')
+  // 2) Todo botão do topo tem 44 × 44 px no celular e em tela de toque. Só contam as classes sem "sm:",
+  //    "lg:", "mouse:" etc., que são as que valem no celular. p-3 serve porque o ícone do menu tem 20 px (12 + 20 + 12).
+  const soCelular = a => a.replace(/(^|\s)(sm|md|lg|xl|2xl|mouse):\S+/g, ' ')
   const tem44 = a => (/\bw-11\b/.test(a) && /\bh-11\b/.test(a)) || /(^|\s)p-3(\s|$)/.test(a)
   const pequenos = tags
     .filter(t => t.tag === 'button' && !tem44(soCelular(t.atributos)))
     .map(t => `${arquivo}: <button ${(t.atributos.match(/aria-label="[^"]*"/) || ['sem nome'])[0]}>`)
-  assert.deepEqual(pequenos, [], 'No celular, use w-11 h-11 (ou p-3 em volta de um ícone de 20 px) e sm: para voltar ao tamanho de antes.')
+  assert.deepEqual(pequenos, [], 'No celular, use w-11 h-11 (ou p-3 em volta de um ícone de 20 px) e mouse: para voltar ao tamanho de antes.')
 
-  // 3) Tamanho da letra e tema (botões de 28 px) só aparecem no topo a partir de 640 px;
-  //    no celular, ficam no menu lateral, com botões de 44 px
+  // 3) Tamanho da letra e tema (botões de 28 px) só aparecem no topo a partir de 640 px com mouse;
+  //    no celular e em tela de toque, ficam no menu lateral, com botões de 44 px
   for (const controle of ['TamanhoLetraControle', 'TemaSwitch']) {
-    assert.match(topo, new RegExp(`<div className="hidden sm:block"><${controle} /></div>`),
-      `${controle} no topo só a partir de 640 px: envolva com <div className="hidden sm:block">.`)
+    assert.match(topo, new RegExp(`<div className="hidden mouse:block"><${controle} /></div>`),
+      `${controle} no topo só a partir de 640 px com mouse: envolva com <div className="hidden mouse:block">.`)
   }
   assert.match(fonte, /<TamanhoLetraControle largo \/>/, 'Falta o tamanho da letra com botões de 44 px no menu do celular.')
   assert.match(fonte, /<TemaSwitch toque \/>/, 'Falta o tema com botões de 44 px no menu do celular.')
@@ -246,8 +247,8 @@ test('topo do painel no celular: título inteiro e botões de 44 px (Dia 11)', (
 
 test('letra e tema com 44 px no canto das telas de entrada no celular (Dia 11)', () => {
   const app = semComentarios(readFileSync(join(PASTA_SRC, 'App.jsx'), 'utf8')).replace(/\r\n/g, '\n')
-  const celular = app.match(/<div className="flex items-center gap-2 sm:hidden">([\s\S]*?)<\/div>/)
-  assert.ok(celular, 'App.jsx: falta o bloco do celular (sm:hidden) com a letra e o tema das telas de entrada')
+  const celular = app.match(/<div className="flex items-center gap-2 mouse:hidden">([\s\S]*?)<\/div>/)
+  assert.ok(celular, 'App.jsx: falta o bloco do celular e da tela de toque (mouse:hidden) com a letra e o tema das telas de entrada')
   assert.match(celular[1], /<TamanhoLetraControle toque \/>/, 'No celular, use <TamanhoLetraControle toque /> (botões de 44 px).')
   assert.match(celular[1], /<TemaSwitch compacto toque \/>/, 'No celular, use <TemaSwitch compacto toque /> (um botão de 44 px).')
   // E as opções toque dão mesmo 44 × 44 px

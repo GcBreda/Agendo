@@ -18,12 +18,12 @@ export default function CabecalhoTestes() {
         <span className="text-base font-medium text-gray-900">Agend<span className="text-indigo-600">ô</span></span>
       </Link>
       <div className="ml-auto flex items-center gap-2 sm:gap-4">
-        <Link to="/testes" className={`inline-flex items-center min-h-[44px] sm:min-h-0 px-1 text-sm text-gray-600 hover:underline rounded ${ANEL_DE_FOCO}`}>
+        <Link to="/testes" className={`inline-flex items-center min-h-[44px] mouse:min-h-0 px-1 text-sm text-gray-600 hover:underline rounded ${ANEL_DE_FOCO}`}>
           Testes
         </Link>
-        <span className="sm:hidden"><TemaSwitch compacto /></span>
-        <span className="hidden sm:block"><TemaSwitch /></span>
-        <Link to="/login" className="whitespace-nowrap text-sm text-gray-700 border border-gray-200 px-3 sm:px-4 py-2 rounded-lg hover:bg-gray-50">Entrar</Link>
+        <span className="mouse:hidden"><TemaSwitch compacto toque /></span>
+        <span className="hidden mouse:block"><TemaSwitch /></span>
+        <Link to="/login" className="inline-flex items-center min-h-[44px] mouse:min-h-0 whitespace-nowrap text-sm text-gray-700 border border-gray-200 px-3 sm:px-4 py-2 rounded-lg hover:bg-gray-50">Entrar</Link>
       </div>
     </nav>
   )

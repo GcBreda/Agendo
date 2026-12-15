@@ -76,7 +76,7 @@ function ModalSessao({ agendamento, onClose }) {
 
         <div className="px-6 pb-6">
           <button onClick={onClose}
-            className="w-full py-2.5 min-h-[44px] sm:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+            className="w-full py-2.5 min-h-[44px] mouse:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
             Fechar
           </button>
         </div>
@@ -148,7 +148,7 @@ export default function HistoricoPage() {
           value={busca}
           onChange={e => setBusca(e.target.value)}
           placeholder="Buscar por profissional ou tipo..."
-          className="md:flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
+          className="min-h-[44px] mouse:min-h-0 md:flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
         />
         {/* Celular: 2 por linha. Com a aba Faltas, as 4 numa linha só passavam da tela em 320 px
             (e em 390 px com a letra maior). A partir de 640 px, uma linha só. */}
@@ -160,7 +160,7 @@ export default function HistoricoPage() {
             { id: 'CANCELADO', label: 'Canceladas' },
           ].map(f => (
             <button key={f.id} onClick={() => setFiltroStatus(f.id)}
-              className={`flex-1 md:flex-none min-h-[44px] sm:min-h-0 px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+              className={`flex-1 md:flex-none min-h-[44px] mouse:min-h-0 px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
                 filtroStatus === f.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}>
               {f.label}
@@ -220,7 +220,7 @@ export default function HistoricoPage() {
                     </span>
                     {ag.status === 'REALIZADO' && (
                       <button onClick={() => setSessaoModal(ag)}
-                        className="min-h-[44px] sm:min-h-0 text-xs text-indigo-600 border border-indigo-200 px-2.5 py-1 rounded-lg hover:bg-indigo-50">
+                        className="min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 border border-indigo-200 px-2.5 py-1 rounded-lg hover:bg-indigo-50">
                         Ver detalhes
                       </button>
                     )}

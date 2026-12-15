@@ -25,12 +25,12 @@ export default function LandingPage() {
           <span className="hidden sm:inline text-sm text-gray-500 cursor-pointer hover:text-gray-800">Funcionalidades</span>
           <span className="hidden sm:inline text-sm text-gray-500 cursor-pointer hover:text-gray-800">Planos</span>
           {/* Aba Testes: comparações visuais para o grupo opinar. Aparece também no celular, com 44 px de altura */}
-          <Link to="/testes" className="inline-flex items-center min-h-[44px] sm:min-h-0 px-1 text-sm text-gray-600 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">Testes</Link>
-          {/* Tema: no celular, um botão só (claro/escuro); a partir de 640 px, as três opções */}
-          <span className="sm:hidden"><TemaSwitch compacto /></span>
-          <span className="hidden sm:block"><TemaSwitch /></span>
-          <Link to="/login" className="whitespace-nowrap text-sm text-gray-700 border border-gray-200 px-3 sm:px-4 py-2 rounded-lg hover:bg-gray-50">Entrar</Link>
-          <Link to="/cadastro" className="whitespace-nowrap text-sm text-white bg-indigo-600 px-3 sm:px-4 py-2 rounded-lg hover:bg-indigo-700">Criar conta</Link>
+          <Link to="/testes" className="inline-flex items-center min-h-[44px] mouse:min-h-0 px-1 text-sm text-gray-600 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">Testes</Link>
+          {/* Tema: no celular e em tela de toque, um botão só (claro/escuro) com 44 px; a partir de 640 px com mouse, as três opções */}
+          <span className="mouse:hidden"><TemaSwitch compacto toque /></span>
+          <span className="hidden mouse:block"><TemaSwitch /></span>
+          <Link to="/login" className="inline-flex items-center min-h-[44px] mouse:min-h-0 whitespace-nowrap text-sm text-gray-700 border border-gray-200 px-3 sm:px-4 py-2 rounded-lg hover:bg-gray-50">Entrar</Link>
+          <Link to="/cadastro" className="inline-flex items-center min-h-[44px] mouse:min-h-0 whitespace-nowrap text-sm text-white bg-indigo-600 px-3 sm:px-4 py-2 rounded-lg hover:bg-indigo-700">Criar conta</Link>
         </div>
       </nav>
 
@@ -143,7 +143,7 @@ export default function LandingPage() {
                   <span className="text-xs text-gray-600">{item}</span>
                 </div>
               ))}
-              <Link to="/cadastro" className={`block text-center mt-5 py-2.5 rounded-lg text-sm font-medium ${p.featured ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'border border-gray-200 text-gray-700 hover:bg-gray-50'}`}>
+              <Link to="/cadastro" className={`flex items-center justify-center text-center min-h-[44px] mouse:min-h-0 mt-5 py-2.5 rounded-lg text-sm font-medium ${p.featured ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'border border-gray-200 text-gray-700 hover:bg-gray-50'}`}>
                 {p.featured ? 'Teste grátis 14 dias' : 'Começar'}
               </Link>
             </div>

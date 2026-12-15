@@ -104,15 +104,16 @@ export default function DashboardLayout({ children, titulo }) {
           </span>
         </div>
 
-        {/* min-h-[44px] sm:min-h-0: no celular, os itens do menu têm 44 px de altura, o mínimo confortável
-            para o dedo; a partir de 640 px, voltam ao tamanho de antes. Se não couberem, o menu rola. */}
+        {/* min-h-[44px] mouse:min-h-0: no celular, os itens do menu têm 44 px de altura, o mínimo confortável
+            para o dedo; a partir de 640 px com mouse (mouse:), voltam ao tamanho de antes. Em tela de toque (celular deitado,
+            tablet), continuam com 44 px. Se não couberem, o menu rola. */}
         <nav className="flex-1 overflow-y-auto py-3 px-2">
           {nav.map(({ path, label, icon: Icon }) => {
             const active = location.pathname === path
             return (
               <Link
                 key={path} to={path}
-                className={`flex items-center gap-2.5 min-h-[44px] sm:min-h-0 px-3 py-2 rounded-lg text-xs mb-0.5 transition-colors
+                className={`flex items-center gap-2.5 min-h-[44px] mouse:min-h-0 px-3 py-2 rounded-lg text-xs mb-0.5 transition-colors
                   ${active
                     ? 'bg-indigo-50 text-indigo-700 font-medium border-l-2 border-indigo-600 rounded-l-none'
                     : 'text-gray-500 hover:bg-gray-50 hover:text-gray-800'
@@ -126,11 +127,11 @@ export default function DashboardLayout({ children, titulo }) {
         </nav>
 
         <div className="border-t border-gray-100 px-3 py-3">
-          {/* Celular (abaixo de 640 px): o tamanho da letra e o tema ficam aqui, porque no topo não cabem
-              (assim sobra espaço para o título). O tema fica numa linha só, com o nome ao lado, para os itens
-              do menu, acima, perderem pouca altura. O nome visível fica escondido do leitor de tela porque
-              cada grupo de botões já tem o mesmo nome (aria-label), e ele seria lido duas vezes. */}
-          <div className="sm:hidden mb-3 space-y-2">
+          {/* Celular e tela de toque (abaixo de 640 px, ou sem mouse): o tamanho da letra e o tema ficam aqui, com
+              44 px, porque no topo não cabem (assim sobra espaço para o título). O tema fica numa linha só, com o
+              nome ao lado, para os itens do menu, acima, perderem pouca altura. O nome visível fica escondido do
+              leitor de tela porque cada grupo de botões já tem o mesmo nome (aria-label), e ele seria lido duas vezes. */}
+          <div className="mouse:hidden mb-3 space-y-2">
             <div>
               <p className="text-xs text-gray-500 mb-1.5" aria-hidden="true">Tamanho da letra</p>
               <TamanhoLetraControle largo />
@@ -150,10 +151,10 @@ export default function DashboardLayout({ children, titulo }) {
             </div>
           </div>
           <div className="flex gap-1">
-            <Link to="/configuracoes" className="flex-1 flex items-center justify-center min-h-[44px] sm:min-h-0 text-xs text-gray-400 hover:text-gray-700 py-1.5 rounded-md hover:bg-gray-50">
+            <Link to="/configuracoes" className="flex-1 flex items-center justify-center min-h-[44px] mouse:min-h-0 text-xs text-gray-400 hover:text-gray-700 py-1.5 rounded-md hover:bg-gray-50">
               Config.
             </Link>
-            <button onClick={handleLogout} className="flex-1 min-h-[44px] sm:min-h-0 text-center text-xs text-gray-400 hover:text-red-600 py-1.5 rounded-md hover:bg-red-50">
+            <button onClick={handleLogout} className="flex-1 min-h-[44px] mouse:min-h-0 text-center text-xs text-gray-400 hover:text-red-600 py-1.5 rounded-md hover:bg-red-50">
               Sair
             </button>
           </div>
@@ -161,16 +162,16 @@ export default function DashboardLayout({ children, titulo }) {
       </aside>
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* No celular (abaixo de 640 px) o topo tem só o menu, o título e a ajuda, os dois botões com
+        {/* No celular e em tela de toque (sem mouse) o topo tem só o menu, o título e a ajuda, os dois botões com
             44 × 44 px (p-3 em volta do ícone de 20 px; w-11 h-11). As margens negativas (-ml-3, -mr-3) só
-            alinham os ícones com a borda do conteúdo. A partir de 640 px, tudo volta ao tamanho de antes. */}
+            alinham os ícones com a borda do conteúdo. A partir de 640 px com mouse (mouse:), tudo volta ao tamanho de antes. */}
         <header className="bg-white border-b border-gray-100 px-4 sm:px-6 h-12 flex items-center justify-between gap-3 flex-shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <button
               ref={botaoMenuRef}
               type="button"
               onClick={() => setMenuAberto(aberto => !aberto)}
-              className="lg:hidden -ml-3 p-3 sm:-ml-2.5 sm:p-2.5 rounded-md text-gray-500 hover:bg-gray-50 hover:text-gray-800"
+              className="lg:hidden -ml-3 p-3 mouse:-ml-2.5 mouse:p-2.5 rounded-md text-gray-500 hover:bg-gray-50 hover:text-gray-800"
               aria-label="Menu de navegação"
               aria-expanded={menuAberto}
               aria-controls="menu-lateral"
@@ -188,8 +189,8 @@ export default function DashboardLayout({ children, titulo }) {
             <p className="hidden lg:block text-xs text-gray-400 mr-1">
               {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
             </p>
-            <div className="hidden sm:block"><TamanhoLetraControle /></div>
-            <div className="hidden sm:block"><TemaSwitch /></div>
+            <div className="hidden mouse:block"><TamanhoLetraControle /></div>
+            <div className="hidden mouse:block"><TemaSwitch /></div>
             <button
               ref={botaoAjudaRef}
               type="button"
@@ -197,7 +198,7 @@ export default function DashboardLayout({ children, titulo }) {
               aria-label="Como usar o Agendô"
               title="Como usar o Agendô"
               aria-haspopup="dialog"
-              className="w-11 h-11 -mr-3 sm:mr-0 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              className="w-11 h-11 -mr-3 mouse:mr-0 mouse:w-8 mouse:h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
             >
               <IconeAjuda className="w-[1.125rem] h-[1.125rem]" />
             </button>

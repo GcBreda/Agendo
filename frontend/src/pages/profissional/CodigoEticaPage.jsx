@@ -215,7 +215,7 @@ function CodigoEticaPage() {
             </div>
           </div>
         </div>
-        <a href="https://site.cfp.org.br/wp-content/uploads/2012/07/codigo-de-etica-psicologia.pdf" target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] sm:min-h-0 bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 flex-shrink-0">
+        <a href="https://site.cfp.org.br/wp-content/uploads/2012/07/codigo-de-etica-psicologia.pdf" target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] mouse:min-h-0 bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 flex-shrink-0">
           PDF oficial CFP
         </a>
       </div>
@@ -291,7 +291,7 @@ function CodigoEticaPage() {
                               <p className="text-sm text-gray-700 max-w-prose leading-relaxed whitespace-pre-line">{artigo.texto}</p>
                               <button
                                 onClick={function() { copiar(artigo.num + ': ' + artigo.texto) }}
-                                className="mt-3 inline-flex items-center min-h-[44px] sm:min-h-0 text-xs text-indigo-500 hover:text-indigo-700"
+                                className="mt-3 inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-indigo-500 hover:text-indigo-700"
                               >
                                 Copiar artigo
                               </button>
@@ -310,7 +310,7 @@ function CodigoEticaPage() {
 
       <div className="bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 flex items-center justify-between">
         <p className="text-xs text-gray-400">Fonte: Conselho Federal de Psicologia — Resolução CFP 010/05</p>
-        <a href="https://site.cfp.org.br" target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs text-indigo-600 hover:underline">
+        <a href="https://site.cfp.org.br" target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 hover:underline">
           site.cfp.org.br
         </a>
       </div>

@@ -43,7 +43,7 @@ function EmBreve() {
 function BotaoEmBreve({ children }) {
   return (
     <button type="button" disabled
-      className="min-h-[36px] max-w-full inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 text-left text-xs font-medium text-gray-600 bg-gray-100 border border-gray-200 rounded-lg cursor-not-allowed">
+      className="min-h-[44px] mouse:min-h-[36px] max-w-full inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 text-left text-xs font-medium text-gray-600 bg-gray-100 border border-gray-200 rounded-lg cursor-not-allowed">
       {children}
       <span className="whitespace-nowrap rounded-full bg-white border border-gray-200 px-2 py-0.5 font-normal">Em breve</span>
     </button>

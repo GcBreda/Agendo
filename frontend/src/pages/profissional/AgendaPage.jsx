@@ -96,7 +96,7 @@ export default function AgendaPage() {
   const handleCompareceu = b => mudar(() => realizar(b.id), `Registrar que ${nomeDe(b)} compareceu à consulta? ${FINAL}`, 'Erro ao registrar. Tente novamente.')
   const handleFaltou    = b => mudar(() => faltar(b.id), `Registrar que ${nomeDe(b)} faltou à consulta? ${FINAL}`, 'Erro ao registrar. Tente novamente.')
 
-  const botaoNav = 'w-11 h-11 md:w-9 md:h-9 flex items-center justify-center border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500'
+  const botaoNav = 'w-11 h-11 mouse:w-9 mouse:h-9 flex items-center justify-center border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500'
 
   return (
     <DashboardLayout titulo="Agenda">
@@ -117,7 +117,7 @@ export default function AgendaPage() {
           <button type="button" onClick={() => setDia(d => somarDias(d, -passo))} className={botaoNav}
             aria-label={visao === 'dia' ? 'Dia anterior' : 'Semana anterior'}>‹</button>
           <button type="button" onClick={() => setDia(hoje)}
-            className={`min-h-[44px] md:min-h-[36px] px-3 text-sm rounded-lg border transition-colors
+            className={`min-h-[44px] mouse:min-h-[36px] px-3 text-sm rounded-lg border transition-colors
               ${periodo.includes(hoje) ? 'bg-indigo-600 text-white border-indigo-600' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
             Hoje
           </button>
@@ -127,7 +127,7 @@ export default function AgendaPage() {
           <div role="group" aria-label="Visão da agenda" className="ml-auto lg:ml-3 flex rounded-lg border border-gray-200 overflow-hidden">
             {VISOES.map(([valor, nome]) => (
               <button key={valor} type="button" onClick={() => setVisao(valor)} aria-pressed={visao === valor}
-                className={`min-h-[44px] md:min-h-[36px] px-3 text-sm transition-colors
+                className={`min-h-[44px] mouse:min-h-[36px] px-3 text-sm transition-colors
                   ${visao === valor ? 'bg-indigo-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>
                 {nome}
               </button>
@@ -236,18 +236,18 @@ export default function AgendaPage() {
                             {podeRegistrarPresenca(b, agora) && (
                               <>
                                 <button type="button" onClick={() => handleCompareceu(b)} disabled={ocupado}
-                                  className="min-h-[44px] md:min-h-[32px] text-xs text-green-700 border border-green-200 px-2.5 rounded-lg hover:bg-green-50 disabled:opacity-50">
+                                  className="min-h-[44px] mouse:min-h-[32px] text-xs text-green-700 border border-green-200 px-2.5 rounded-lg hover:bg-green-50 disabled:opacity-50">
                                   Compareceu
                                 </button>
                                 <button type="button" onClick={() => handleFaltou(b)} disabled={ocupado}
-                                  className="min-h-[44px] md:min-h-[32px] text-xs text-gray-700 border border-gray-300 px-2.5 rounded-lg hover:bg-gray-100 disabled:opacity-50">
+                                  className="min-h-[44px] mouse:min-h-[32px] text-xs text-gray-700 border border-gray-300 px-2.5 rounded-lg hover:bg-gray-100 disabled:opacity-50">
                                   Faltou
                                 </button>
                               </>
                             )}
                             {podeCancelar(b, agora) && (
                               <button type="button" onClick={() => handleCancelar(b)} disabled={ocupado}
-                                className="min-h-[44px] md:min-h-[32px] text-xs text-red-500 border border-red-200 px-2.5 rounded-lg hover:bg-red-50 disabled:opacity-50">
+                                className="min-h-[44px] mouse:min-h-[32px] text-xs text-red-500 border border-red-200 px-2.5 rounded-lg hover:bg-red-50 disabled:opacity-50">
                                 Cancelar
                               </button>
                             )}
