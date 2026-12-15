@@ -204,7 +204,15 @@ node --env-file=.env.test node_modules/prisma/build/index.js migrate deploy --sc
 npm test
 ```
 
-No frontend, os testes cobrem as funções de `src/utils` e não precisam de banco. Um teste de guarda (`src/acessibilidade.test.js`) também lê o código das telas: toda ação precisa ficar num botão ou num link, e o ✕ das janelas precisa de nome. Dentro de `frontend`:
+No frontend, os testes cobrem as funções de `src/utils` e não precisam de banco. Um teste de guarda (`src/acessibilidade.test.js`) também lê o código das telas e barra os erros que o teste de telas de 07/12 achou:
+
+- toda ação fica num botão ou num link, e o ✕ das janelas tem nome;
+- no celular, links e botões têm 44 px de altura e os campos, letra de 16 px;
+- janelas têm altura máxima, e nada passa da tela em 320 px;
+- em tela larga, o conteúdo tem no máximo 72rem e os textos de leitura, cerca de 65 letras de largura;
+- nomes de pessoas aparecem inteiros nas listas, e as seções que abrem e fecham dizem se estão abertas (`aria-expanded`).
+
+Dentro de `frontend`:
 
 ```bash
 npm test
@@ -249,6 +257,7 @@ Agendo/
 - [x] Registro de presença (compareceu ou faltou) e cancelamento só antes do horário
 - [x] Testes automáticos no frontend, também no CI
 - [x] Marcar consulta só com o teclado, também com leitor de tela
+- [x] Telas conferidas em 8 tamanhos, de 320 a 1920 px, com alvos de 44 px e campos de 16 px no celular
 - [ ] Rotas do prontuário: leitura, criação e edição, com registro de cada acesso
 - [ ] Tela de consentimento no cadastro do paciente
 - [ ] Confirmação da consulta pelo profissional, criando o vínculo

@@ -8,6 +8,7 @@
 |---|---|
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Histórico de mudanças, semana a semana, em poucas linhas |
 | [`semanas/`](semanas) | Relatório de cada semana: o que mudou, antes e depois, como testar e o que falta |
+| [`semanas/2026-12-14.md`](semanas/2026-12-14.md) | Semana de 11 a 15 de dezembro de 2026: telas no celular e em telas grandes (alvos de 44 px, campos de 16 px, título inteiro, o que não cabia na tela, linhas longas, nomes inteiros, `aria-expanded`), aba Testes e a conferência da etapa 2 |
 | [`semanas/2026-12-07.md`](semanas/2026-12-07.md) | Semana de 1 a 8 de dezembro de 2026: agenda em grade, registro de presença, trava do cancelamento, Configurações sem aviso falso, cinco correções de segurança, Agendar com teclado e correções de tela |
 | [`decisoes.md`](decisoes.md) | Decisões do P.O. e de técnica, com data e motivo |
 

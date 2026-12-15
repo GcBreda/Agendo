@@ -4,6 +4,12 @@ Registro das decisões de produto e de técnica: o que foi decidido, por quê e 
 
 | Data | Decisão | Por quê | Quem decidiu |
 |---|---|---|---|
+| 15/12/2026 | Nas listas, o nome de uma pessoa aparece inteiro, quebrando a linha, e nunca é cortado com "...". Na grade da Agenda, onde o bloco tem a altura da consulta, o nome fica numa linha e aparece inteiro na janela da consulta e na visão Lista. | Pacientes com nomes parecidos podiam ser confundidos. Na grade, com o nome em 2 linhas, o horário ficava por cima do nome. | Técnica, Dia 13 do plano |
+| 15/12/2026 | Em telas largas, o conteúdo do painel tem no máximo 72rem (1152 px), centralizado, e os textos de leitura têm cerca de 65 letras de largura (`max-w-prose`). | Em 1920 px havia linhas com até 252 letras. O confortável é de 60 a 90. | Técnica, Dia 13 do plano |
+| 15/12/2026 | No celular, o topo do painel tem só o menu, o título e a ajuda, com 44 px. O tema e o tamanho da letra ficam no menu lateral, e o título quebra em até 2 linhas. | O título aparecia cortado em 5 telas em 320 px e em 14 das 15 com a letra em 125%. | Técnica, Dia 11 do plano |
+| 14/12/2026 | Campos com pelo menos 16 px no celular e em telas de toque, garantidos por uma regra do `index.css`, sem `maximum-scale=1`. | O iPhone dá zoom sozinho em campo com letra menor que 16 px. O `maximum-scale=1` impediria, no Android, o zoom com os dedos, que ajuda quem enxerga pouco. | Técnica, Dia 10 do plano |
+| 11/12/2026 | Aba Testes na página inicial, pública, para comparações visuais. A primeira é o teste de fundo pastel. | O grupo opina pelo link do site de demonstração, sem precisar do GitHub. | P.O. (Giovanni) |
+| 11/12/2026 | No celular (abaixo de 640 px), link e botão têm pelo menos 44 px de altura. A partir de 640 px, voltam ao tamanho de antes. | Alvos de 15 a 32 px eram difíceis de acertar com o dedo. | Técnica, Dia 9 do plano |
 | 08/12/2026 | Toda ação das telas fica num botão ou num link, nunca num `<div>` com clique. O ✕ das janelas usa o componente `BotaoFechar`, com o nome "Fechar" e 44 × 44 px. Um teste de guarda (`frontend/src/acessibilidade.test.js`) confere as duas regras. | No Agendar, os cartões de profissional eram `<div>` com clique, e sem mouse não dava para marcar consulta. O ✕ das janelas não tinha nome para o leitor de tela e era pequeno para o dedo. | Técnica, Dia 8 do plano |
 | 08/12/2026 | Duas travas contra marcação dupla: o servidor confere e grava a consulta numa transação que trava o profissional, e um índice único do banco aceita uma só consulta pendente ou confirmada por horário de cada profissional. | No teste, 6 pedidos ao mesmo tempo marcaram 3 consultas no mesmo horário. Com as duas travas, uma segura mesmo se a outra falhar. | P.O. (Giovanni), escolheu "os dois" |
 | 08/12/2026 | O servidor não aceita `pagamentoId` vindo do site. Até existir pagamento de verdade, toda consulta nasce Pendente. | Qualquer id enviado pelo site deixava a consulta "Confirmada". O pagamento ainda é simulado. | P.O. (Giovanni), plano de segurança aprovado |
@@ -19,6 +25,7 @@ Registro das decisões de produto e de técnica: o que foi decidido, por quê e 
 
 ## Decisões em aberto
 
+- A cor do fundo do tema claro: o teste de fundo pastel está na aba Testes da página inicial.
 - Se a situação "Confirmada" passa a significar presença, com o pagamento acompanhado à parte.
 - O que fazer quando o profissional esquece de cancelar antes do horário, por exemplo por doença.
 - Cobrança de falta no Financeiro.

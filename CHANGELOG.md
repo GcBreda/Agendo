@@ -2,6 +2,35 @@
 
 Mudanças do Agendô por semana, da mais recente para a mais antiga. Cada semana separa o que foi adicionado, alterado e corrigido, e o que mexe em segurança ou no banco de dados. O relatório completo de cada semana fica em [`docs/semanas`](docs/semanas), com imagens, explicações e o roteiro para testar.
 
+## Semana de 11 a 15 de dezembro de 2026
+
+Mesma branch `semana/2026-12-07`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`. Só telas: nada mudou no servidor, no banco de dados nem na autenticação.
+
+Relatório completo: [`docs/semanas/2026-12-14.md`](docs/semanas/2026-12-14.md).
+
+### Adicionado
+
+- Aba Testes na página inicial, com o teste de fundo pastel: 20 telas em 9 cores, no computador e no celular, para o grupo comparar pelo site de demonstração (`d1e7c43`).
+- Testes de guarda novos em `frontend/src/acessibilidade.test.js`, um para cada correção abaixo (`991019c`, `8b3f552`, `feb5707`, `3a5249f`, `b011f43`, `e53e7e9`, `dcce148`, `bcda299`, `f7b0d7c`, `1f19854`, `2bcb597`, `c2a92f0`).
+
+### Alterado
+
+- No celular, a escolha de tema vai para o menu lateral, junto do tamanho da letra. No topo do painel ficam só o menu, o título e a ajuda (`feb5707`).
+- Nas telas de entrada (Entrar, Cadastro, Recuperar senha), no celular, o tema vira um botão só, claro ou escuro, como na página inicial (`3a5249f`).
+- Em telas largas, o conteúdo do painel tem no máximo 72rem (1152 px) e fica centralizado. Em 1366 px nada muda (`bcda299`).
+- No Financeiro, abaixo de cerca de 366 px, os cartões ficam em 1 coluna (`dcce148`).
+
+### Corrigido
+
+- Links e botões pequenos para o dedo: no celular, passam a ter 44 px de altura no Login, no Início, em Minhas consultas, na Visão geral, no Código de Ética, nos Documentos CFP, no menu lateral, no topo do painel, no canto das telas de entrada, no Agendar e no Histórico (`991019c`, `feb5707`, `3a5249f`, `b011f43`, `e53e7e9`).
+- Campos com letra de 12 ou 14 px faziam o iPhone dar zoom ao tocar. Agora têm pelo menos 16 px no celular e em telas de toque (`8b3f552`).
+- O título do topo aparecia cortado no celular ("Agendar con..."). Agora quebra em até 2 linhas (`feb5707`).
+- O que passava da tela em 320 px ou no celular deitado: os passos do Agendar, a janela "Detalhes da sessão", a lista de pacientes dos Prontuários, o valor do ano no Financeiro, as caixas do código no Recuperar senha e o topo da página inicial (`b011f43`, `e53e7e9`, `dcce148`).
+- Linhas com até 252 letras em 1920 px no Código de Ética, no DSM-5 e nos Documentos CFP. Agora os textos de leitura têm cerca de 65 letras de largura (`bcda299`).
+- Nomes longos cortados com "..." nas listas. Agora aparecem inteiros (`f7b0d7c`).
+- As seções que abrem e fecham não diziam ao leitor de tela se estavam abertas (`1f19854`).
+- Achados da conferência de 15/12: a prévia dos artigos do Código de Ética passava da caixa em 320 px, e os textos da aba Testes chegavam a 110 letras por linha (`2bcb597`, `c2a92f0`).
+
 ## Semana de 1 a 8 de dezembro de 2026
 
 Branch `semana/2026-12-07`, a partir da `teste/implementacoes`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`.
