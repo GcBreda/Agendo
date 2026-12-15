@@ -126,10 +126,19 @@ export default function DashboardLayout({ children, titulo }) {
         </nav>
 
         <div className="border-t border-gray-100 px-3 py-3">
-          {/* Celular (abaixo de 640 px): o tamanho da letra fica aqui, porque no topo não cabe */}
-          <div className="sm:hidden mb-3">
-            <p className="text-xs text-gray-500 mb-1.5">Tamanho da letra</p>
-            <TamanhoLetraControle largo />
+          {/* Celular (abaixo de 640 px): o tamanho da letra e o tema ficam aqui, porque no topo não cabem
+              (assim sobra espaço para o título). O tema fica numa linha só, com o nome ao lado, para os itens
+              do menu, acima, perderem pouca altura. O nome visível fica escondido do leitor de tela porque
+              cada grupo de botões já tem o mesmo nome (aria-label), e ele seria lido duas vezes. */}
+          <div className="sm:hidden mb-3 space-y-2">
+            <div>
+              <p className="text-xs text-gray-500 mb-1.5" aria-hidden="true">Tamanho da letra</p>
+              <TamanhoLetraControle largo />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-gray-500" aria-hidden="true">Tema</span>
+              <TemaSwitch toque />
+            </div>
           </div>
           <div className="flex items-center gap-2.5 mb-2">
             <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-xs font-medium flex items-center justify-center flex-shrink-0">
@@ -152,13 +161,16 @@ export default function DashboardLayout({ children, titulo }) {
       </aside>
 
       <div className="flex-1 flex flex-col overflow-hidden">
+        {/* No celular (abaixo de 640 px) o topo tem só o menu, o título e a ajuda, os dois botões com
+            44 × 44 px (p-3 em volta do ícone de 20 px; w-11 h-11). As margens negativas (-ml-3, -mr-3) só
+            alinham os ícones com a borda do conteúdo. A partir de 640 px, tudo volta ao tamanho de antes. */}
         <header className="bg-white border-b border-gray-100 px-4 sm:px-6 h-12 flex items-center justify-between gap-3 flex-shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <button
               ref={botaoMenuRef}
               type="button"
               onClick={() => setMenuAberto(aberto => !aberto)}
-              className="lg:hidden -ml-2.5 p-2.5 rounded-md text-gray-500 hover:bg-gray-50 hover:text-gray-800"
+              className="lg:hidden -ml-3 p-3 sm:-ml-2.5 sm:p-2.5 rounded-md text-gray-500 hover:bg-gray-50 hover:text-gray-800"
               aria-label="Menu de navegação"
               aria-expanded={menuAberto}
               aria-controls="menu-lateral"
@@ -167,14 +179,17 @@ export default function DashboardLayout({ children, titulo }) {
                 <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
               </svg>
             </button>
-            <h1 className="text-sm font-medium text-gray-900 truncate">{titulo}</h1>
+            {/* line-clamp-2: um título comprido quebra em até 2 linhas em vez de ser cortado com "...".
+                Duas linhas cabem na altura do topo (h-12) em qualquer tamanho de letra, porque as duas
+                medidas crescem juntas (rem). */}
+            <h1 className="text-sm font-medium text-gray-900 line-clamp-2 break-words">{titulo}</h1>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             <p className="hidden lg:block text-xs text-gray-400 mr-1">
               {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
             </p>
             <div className="hidden sm:block"><TamanhoLetraControle /></div>
-            <TemaSwitch />
+            <div className="hidden sm:block"><TemaSwitch /></div>
             <button
               ref={botaoAjudaRef}
               type="button"
@@ -182,7 +197,7 @@ export default function DashboardLayout({ children, titulo }) {
               aria-label="Como usar o Agendô"
               title="Como usar o Agendô"
               aria-haspopup="dialog"
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              className="w-11 h-11 -mr-3 sm:mr-0 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
             >
               <IconeAjuda className="w-[1.125rem] h-[1.125rem]" />
             </button>

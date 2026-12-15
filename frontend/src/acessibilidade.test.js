@@ -1,4 +1,4 @@
-// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram quatro erros
+// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram cinco erros
 // que o teste de telas de 07/12 achou:
 //  1. Elemento que não é botão nem link com onClick. O mouse e o dedo usam, mas o teclado
 //     (Tab, Enter, Espaço) e o leitor de tela não chegam nele. Era o caso dos cartões de
@@ -10,6 +10,9 @@
 //  4. Campo com letra menor que 16 px no celular: o iPhone dá zoom sozinho ao tocar nele
 //     (problema 9). Quem garante os 16 px é uma regra do index.css (Dia 10); o teste confere a
 //     regra e que nenhum campo usa um tamanho que ela não cobre.
+//  5. Título do topo do painel cortado com "..." no celular e botões do topo pequenos (problemas
+//     10 e 4, Dia 11): o título quebra em até 2 linhas, e no celular o topo só tem o menu e a ajuda,
+//     com 44 px; o tamanho da letra e o tema ficam no menu lateral.
 // Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -191,4 +194,39 @@ test('campos com pelo menos 16 px no celular e em telas de toque (regra do index
     .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
   assert.deepEqual(fora, [],
     'Use text-xs, text-sm, text-base ou text-lg nos campos: são os tamanhos que a regra do index.css cobre.')
+})
+
+test('topo do painel no celular: título inteiro e botões de 44 px (Dia 11)', () => {
+  const arquivo = 'components/layout/DashboardLayout.jsx'
+  const fonte = semComentarios(readFileSync(join(PASTA_SRC, arquivo), 'utf8')).replace(/\r\n/g, '\n')
+  const inicio = fonte.indexOf('<header'), fim = fonte.indexOf('</header>')
+  assert.ok(inicio >= 0 && fim > inicio, `${arquivo}: não achei o <header>`)
+  const topo = fonte.slice(inicio, fim)
+  const tags = tagsDeAbertura(topo)
+
+  // 1) O título quebra em até 2 linhas, em vez de sumir atrás de "..."
+  const titulo = tags.find(t => t.tag === 'h1')
+  assert.ok(titulo, `${arquivo}: falta o <h1> do título`)
+  assert.doesNotMatch(titulo.atributos, /\btruncate\b/, 'Título com truncate: no celular ele é cortado com "...".')
+  assert.match(titulo.atributos, /\bline-clamp-2\b/, 'Use line-clamp-2 no título: ele quebra em até 2 linhas.')
+
+  // 2) Todo botão do topo tem 44 × 44 px no celular. Só contam as classes sem "sm:", "lg:" etc.,
+  //    que são as que valem abaixo de 640 px. p-3 serve porque o ícone do menu tem 20 px (12 + 20 + 12).
+  const soCelular = a => a.replace(/(^|\s)(sm|md|lg|xl|2xl):\S+/g, ' ')
+  const tem44 = a => (/\bw-11\b/.test(a) && /\bh-11\b/.test(a)) || /(^|\s)p-3(\s|$)/.test(a)
+  const pequenos = tags
+    .filter(t => t.tag === 'button' && !tem44(soCelular(t.atributos)))
+    .map(t => `${arquivo}: <button ${(t.atributos.match(/aria-label="[^"]*"/) || ['sem nome'])[0]}>`)
+  assert.deepEqual(pequenos, [], 'No celular, use w-11 h-11 (ou p-3 em volta de um ícone de 20 px) e sm: para voltar ao tamanho de antes.')
+
+  // 3) Tamanho da letra e tema (botões de 28 px) só aparecem no topo a partir de 640 px;
+  //    no celular, ficam no menu lateral, com botões de 44 px
+  for (const controle of ['TamanhoLetraControle', 'TemaSwitch']) {
+    assert.match(topo, new RegExp(`<div className="hidden sm:block"><${controle} /></div>`),
+      `${controle} no topo só a partir de 640 px: envolva com <div className="hidden sm:block">.`)
+  }
+  assert.match(fonte, /<TamanhoLetraControle largo \/>/, 'Falta o tamanho da letra com botões de 44 px no menu do celular.')
+  assert.match(fonte, /<TemaSwitch toque \/>/, 'Falta o tema com botões de 44 px no menu do celular.')
+  const tema = readFileSync(join(PASTA_SRC, 'components/TemaSwitch.jsx'), 'utf8')
+  assert.match(tema, /toque \? 'w-11 h-11'/, 'TemaSwitch: com toque, os botões precisam de w-11 h-11 (44 × 44 px).')
 })

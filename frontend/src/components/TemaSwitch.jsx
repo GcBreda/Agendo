@@ -13,7 +13,8 @@ const FOCO = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-
 // Botão de tema do topo das telas: claro, automático (padrão) ou escuro.
 // compacto: um botão só, que alterna entre claro e escuro, para onde falta espaço
 // (o topo da página inicial no celular).
-export default function TemaSwitch({ compacto = false }) {
+// toque: as três opções com 44 × 44 px (w-11 h-11), o mínimo confortável para o dedo; usado no menu do celular.
+export default function TemaSwitch({ compacto = false, toque = false }) {
   const { tema, escuro, setTema } = useTema()
 
   if (compacto) {
@@ -35,7 +36,7 @@ export default function TemaSwitch({ compacto = false }) {
         return (
           <button key={valor} type="button" onClick={() => setTema(valor)}
             aria-pressed={ativo} aria-label={rotulo} title={rotulo}
-            className={`w-7 h-7 flex items-center justify-center rounded-md transition-colors ${FOCO}
+            className={`${toque ? 'w-11 h-11' : 'w-7 h-7'} flex items-center justify-center rounded-md transition-colors ${FOCO}
               ${ativo ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-800'}`}>
             <Icone className="w-4 h-4" />
           </button>

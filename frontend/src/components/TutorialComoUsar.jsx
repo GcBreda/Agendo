@@ -53,7 +53,7 @@ const PASSOS = {
     {
       titulo: 'Deixe do seu jeito',
       corpo: <>
-        <p><R>A−</R> e <R>A+</R> mudam o tamanho da letra. O tema pode ser claro, escuro ou automático, que segue o do seu aparelho. No celular, o tamanho da letra fica dentro do menu.</p>
+        <p><R>A−</R> e <R>A+</R> mudam o tamanho da letra. O tema pode ser claro, escuro ou automático, que segue o do seu aparelho. No celular, o tamanho da letra e o tema ficam dentro do menu.</p>
         <p>Em computador compartilhado, toque em <R>Sair</R> ao terminar.</p>
         <p>Experimente aqui:</p>
       </>,
@@ -99,7 +99,7 @@ const PASSOS = {
     {
       titulo: 'Deixe do seu jeito',
       corpo: <>
-        <p><R>A−</R> e <R>A+</R> mudam o tamanho da letra. O tema pode ser claro, escuro ou automático, que segue o do seu computador. No celular, o tamanho da letra fica dentro do menu.</p>
+        <p><R>A−</R> e <R>A+</R> mudam o tamanho da letra. O tema pode ser claro, escuro ou automático, que segue o do seu computador. No celular, o tamanho da letra e o tema ficam dentro do menu.</p>
         <p>Em computador compartilhado, clique em <R>Sair</R> ao terminar: os dados dos pacientes são sigilosos.</p>
         <p>Experimente aqui:</p>
       </>,
