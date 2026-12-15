@@ -271,12 +271,14 @@ function CodigoEticaPage() {
                         <button
                           onClick={function() { toggleArtigo(key) }}
                           aria-expanded={aberto}
-                          className="w-full flex items-start gap-3 px-5 py-3.5 text-left hover:bg-gray-50"
+                          className="w-full flex flex-wrap sm:flex-nowrap items-start gap-x-3 gap-y-1 px-5 py-3.5 text-left hover:bg-gray-50"
                         >
-                          <span className="text-xs font-medium text-indigo-600 w-24 flex-shrink-0 mt-0.5">
+                          {/* No celular, o número do artigo fica em cima e a prévia ganha a largura toda: ao lado
+                              do número (112 px de texto em 320 px), palavras longas não cabiam na linha */}
+                          <span className="text-xs font-medium text-indigo-600 w-full sm:w-24 flex-shrink-0 sm:mt-0.5">
                             {artigo.num}
                           </span>
-                          <p className="text-sm text-gray-700 flex-1 max-w-prose leading-relaxed line-clamp-2">
+                          <p className="text-sm text-gray-700 flex-1 min-w-0 max-w-prose leading-relaxed line-clamp-2 break-words">
                             {artigo.texto.split('\n')[0]}
                           </p>
                           <span aria-hidden="true" className="text-gray-300 text-sm flex-shrink-0 ml-auto">{aberto ? '▲' : '▼'}</span>

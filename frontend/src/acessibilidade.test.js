@@ -299,6 +299,11 @@ test('nada passa da tela em 320 px nem no celular deitado (Dia 12)', () => {
     assert.ok(caixa.atributos.includes(classe), `RecuperarSenhaPage: as caixas do código precisam de ${classe}`)
   assert.doesNotMatch(caixa.atributos, /(^|[\s"'`])w-11\b/, 'RecuperarSenhaPage: largura fixa (w-11) nas caixas do código passa da tela em 320 px.')
 
+  // Código de Ética: no celular, o número do artigo fica em cima e a prévia ganha a largura toda
+  // (ao lado do número sobravam 112 px de texto em 320 px, e palavras longas passavam da caixa)
+  assert.match(ler('pages/profissional/CodigoEticaPage.jsx'), /text-indigo-600 w-full sm:w-24/,
+    'CodigoEticaPage: no celular, o número do artigo precisa de w-full (sm:w-24 a partir de 640 px).')
+
   // Página inicial: os botões do topo descem para outra linha em vez de passar da tela
   assert.match(ler('pages/LandingPage.jsx'), /className="ml-auto flex flex-wrap items-center justify-end/,
     'LandingPage: o grupo de botões do topo precisa de flex-wrap.')
