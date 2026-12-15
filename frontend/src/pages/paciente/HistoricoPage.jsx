@@ -19,10 +19,12 @@ function formatarHora(iso) {
 }
 
 // ── Modal de detalhes da sessão ──────────────────────────────
+// max-h-[90dvh] overflow-y-auto: a janela nunca fica mais alta que a tela; se o conteúdo crescer
+// (ou com a letra maior no celular deitado), ela rola por dentro, igual à de Pacientes.
 function ModalSessao({ agendamento, onClose }) {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl w-full max-w-md">
+      <div className="bg-white rounded-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto">
 
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
           <div>
@@ -74,7 +76,7 @@ function ModalSessao({ agendamento, onClose }) {
 
         <div className="px-6 pb-6">
           <button onClick={onClose}
-            className="w-full py-2.5 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+            className="w-full py-2.5 min-h-[44px] sm:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
             Fechar
           </button>
         </div>
@@ -158,7 +160,7 @@ export default function HistoricoPage() {
             { id: 'CANCELADO', label: 'Canceladas' },
           ].map(f => (
             <button key={f.id} onClick={() => setFiltroStatus(f.id)}
-              className={`flex-1 md:flex-none px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+              className={`flex-1 md:flex-none min-h-[44px] sm:min-h-0 px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
                 filtroStatus === f.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}>
               {f.label}
@@ -218,7 +220,7 @@ export default function HistoricoPage() {
                     </span>
                     {ag.status === 'REALIZADO' && (
                       <button onClick={() => setSessaoModal(ag)}
-                        className="text-xs text-indigo-600 border border-indigo-200 px-2.5 py-1 rounded-lg hover:bg-indigo-50">
+                        className="min-h-[44px] sm:min-h-0 text-xs text-indigo-600 border border-indigo-200 px-2.5 py-1 rounded-lg hover:bg-indigo-50">
                         Ver detalhes
                       </button>
                     )}

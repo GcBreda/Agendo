@@ -96,8 +96,10 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
           </div>
         )}
 
-        {/* Histórico de sessões */}
-        <div className="flex-1 md:overflow-y-auto px-6 py-4">
+        {/* Histórico de sessões. A partir de 1024 px, só esta parte rola e o cabeçalho fica parado.
+            Abaixo disso (celular deitado, tablet), a janela inteira rola: no celular deitado, com a
+            letra maior, sobravam só 47 px para esta parte. */}
+        <div className="flex-1 lg:overflow-y-auto px-6 py-4">
           <h3 className="text-xs font-medium text-gray-500 mb-3">Histórico de sessões</h3>
           {sessoes.length === 0 ? (
             <p className="text-xs text-gray-400">Nenhuma sessão registrada</p>

@@ -14,7 +14,9 @@
 //     10 e 4, Dia 11): o título quebra em até 2 linhas, e no celular o topo só tem o menu e a ajuda,
 //     com 44 px; o tamanho da letra e o tema ficam no menu lateral. Nas telas de entrada (Entrar,
 //     Cadastro, Recuperar senha), os botões de letra e tema do canto também têm 44 px no celular.
-//  6. Coisas que passam da tela no celular (Dia 12): os passos do Agendar em 320 px (problema 14).
+//  6. Coisas que passam da tela no celular (Dia 12): os passos do Agendar em 320 px (problema 14),
+//     janela sem altura máxima (problema 16) e lista com rolagem própria dentro da página, que já
+//     rola (problema 11).
 // Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -151,6 +153,7 @@ test('links e botões de texto pequeno têm 44 px de altura no celular (telas do
   // Telas já corrigidas. Quando outra tela for corrigida, ela entra nesta lista.
   const TELAS = [
     'pages/paciente/AgendarPage.jsx',
+    'pages/paciente/HistoricoPage.jsx',
     'pages/auth/LoginPage.jsx',
     'pages/paciente/DashboardPage.jsx',
     'pages/paciente/ConsultasPage.jsx',
@@ -256,4 +259,24 @@ test('nada passa da tela em 320 px nem no celular deitado (Dia 12)', () => {
   const agendar = ler('pages/paciente/AgendarPage.jsx')
   assert.match(agendar, /'max-\[359\.98px\]:sr-only'/,
     'AgendarPage: abaixo de 360 px, esconda (sr-only) o nome dos passos que não são o atual.')
+
+  const tags = todasAsTags()
+  // Janelas (problema 16): o painel logo dentro do fundo escuro (fixed inset-0) tem altura máxima.
+  // Ele mesmo ou uma área de dentro rola; sem isso, a janela passa da tela no celular deitado.
+  const semAltura = []
+  tags.forEach((t, i) => {
+    const fundo = /className="[^"]*\bfixed inset-0\b/.test(t.atributos) && !t.atributos.trimEnd().endsWith('/')
+    const painel = tags[i + 1]
+    if (fundo && painel?.arquivo === t.arquivo && !/(^|[\s"'`])max-h-/.test(painel.atributos))
+      semAltura.push(`${t.arquivo}:${painel.linha} <${painel.tag}>`)
+  })
+  assert.deepEqual(semAltura, [], 'Dê ao painel da janela max-h-[90dvh] e overflow-y-auto, como a janela de Pacientes.')
+
+  // Listas (problema 11): nada de caixa com altura fixa em px e rolagem própria valendo no celular.
+  // Com o prefixo lg: (a partir de 1024 px), tudo bem: aí a lista fica ao lado de outro conteúdo.
+  const rolagemDentro = tags
+    .filter(t => /(^|[\s"'`])overflow-y-auto\b/.test(t.atributos) && /(^|[\s"'`])max-h-\[\d+px\]/.test(t.atributos))
+    .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
+  assert.deepEqual(rolagemDentro, [],
+    'No celular, a lista cresce e a página rola. Use lg:max-h-[...] lg:overflow-y-auto se precisar de rolagem própria no computador.')
 })

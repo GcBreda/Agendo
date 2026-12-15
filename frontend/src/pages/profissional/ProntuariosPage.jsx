@@ -210,7 +210,10 @@ export default function ProntuariosPage() {
             ) : pacientes.length === 0 ? (
               <p className="text-xs text-gray-400 px-4 py-4">Nenhum paciente encontrado</p>
             ) : (
-              <div className="divide-y divide-gray-100 max-h-[500px] overflow-y-auto">
+              // Rolagem própria (500 px) só a partir de 1024 px, com a ficha ao lado. No celular, em pé ou
+              // deitado, a lista cresce e a página rola: antes, a caixa rolava dentro de uma página que
+              // também rolava, e no celular deitado ficava mais alta que a tela.
+              <div className="divide-y divide-gray-100 lg:max-h-[500px] lg:overflow-y-auto">
                 {pacientes.map(p => (
                   <button key={p.id} onClick={() => setPacienteSelecionado(p)}
                     className={`w-full px-4 py-3 flex items-center gap-2.5 text-left transition-colors
