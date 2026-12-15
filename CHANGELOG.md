@@ -11,7 +11,7 @@ Relatório completo: [`docs/semanas/2026-12-14.md`](docs/semanas/2026-12-14.md).
 ### Adicionado
 
 - Aba Testes na página inicial, com o teste de fundo pastel: 20 telas em 9 cores, no computador e no celular, para o grupo comparar pelo site de demonstração (`d1e7c43`).
-- Testes de guarda novos em `frontend/src/acessibilidade.test.js`, um para cada correção abaixo (`991019c`, `8b3f552`, `feb5707`, `3a5249f`, `b011f43`, `e53e7e9`, `dcce148`, `bcda299`, `f7b0d7c`, `1f19854`, `2bcb597`, `c2a92f0`).
+- Testes de guarda novos em `frontend/src/acessibilidade.test.js`, um para cada correção abaixo (`991019c`, `8b3f552`, `feb5707`, `3a5249f`, `b011f43`, `e53e7e9`, `dcce148`, `bcda299`, `f7b0d7c`, `1f19854`, `2bcb597`, `c2a92f0`, `5e9e1cf`).
 
 ### Alterado
 
@@ -19,6 +19,7 @@ Relatório completo: [`docs/semanas/2026-12-14.md`](docs/semanas/2026-12-14.md).
 - Nas telas de entrada (Entrar, Cadastro, Recuperar senha), no celular, o tema vira um botão só, claro ou escuro, como na página inicial (`3a5249f`).
 - Em telas largas, o conteúdo do painel tem no máximo 72rem (1152 px) e fica centralizado. Em 1366 px nada muda (`bcda299`).
 - No Financeiro, abaixo de cerca de 366 px, os cartões ficam em 1 coluna (`dcce148`).
+- Em tela de toque, de qualquer largura (celular deitado, tablet), botões e links têm 44 px, e o tamanho da letra e o tema ficam no menu lateral. O tamanho de computador só volta a partir de 640 px com mouse: a variante `mouse:` do Tailwind toma o lugar do `sm:` nessas medidas (`5e9e1cf`).
 
 ### Corrigido
 
@@ -30,6 +31,7 @@ Relatório completo: [`docs/semanas/2026-12-14.md`](docs/semanas/2026-12-14.md).
 - Nomes longos cortados com "..." nas listas. Agora aparecem inteiros (`f7b0d7c`).
 - As seções que abrem e fecham não diziam ao leitor de tela se estavam abertas (`1f19854`).
 - Achados da conferência de 15/12: a prévia dos artigos do Código de Ética passava da caixa em 320 px, e os textos da aba Testes chegavam a 110 letras por linha (`2bcb597`, `c2a92f0`).
+- Botões e links de 32 a 42 px no celular, fora da lista do problema 4, em Meus horários, Financeiro, Pacientes, Configurações, Cadastro, Recuperar senha, página inicial, DSM-5, Prontuários e no guia "Como usar": agora 44 px. O "X" de limpar a busca do DSM-5 tinha 11 × 24 px também no computador (`5e9e1cf`).
 
 ## Semana de 1 a 8 de dezembro de 2026
 

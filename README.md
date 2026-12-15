@@ -207,7 +207,7 @@ npm test
 No frontend, os testes cobrem as funções de `src/utils` e não precisam de banco. Um teste de guarda (`src/acessibilidade.test.js`) também lê o código das telas e barra os erros que o teste de telas de 07/12 achou:
 
 - toda ação fica num botão ou num link, e o ✕ das janelas tem nome;
-- no celular, links e botões têm 44 px de altura e os campos, letra de 16 px;
+- no celular e em tela de toque, links e botões têm 44 px de altura e os campos, letra de 16 px;
 - janelas têm altura máxima, e nada passa da tela em 320 px;
 - em tela larga, o conteúdo tem no máximo 72rem e os textos de leitura, cerca de 65 letras de largura;
 - nomes de pessoas aparecem inteiros nas listas, e as seções que abrem e fecham dizem se estão abertas (`aria-expanded`).
