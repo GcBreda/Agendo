@@ -296,7 +296,7 @@ function Cartao({ rotulo, valor, detalhe, tom = 'text-gray-400' }) {
 // O valor é o das sessões, não o dinheiro que entrou: o sistema ainda não registra pagamentos
 function AvisoDoValor() {
   return (
-    <p className="text-xs text-gray-500 max-w-3xl">
+    <p className="text-xs text-gray-500 max-w-prose">
       Os valores somam as sessões realizadas, pelo preço do dia em que cada uma foi marcada.
       Ainda não é o valor recebido: o sistema não registra pagamentos.
     </p>

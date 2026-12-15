@@ -104,7 +104,7 @@ function Editor({ salvo }) {
 
   return (
     <>
-      <p className="text-sm text-gray-600 max-w-2xl">
+      <p className="text-sm text-gray-600 max-w-prose">
         Os pacientes só conseguem marcar consulta nos horários definidos aqui.
         Mudar esta agenda não altera as consultas já marcadas.
       </p>

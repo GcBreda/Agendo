@@ -337,7 +337,7 @@ export default function ProntuariosPage() {
                             </span>
                           </div>
 
-                          <p className="text-sm text-gray-700 leading-relaxed mb-3">
+                          <p className="text-sm text-gray-700 max-w-prose leading-relaxed mb-3">
                             {pront.anotacoes}
                           </p>
 

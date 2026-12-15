@@ -1,4 +1,4 @@
-// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram seis erros
+// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram sete erros
 // que o teste de telas de 07/12 achou:
 //  1. Elemento que não é botão nem link com onClick. O mouse e o dedo usam, mas o teclado
 //     (Tab, Enter, Espaço) e o leitor de tela não chegam nele. Era o caso dos cartões de
@@ -18,6 +18,8 @@
 //     janela sem altura máxima (problema 16), lista com rolagem própria dentro da página, que já
 //     rola (problema 11), o valor do ano no Financeiro (problema 15), as 6 caixas do código do
 //     Recuperar senha e o topo da página inicial (estes dois em 320 px com letra 125%).
+//  7. Telas largas (Dia 13): conteúdo esticado na largura toda (problema 13) e linhas de texto longas
+//     demais, com até 265 letras em 1920 px (problema 12). O confortável é de 60 a 90.
 // Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -296,4 +298,19 @@ test('nada passa da tela em 320 px nem no celular deitado (Dia 12)', () => {
   // Página inicial: os botões do topo descem para outra linha em vez de passar da tela
   assert.match(ler('pages/LandingPage.jsx'), /className="ml-auto flex flex-wrap items-center justify-end/,
     'LandingPage: o grupo de botões do topo precisa de flex-wrap.')
+})
+
+test('telas largas: conteúdo com no máximo 72rem e texto longo com no máximo 65 letras de largura (Dia 13)', () => {
+  // Conteúdo do painel (problema 13): a margem lateral do <main> centraliza o conteúdo em até 72rem (max-w-6xl)
+  const layout = semComentarios(readFileSync(join(PASTA_SRC, 'components/layout/DashboardLayout.jsx'), 'utf8'))
+  assert.match(layout, /<main className="[^"]*lg:px-\[max\(1\.25rem,calc\(\(100%_-_72rem\)\/2\)\)\]/,
+    'DashboardLayout: o <main> precisa da margem lateral que limita o conteúdo a 72rem em telas largas.')
+
+  // Textos de leitura (problema 12): parágrafo com leading-relaxed é texto longo, e precisa de max-w-prose
+  // (cerca de 65 letras de largura, acompanhando o tamanho da letra)
+  const semLimite = todasAsTags()
+    .filter(t => t.arquivo.startsWith('pages/') && ['p', 'pre'].includes(t.tag))
+    .filter(t => /\bleading-relaxed\b/.test(t.atributos) && !/\bmax-w-prose\b/.test(t.atributos))
+    .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
+  assert.deepEqual(semLimite, [], 'Texto longo (leading-relaxed) sem max-w-prose: em tela larga, a linha passa de 90 letras.')
 })

@@ -205,8 +205,11 @@ export default function DashboardLayout({ children, titulo }) {
         </header>
         {/* [&>*]:shrink-0: nenhum filho direto encolhe. O <main> é uma coluna flex de altura fixa, e um cartão
             com overflow-hidden podia ser espremido para caber nela, escondendo o próprio conteúdo
-            (a tabela do Financeiro chegava a 0 px no celular). Agora a página fica mais alta e o <main> rola. */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-5 flex flex-col gap-4 [&>*]:shrink-0">
+            (a tabela do Financeiro chegava a 0 px no celular). Agora a página fica mais alta e o <main> rola.
+            Telas largas: o conteúdo tem no máximo 72rem (1152 px, o max-w-6xl) e fica centralizado. Quem faz
+            isso é a margem lateral do <main>, max(1,25rem, metade do que sobra): os filhos não mudam, e até
+            cerca de 1416 px de tela (1366 px incluído) a margem continua 1,25rem, como antes. */}
+        <main className="flex-1 overflow-y-auto p-4 lg:p-5 lg:px-[max(1.25rem,calc((100%_-_72rem)/2))] flex flex-col gap-4 [&>*]:shrink-0">
           {children}
         </main>
       </div>

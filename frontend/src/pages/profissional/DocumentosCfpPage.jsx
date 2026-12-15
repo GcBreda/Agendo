@@ -186,7 +186,7 @@ function DocumentosCfpPage() {
           <h2 className="text-base font-medium text-white mb-1">
             Documentos Psicológicos — Como Elaborar
           </h2>
-          <p className="text-xs text-indigo-200 leading-relaxed mb-3">
+          <p className="text-xs text-indigo-200 max-w-prose leading-relaxed mb-3">
             Guia prático baseado na Resolução CFP 006/2019 e demais normativas do CFP.
           </p>
           <div className="flex gap-6">
@@ -280,11 +280,11 @@ function DocumentosCfpPage() {
                       <div className="flex flex-col gap-4">
                         <div>
                           <p className="text-xs font-medium text-gray-500 mb-2">O que é</p>
-                          <p className="text-sm text-gray-700 leading-relaxed">{doc.descricao}</p>
+                          <p className="text-sm text-gray-700 max-w-prose leading-relaxed">{doc.descricao}</p>
                         </div>
                         <div className={'border rounded-xl p-4 ' + c.bg + ' ' + c.border}>
                           <p className="text-xs font-medium text-gray-500 mb-1">Quando emitir</p>
-                          <p className="text-sm text-gray-700 leading-relaxed">{doc.quando}</p>
+                          <p className="text-sm text-gray-700 max-w-prose leading-relaxed">{doc.quando}</p>
                         </div>
                       </div>
                     )}
@@ -299,7 +299,7 @@ function DocumentosCfpPage() {
                                 <div className={'w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 ' + c.bg}>
                                   <span className={'text-xs font-medium ' + c.text}>{ci + 1}</span>
                                 </div>
-                                <p className="text-sm text-gray-700">{campo}</p>
+                                <p className="text-sm text-gray-700 max-w-prose">{campo}</p>
                               </div>
                             )
                           })}
@@ -315,7 +315,7 @@ function DocumentosCfpPage() {
                             return (
                               <div key={ii} className="flex items-start gap-3 bg-red-50 border border-red-100 rounded-lg p-3">
                                 <span className="text-red-500 flex-shrink-0">X</span>
-                                <p className="text-sm text-red-700">{item}</p>
+                                <p className="text-sm text-red-700 max-w-prose">{item}</p>
                               </div>
                             )
                           })}
@@ -333,7 +333,7 @@ function DocumentosCfpPage() {
                           </button>
                         </div>
                         <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-                          <pre className="text-xs text-gray-700 whitespace-pre-wrap font-mono leading-relaxed">{doc.modelo}</pre>
+                          <pre className="text-xs text-gray-700 max-w-prose whitespace-pre-wrap font-mono leading-relaxed">{doc.modelo}</pre>
                         </div>
                         <p className="text-xs text-gray-400 mt-2">Os campos entre colchetes devem ser preenchidos com os dados reais.</p>
                       </div>
@@ -347,7 +347,7 @@ function DocumentosCfpPage() {
                             return (
                               <div key={si} className={'border rounded-lg p-3 flex gap-3 ' + c.bg + ' ' + c.border}>
                                 <span className={'text-xs font-medium flex-shrink-0 ' + c.text}>{s.secao}</span>
-                                <p className="text-xs text-gray-600">{s.descricao}</p>
+                                <p className="text-xs text-gray-600 max-w-prose">{s.descricao}</p>
                               </div>
                             )
                           })}
@@ -379,7 +379,7 @@ function DocumentosCfpPage() {
                             return (
                               <div key={ii} className="flex items-start gap-3 bg-amber-50 border border-amber-100 rounded-lg p-3">
                                 <span className="text-amber-500 flex-shrink-0">!</span>
-                                <p className="text-sm text-amber-800">{item}</p>
+                                <p className="text-sm text-amber-800 max-w-prose">{item}</p>
                               </div>
                             )
                           })}
@@ -399,7 +399,7 @@ function DocumentosCfpPage() {
         <span className="text-indigo-500 flex-shrink-0 text-lg">i</span>
         <div>
           <p className="text-xs font-medium text-indigo-800 mb-1">Base legal</p>
-          <p className="text-xs text-indigo-700 leading-relaxed">
+          <p className="text-xs text-indigo-700 max-w-prose leading-relaxed">
             Todos os documentos psicológicos devem seguir a Resolução CFP 006/2019.
             Em caso de dúvida, consulte o Conselho Regional de Psicologia da sua região.
           </p>

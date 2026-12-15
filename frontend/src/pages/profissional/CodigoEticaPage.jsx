@@ -274,17 +274,17 @@ function CodigoEticaPage() {
                           <span className="text-xs font-medium text-indigo-600 w-24 flex-shrink-0 mt-0.5">
                             {artigo.num}
                           </span>
-                          <p className="text-sm text-gray-700 flex-1 leading-relaxed line-clamp-2">
+                          <p className="text-sm text-gray-700 flex-1 max-w-prose leading-relaxed line-clamp-2">
                             {artigo.texto.split('\n')[0]}
                           </p>
-                          <span className="text-gray-300 text-sm flex-shrink-0">{aberto ? '▲' : '▼'}</span>
+                          <span className="text-gray-300 text-sm flex-shrink-0 ml-auto">{aberto ? '▲' : '▼'}</span>
                         </button>
 
                         {aberto && (
-                          <div className="px-5 pb-4 ml-28">
+                          <div className="px-5 pb-4 sm:ml-28">
                             <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4">
                               <p className="text-xs font-medium text-indigo-700 mb-2">{artigo.num} — Texto integral</p>
-                              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">{artigo.texto}</p>
+                              <p className="text-sm text-gray-700 max-w-prose leading-relaxed whitespace-pre-line">{artigo.texto}</p>
                               <button
                                 onClick={function() { copiar(artigo.num + ': ' + artigo.texto) }}
                                 className="mt-3 inline-flex items-center min-h-[44px] sm:min-h-0 text-xs text-indigo-500 hover:text-indigo-700"

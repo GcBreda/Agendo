@@ -60,7 +60,7 @@ function ModalSessao({ agendamento, onClose }) {
             <div>
               <p className="text-xs font-medium text-gray-500 mb-2">Nota da sessão</p>
               <div className="bg-indigo-50 rounded-xl p-4">
-                <p className="text-sm text-gray-700 leading-relaxed">
+                <p className="text-sm text-gray-700 max-w-prose leading-relaxed">
                   {agendamento.prontuario.anotacoes}
                 </p>
                 {agendamento.prontuario.lembretes && (

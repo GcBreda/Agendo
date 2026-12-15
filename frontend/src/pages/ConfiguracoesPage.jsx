@@ -21,7 +21,7 @@ function AvisoEmConstrucao() {
     // Sem margem embaixo: o <main> do DashboardLayout já separa os blocos com gap-4
     <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
       <p className="text-sm font-medium text-amber-800">Esta página ainda está em construção</p>
-      <p className="text-xs text-amber-700 mt-0.5">
+      <p className="text-xs text-amber-700 mt-0.5 max-w-prose">
         Por enquanto, ela só mostra seus dados. O que aparece como “Em breve” ainda não funciona e não muda nada na sua conta.
       </p>
     </div>

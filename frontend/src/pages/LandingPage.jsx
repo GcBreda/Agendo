@@ -87,7 +87,7 @@ export default function LandingPage() {
               <div className="text-2xl sm:mb-3 flex-shrink-0">{f.icon}</div>
               <div className="min-w-0">
                 <h3 className="text-sm font-medium text-gray-900 mb-1 sm:mb-2">{f.title}</h3>
-                <p className="text-xs text-gray-500 leading-relaxed">{f.desc}</p>
+                <p className="text-xs text-gray-500 max-w-prose leading-relaxed">{f.desc}</p>
               </div>
             </div>
           ))}
@@ -111,7 +111,7 @@ export default function LandingPage() {
             <div key={i} className="text-center">
               <div className="w-9 h-9 rounded-full bg-indigo-50 border border-indigo-200 flex items-center justify-center text-sm font-medium text-indigo-600 mx-auto mb-3">{s.n}</div>
               <h3 className="text-sm font-medium text-gray-900 mb-1">{s.title}</h3>
-              <p className="text-xs text-gray-500 leading-relaxed">{s.desc}</p>
+              <p className="text-xs text-gray-500 max-w-prose leading-relaxed">{s.desc}</p>
             </div>
           ))}
         </div>

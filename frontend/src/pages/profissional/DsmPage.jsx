@@ -171,7 +171,7 @@ function DsmPage() {
           <h2 className="text-base font-medium text-white mb-1">
             DSM-5 — Manual Diagnóstico e Estatístico de Transtornos Mentais
           </h2>
-          <p className="text-xs text-indigo-200 leading-relaxed mb-3">
+          <p className="text-xs text-indigo-200 max-w-prose leading-relaxed mb-3">
             5ª Edição — American Psychiatric Association (APA) · Inclui atualizações do DSM-5-TR
           </p>
           <div className="flex gap-6">
@@ -292,7 +292,7 @@ function DsmPage() {
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">{item.conteudo}</p>
+                            <p className="text-xs text-gray-500 max-w-prose leading-relaxed line-clamp-2">{item.conteudo}</p>
                           </div>
                           <span className="text-gray-300 text-sm flex-shrink-0 mt-1">{aberto ? '▲' : '▼'}</span>
                         </button>
@@ -300,7 +300,7 @@ function DsmPage() {
                         {aberto && (
                           <div className={`mx-5 mb-4 ${c.bg} ${c.border} border rounded-xl p-4`}>
 
-                            <p className="text-sm text-gray-700 leading-relaxed mb-3">{item.conteudo}</p>
+                            <p className="text-sm text-gray-700 max-w-prose leading-relaxed mb-3">{item.conteudo}</p>
 
                             {item.destaque && (
                               <div className="flex items-start gap-2 bg-white rounded-lg p-3 mb-3">
@@ -378,7 +378,7 @@ function DsmPage() {
           <span className="text-amber-500 flex-shrink-0 text-lg">⚠️</span>
           <div>
             <p className="text-xs font-medium text-amber-800 mb-1">Aviso de uso clínico</p>
-            <p className="text-xs text-amber-700 leading-relaxed">
+            <p className="text-xs text-amber-700 max-w-prose leading-relaxed">
               O DSM-5 é um instrumento auxiliar ao diagnóstico clínico. Seu uso requer julgamento profissional qualificado
               e não deve ser utilizado como um check-list automático. O diagnóstico deve sempre considerar o contexto
               cultural, social e clínico do paciente.
