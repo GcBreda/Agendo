@@ -15,8 +15,9 @@
 //     com 44 px; o tamanho da letra e o tema ficam no menu lateral. Nas telas de entrada (Entrar,
 //     Cadastro, Recuperar senha), os botões de letra e tema do canto também têm 44 px no celular.
 //  6. Coisas que passam da tela no celular (Dia 12): os passos do Agendar em 320 px (problema 14),
-//     janela sem altura máxima (problema 16) e lista com rolagem própria dentro da página, que já
-//     rola (problema 11).
+//     janela sem altura máxima (problema 16), lista com rolagem própria dentro da página, que já
+//     rola (problema 11), o valor do ano no Financeiro (problema 15), as 6 caixas do código do
+//     Recuperar senha e o topo da página inicial (estes dois em 320 px com letra 125%).
 // Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -279,4 +280,20 @@ test('nada passa da tela em 320 px nem no celular deitado (Dia 12)', () => {
     .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
   assert.deepEqual(rolagemDentro, [],
     'No celular, a lista cresce e a página rola. Use lg:max-h-[...] lg:overflow-y-auto se precisar de rolagem própria no computador.')
+
+  // Financeiro (problema 15): abaixo de 1024 px, cartão com pelo menos 10rem; mais estreito, o valor do ano não cabe
+  const financeiro = ler('pages/profissional/FinanceiroPage.jsx')
+  assert.match(financeiro, /grid-cols-\[repeat\(auto-fit,minmax\(max\(min\(100%,10rem\)/,
+    'FinanceiroPage: os cartões precisam de pelo menos 10rem de largura abaixo de 1024 px (senão, 1 coluna).')
+
+  // Código do Recuperar senha: as 6 caixas encolhem juntas quando a linha não cabe (antes, 6 caixas fixas de 44 px)
+  const caixa = tagsDeAbertura(ler('pages/auth/RecuperarSenhaPage.jsx')).find(t => t.tag === 'input' && /id=\{`otp-/.test(t.atributos))
+  assert.ok(caixa, 'RecuperarSenhaPage: não achei as caixas do código (id otp-...)')
+  for (const classe of ['flex-1', 'min-w-0', 'max-w-[2.75rem]'])
+    assert.ok(caixa.atributos.includes(classe), `RecuperarSenhaPage: as caixas do código precisam de ${classe}`)
+  assert.doesNotMatch(caixa.atributos, /(^|[\s"'`])w-11\b/, 'RecuperarSenhaPage: largura fixa (w-11) nas caixas do código passa da tela em 320 px.')
+
+  // Página inicial: os botões do topo descem para outra linha em vez de passar da tela
+  assert.match(ler('pages/LandingPage.jsx'), /className="ml-auto flex flex-wrap items-center justify-end/,
+    'LandingPage: o grupo de botões do topo precisa de flex-wrap.')
 })

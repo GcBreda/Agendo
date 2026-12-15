@@ -271,11 +271,13 @@ function VisaoAno({ resumo, mesEmDestaque }) {
 
 // ── Peças ────────────────────────────────────────────────────
 
-// Mesmos cartões de antes: até 1024 px, no máximo 2 colunas (1 quando o cartão ficaria estreito demais);
-// depois, quantas colunas de 9,5rem couberem. Em rem, para acompanhar o tamanho da letra.
+// Mesmos cartões de antes: até 1024 px, no máximo 2 colunas, e 1 quando o cartão ficaria com menos de
+// 10rem (telas com menos de cerca de 366 px, como 320 e 360 px). Mais estreito que isso, um valor do ano
+// como "R$ 11.160,00" (ou "R$ 144.000,00") não cabia no cartão. Depois de 1024 px, quantas colunas de
+// 9,5rem couberem. Em rem, para acompanhar o tamanho da letra.
 function Cartoes({ children }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(max(min(100%,8.5rem),calc((100%_-_0.75rem)/2_-_1px)),1fr))] lg:grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(max(min(100%,10rem),calc((100%_-_0.75rem)/2_-_1px)),1fr))] lg:grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3">
       {children}
     </div>
   )

@@ -132,14 +132,15 @@ function EtapaOTP({ email, onVerificar, onReenviar }) {
         <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-sm text-red-700 mb-4">{erro}</div>
       )}
 
-      {/* Campos OTP */}
-      <div className="flex justify-center gap-2 mb-6">
+      {/* Campos OTP. Cada caixa tem até 2,75rem (44 px) e encolhe junto com as outras quando a linha não
+          cabe (flex-1 min-w-0): com a letra 125% em 320 px, as 6 caixas fixas passavam 30 px da tela. */}
+      <div className="flex justify-center gap-1.5 sm:gap-2 mb-6">
         {otp.map((d, i) => (
           <input key={i} id={`otp-${i}`}
             type="text" inputMode="numeric" maxLength={1} value={d}
             onChange={e => handleOtp(e.target.value, i)}
             onKeyDown={e => handleKeyDown(e, i)}
-            className={`w-11 h-12 text-center text-lg font-semibold border rounded-lg focus:outline-none transition-colors
+            className={`flex-1 min-w-0 max-w-[2.75rem] h-12 text-center text-lg font-semibold border rounded-lg focus:outline-none transition-colors
               ${d ? 'border-indigo-400 bg-indigo-50 text-indigo-700' : 'border-gray-200 bg-gray-50 text-gray-900'}
               focus:border-indigo-500 focus:bg-white`}
           />

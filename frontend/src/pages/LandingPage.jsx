@@ -19,7 +19,9 @@ export default function LandingPage() {
           </div>
           <span className="text-base font-medium text-gray-900">Agend<span className="text-indigo-600">ô</span></span>
         </div>
-        <div className="ml-auto flex items-center gap-2 sm:gap-4">
+        {/* flex-wrap aqui também: em 320 px com letra 125%, Testes, tema, Entrar e Criar conta não cabem numa
+            linha só, e "Criar conta" passava 38 px da tela. Agora o que não cabe desce, alinhado à direita. */}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-4">
           <span className="hidden sm:inline text-sm text-gray-500 cursor-pointer hover:text-gray-800">Funcionalidades</span>
           <span className="hidden sm:inline text-sm text-gray-500 cursor-pointer hover:text-gray-800">Planos</span>
           {/* Aba Testes: comparações visuais para o grupo opinar. Aparece também no celular, com 44 px de altura */}
