@@ -1,4 +1,4 @@
-// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram cinco erros
+// Testes de guarda de acessibilidade. Eles leem o código das telas (.jsx) e barram seis erros
 // que o teste de telas de 07/12 achou:
 //  1. Elemento que não é botão nem link com onClick. O mouse e o dedo usam, mas o teclado
 //     (Tab, Enter, Espaço) e o leitor de tela não chegam nele. Era o caso dos cartões de
@@ -14,6 +14,7 @@
 //     10 e 4, Dia 11): o título quebra em até 2 linhas, e no celular o topo só tem o menu e a ajuda,
 //     com 44 px; o tamanho da letra e o tema ficam no menu lateral. Nas telas de entrada (Entrar,
 //     Cadastro, Recuperar senha), os botões de letra e tema do canto também têm 44 px no celular.
+//  6. Coisas que passam da tela no celular (Dia 12): os passos do Agendar em 320 px (problema 14).
 // Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -146,9 +147,10 @@ test('botão que mostra só ✕ ou × tem aria-label (o leitor de tela precisa d
   assert.deepEqual(problemas, [], 'Use o componente BotaoFechar, que já tem aria-label="Fechar" e 44 × 44 px.')
 })
 
-test('links e botões de texto pequeno têm 44 px de altura no celular (telas do Dia 9)', () => {
+test('links e botões de texto pequeno têm 44 px de altura no celular (telas do Dia 9 e do Dia 12)', () => {
   // Telas já corrigidas. Quando outra tela for corrigida, ela entra nesta lista.
   const TELAS = [
+    'pages/paciente/AgendarPage.jsx',
     'pages/auth/LoginPage.jsx',
     'pages/paciente/DashboardPage.jsx',
     'pages/paciente/ConsultasPage.jsx',
@@ -244,4 +246,14 @@ test('letra e tema com 44 px no canto das telas de entrada no celular (Dia 11)',
   assert.match(letra, /largo \|\| toque \? 'h-11/, 'TamanhoLetraControle: com toque, o número do meio precisa de h-11.')
   const tema = readFileSync(join(PASTA_SRC, 'components/TemaSwitch.jsx'), 'utf8')
   assert.match(tema, /toque \? 'w-11 h-11' : 'w-8 h-8'/, 'TemaSwitch compacto: com toque, o botão precisa de w-11 h-11.')
+})
+
+test('nada passa da tela em 320 px nem no celular deitado (Dia 12)', () => {
+  const ler = caminho => semComentarios(readFileSync(join(PASTA_SRC, caminho), 'utf8')).replace(/\r\n/g, '\n')
+
+  // Passos do Agendar (problema 14): abaixo de 360 px, só o nome do passo atual aparece
+  // (os outros continuam lidos pelo leitor de tela). Os três nomes juntos passavam 7 px da tela em 320 px.
+  const agendar = ler('pages/paciente/AgendarPage.jsx')
+  assert.match(agendar, /'max-\[359\.98px\]:sr-only'/,
+    'AgendarPage: abaixo de 360 px, esconda (sr-only) o nome dos passos que não são o atual.')
 })

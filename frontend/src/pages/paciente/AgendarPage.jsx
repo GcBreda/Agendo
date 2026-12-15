@@ -100,7 +100,7 @@ export default function AgendarPage() {
           {/* O envio de e-mail e de lembretes ainda é simulado: a tela não promete o que não acontece */}
           <p className="text-sm text-gray-500 text-center max-w-xs">A consulta já aparece em Minhas consultas. Lá você acompanha a situação dela e pode cancelar, se precisar.</p>
           <button type="button" onClick={() => navigate('/paciente/consultas')}
-            className={`mt-2 px-6 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 ${ANEL_DE_FOCO}`}>
+            className={`mt-2 px-6 py-2.5 min-h-[44px] sm:min-h-0 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 ${ANEL_DE_FOCO}`}>
             Ver minhas consultas
           </button>
         </div>
@@ -112,18 +112,18 @@ export default function AgendarPage() {
     <DashboardLayout titulo="Agendar consulta">
       {/* Passos do agendamento. aria-current diz ao leitor de tela em qual passo a pessoa está;
           o círculo (número ou ✓) é só visual, e o leitor de tela lê os nomes.
-          Com a letra maior que o padrão, no celular os três nomes não cabem na linha:
-          aparece só o do passo atual (os outros continuam lidos pelo leitor de tela). */}
+          Com a letra maior que o padrão no celular, ou numa tela com menos de 360 px (como 320 px), os três
+          nomes não cabem na linha: aparece só o do passo atual (os outros continuam lidos pelo leitor de tela). */}
       <ol aria-label="Passos do agendamento" className="flex items-center gap-2">
         {[1,2,3].map(n => (
           <li key={n} aria-current={n === etapa ? 'step' : undefined}
-            className={`flex items-center gap-2 ${passosCompactos ? 'flex-auto sm:flex-1' : 'flex-1'}`}>
+            className={`flex items-center gap-2 ${passosCompactos ? 'flex-auto sm:flex-1' : 'flex-1 max-[359.98px]:flex-auto'}`}>
             <div aria-hidden="true" className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0
               ${n <= etapa ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-400'}`}>
               {n < etapa ? '✓' : n}
             </div>
             <span className={`text-xs ${n === etapa ? 'text-indigo-600 font-medium' : 'text-gray-400'}
-              ${passosCompactos && n !== etapa ? 'sr-only sm:not-sr-only' : ''}`}>
+              ${n === etapa ? '' : passosCompactos ? 'sr-only sm:not-sr-only' : 'max-[359.98px]:sr-only'}`}>
               {n === 1 ? 'Profissional' : n === 2 ? 'Horário' : 'Confirmação'}
             </span>
             {n < 3 && <div aria-hidden="true" className={`flex-1 h-px ${n < etapa ? 'bg-indigo-300' : 'bg-gray-200'}`}/>}
@@ -161,7 +161,7 @@ export default function AgendarPage() {
             </div>
           )}
           <button type="button" disabled={!profissional} onClick={() => setEtapa(2)}
-            className={`mt-5 w-full py-2.5 bg-indigo-600 disabled:opacity-40 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 ${ANEL_DE_FOCO}`}>
+            className={`mt-5 w-full py-2.5 min-h-[44px] sm:min-h-0 bg-indigo-600 disabled:opacity-40 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 ${ANEL_DE_FOCO}`}>
             Continuar <span aria-hidden="true">→</span>
           </button>
         </div>
@@ -213,11 +213,11 @@ export default function AgendarPage() {
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={() => setEtapa(1)}
-              className={`flex-1 py-2.5 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50 ${ANEL_DE_FOCO}`}>
+              className={`flex-1 py-2.5 min-h-[44px] sm:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50 ${ANEL_DE_FOCO}`}>
               <span aria-hidden="true">←</span> Voltar
             </button>
             <button type="button" disabled={!data || !horario} onClick={() => setEtapa(3)}
-              className={`flex-[2] py-2.5 bg-indigo-600 disabled:opacity-40 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 ${ANEL_DE_FOCO}`}>
+              className={`flex-[2] py-2.5 min-h-[44px] sm:min-h-0 bg-indigo-600 disabled:opacity-40 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 ${ANEL_DE_FOCO}`}>
               Continuar <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -241,11 +241,11 @@ export default function AgendarPage() {
           {erro && <div role="alert" className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-xs text-red-700 mb-4">{erro}</div>}
           <div className="flex gap-2">
             <button type="button" onClick={() => setEtapa(2)}
-              className={`flex-1 py-2.5 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50 ${ANEL_DE_FOCO}`}>
+              className={`flex-1 py-2.5 min-h-[44px] sm:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50 ${ANEL_DE_FOCO}`}>
               <span aria-hidden="true">←</span> Voltar
             </button>
             <button type="button" onClick={confirmar} aria-disabled={isPending}
-              className={`flex-[2] py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 ${ANEL_DE_FOCO}
+              className={`flex-[2] py-2.5 min-h-[44px] sm:min-h-0 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 ${ANEL_DE_FOCO}
                 ${isPending ? 'opacity-50 cursor-wait' : ''}`}>
               {isPending ? 'Confirmando...' : <>Confirmar <span aria-hidden="true">→</span></>}
             </button>
