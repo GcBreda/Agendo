@@ -322,6 +322,13 @@ test('telas largas: conteúdo com no máximo 72rem e texto longo com no máximo 
     .filter(t => /\bleading-relaxed\b/.test(t.atributos) && !/\bmax-w-prose\b/.test(t.atributos))
     .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
   assert.deepEqual(semLimite, [], 'Texto longo (leading-relaxed) sem max-w-prose: em tela larga, a linha passa de 90 letras.')
+
+  // Parágrafo com largura fixa de max-w-xl (576 px) para cima: com letra pequena, passa de 90 letras por linha.
+  // max-w-prose acompanha o tamanho da letra.
+  const larguraFixa = todasAsTags()
+    .filter(t => t.arquivo.startsWith('pages/') && t.tag === 'p' && /(^|[\s"'`])max-w-([2-7]?xl)\b/.test(t.atributos))
+    .map(t => `${t.arquivo}:${t.linha} <p>`)
+  assert.deepEqual(larguraFixa, [], 'Use max-w-prose no texto, no lugar de max-w-xl, max-w-2xl ou max-w-3xl.')
 })
 
 test('nome de pessoa não é cortado com "..." (Dia 13)', () => {

@@ -50,12 +50,12 @@ export default function TesteFundoPastelPage() {
         </Link>
         <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-gray-900">Fundo pastel</h1>
         <p className="mt-1 text-sm text-gray-600">Teste de 11/12/2026</p>
-        <p className="mt-3 text-gray-700 max-w-3xl">
+        <p className="mt-3 text-gray-700 max-w-prose">
           As 20 telas do tema claro com o fundo da página na cor atual e em oito tons pastel. Todos têm a
           mesma claridade: muda só o tom. Cartões, menu, cabeçalho e campos continuam brancos.
           Qual combina mais com o Agendô? Conte ao grupo a sua preferida.
         </p>
-        <p className="mt-2 text-sm text-gray-600 max-w-3xl">
+        <p className="mt-2 text-sm text-gray-600 max-w-prose">
           Os prints são da versão em desenvolvimento, mais nova que este site, por isso algumas telas
           aparecem diferentes aqui. Todos os dados são fictícios.
         </p>
@@ -110,7 +110,7 @@ export default function TesteFundoPastelPage() {
           </div>
         )}
 
-        <p className="mt-5 text-sm text-gray-600" aria-live="polite">
+        <p className="mt-5 text-sm text-gray-600 max-w-prose" aria-live="polite">
           {modo === 'tela'
             ? `${tela.nome} nas nove cores. Toque num print para ver grande e passar de uma cor para a outra.`
             : `As 20 telas com o fundo ${cor.nome} (${cor.hex}). Toque num print para ver grande.`}
@@ -147,7 +147,7 @@ export default function TesteFundoPastelPage() {
         <section className="mt-12 pt-8 border-t border-gray-200 grid gap-10 lg:grid-cols-2">
           <div>
             <h2 className="text-lg font-semibold text-gray-900">O texto cinza direto sobre o fundo perde contraste</h2>
-            <p className="mt-2 text-sm text-gray-700 max-w-xl">
+            <p className="mt-2 text-sm text-gray-700 max-w-prose">
               Contraste é a diferença de claridade entre o texto e o fundo. Para texto pequeno, o mínimo
               recomendado é 4,5:1. Algumas telas têm texto cinza direto sobre o fundo, como o período e a
               legenda da Agenda: ele tem 4,6:1 no fundo atual e cai para 4,2 a 4,4:1 nos tons pastel.
@@ -172,15 +172,15 @@ export default function TesteFundoPastelPage() {
                 )
               })}
             </div>
-            <p className="mt-2 text-xs text-gray-600">Contraste do texto cinza sobre cada fundo, numa escala de 3,5 a 5:1. O traço marca 4,5:1.</p>
+            <p className="mt-2 text-xs text-gray-600 max-w-prose">Contraste do texto cinza sobre cada fundo, numa escala de 3,5 a 5:1. O traço marca 4,5:1.</p>
           </div>
           <div>
             <h2 className="text-lg font-semibold text-gray-900">Como os prints foram feitos</h2>
-            <p className="mt-2 text-sm text-gray-700 max-w-xl">
+            <p className="mt-2 text-sm text-gray-700 max-w-prose">
               Em 11/12/2026, por um navegador automático, com os dados fictícios do banco de teste. Antes de
               cada print, a cor do fundo foi trocada só naquele navegador: o código do Agendô não mudou.
             </p>
-            <p className="mt-2 text-sm text-gray-700 max-w-xl">
+            <p className="mt-2 text-sm text-gray-700 max-w-prose">
               Computador: 1366 × 768 px. Celular: 390 × 844 px. As telas sem login aparecem inteiras; as do
               painel, só a parte que cabe na tela. Paciente: Fernanda Lima. Profissional: Dra. Ana Melo.
             </p>

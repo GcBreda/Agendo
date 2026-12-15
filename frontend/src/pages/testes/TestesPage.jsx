@@ -13,7 +13,7 @@ export default function TestesPage() {
       <CabecalhoTestes />
       <main className="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
         <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900">Testes visuais</h1>
-        <p className="mt-2 text-gray-600 max-w-2xl">
+        <p className="mt-2 text-gray-600 max-w-prose">
           Comparações de aparência para o grupo ver e opinar antes de mudar o sistema. São só prints,
           com dados fictícios: nada aqui muda o Agendô.
         </p>
