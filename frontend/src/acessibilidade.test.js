@@ -12,7 +12,8 @@
 //     regra e que nenhum campo usa um tamanho que ela não cobre.
 //  5. Título do topo do painel cortado com "..." no celular e botões do topo pequenos (problemas
 //     10 e 4, Dia 11): o título quebra em até 2 linhas, e no celular o topo só tem o menu e a ajuda,
-//     com 44 px; o tamanho da letra e o tema ficam no menu lateral.
+//     com 44 px; o tamanho da letra e o tema ficam no menu lateral. Nas telas de entrada (Entrar,
+//     Cadastro, Recuperar senha), os botões de letra e tema do canto também têm 44 px no celular.
 // Não é um leitor completo de JSX: ele acha as tags de abertura (<div ...>) e lê os atributos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -229,4 +230,18 @@ test('topo do painel no celular: título inteiro e botões de 44 px (Dia 11)', (
   assert.match(fonte, /<TemaSwitch toque \/>/, 'Falta o tema com botões de 44 px no menu do celular.')
   const tema = readFileSync(join(PASTA_SRC, 'components/TemaSwitch.jsx'), 'utf8')
   assert.match(tema, /toque \? 'w-11 h-11'/, 'TemaSwitch: com toque, os botões precisam de w-11 h-11 (44 × 44 px).')
+})
+
+test('letra e tema com 44 px no canto das telas de entrada no celular (Dia 11)', () => {
+  const app = semComentarios(readFileSync(join(PASTA_SRC, 'App.jsx'), 'utf8')).replace(/\r\n/g, '\n')
+  const celular = app.match(/<div className="flex items-center gap-2 sm:hidden">([\s\S]*?)<\/div>/)
+  assert.ok(celular, 'App.jsx: falta o bloco do celular (sm:hidden) com a letra e o tema das telas de entrada')
+  assert.match(celular[1], /<TamanhoLetraControle toque \/>/, 'No celular, use <TamanhoLetraControle toque /> (botões de 44 px).')
+  assert.match(celular[1], /<TemaSwitch compacto toque \/>/, 'No celular, use <TemaSwitch compacto toque /> (um botão de 44 px).')
+  // E as opções toque dão mesmo 44 × 44 px
+  const letra = readFileSync(join(PASTA_SRC, 'components/TamanhoLetraControle.jsx'), 'utf8')
+  assert.match(letra, /toque \? 'w-11 h-11'/, 'TamanhoLetraControle: com toque, A− e A+ precisam de w-11 h-11.')
+  assert.match(letra, /largo \|\| toque \? 'h-11/, 'TamanhoLetraControle: com toque, o número do meio precisa de h-11.')
+  const tema = readFileSync(join(PASTA_SRC, 'components/TemaSwitch.jsx'), 'utf8')
+  assert.match(tema, /toque \? 'w-11 h-11' : 'w-8 h-8'/, 'TemaSwitch compacto: com toque, o botão precisa de w-11 h-11.')
 })

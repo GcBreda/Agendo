@@ -63,10 +63,20 @@ function AjustesNasTelasDeEntrada() {
     pathname.startsWith('/profissional') || pathname.startsWith('/configuracoes') ||
     pathname.startsWith('/testes') // a aba Testes tem o cabeçalho da página inicial, com o tema
   if (temTopoProprio) return null
+  // No celular (abaixo de 640 px), os botões têm 44 × 44 px, o mínimo confortável para o dedo. Para caberem
+  // em 320 px com letra 125%, o tema vira um botão só (claro/escuro), como na página inicial. Tudo cabe na
+  // faixa vazia do topo dessas telas (py-16), porque as duas medidas crescem juntas com a letra (rem).
+  // A partir de 640 px, fica como antes.
   return (
-    <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
-      <TamanhoLetraControle />
-      <TemaSwitch />
+    <div className="absolute top-3 right-3 z-10">
+      <div className="flex items-center gap-2 sm:hidden">
+        <TamanhoLetraControle toque />
+        <TemaSwitch compacto toque />
+      </div>
+      <div className="hidden sm:flex items-center gap-2">
+        <TamanhoLetraControle />
+        <TemaSwitch />
+      </div>
     </div>
   )
 }

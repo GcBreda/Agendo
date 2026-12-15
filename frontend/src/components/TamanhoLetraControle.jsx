@@ -7,10 +7,11 @@ const FOCO = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-
 // Botões A− e A+ do topo das telas. O número do meio mostra o tamanho atual;
 // tocar nele volta ao padrão (100%).
 // largo: ocupa a largura toda, com botões de 44 px de altura (h-11), para o menu do celular.
-export default function TamanhoLetraControle({ largo = false }) {
+// toque: botões de 44 × 44 px (w-11 h-11) sem ocupar a largura toda, para o topo das telas de entrada no celular.
+export default function TamanhoLetraControle({ largo = false, toque = false }) {
   const { nivel, podeDiminuir, podeAumentar, diminuir, aumentar, restaurar } = useTamanhoLetra()
   const atual = rotuloNivel(nivel)
-  const tamanhoBotao = largo ? 'flex-1 h-11' : 'w-7 h-7'
+  const tamanhoBotao = largo ? 'flex-1 h-11' : toque ? 'w-11 h-11' : 'w-7 h-7'
 
   return (
     <div role="group" aria-label="Tamanho da letra"
@@ -23,7 +24,7 @@ export default function TamanhoLetraControle({ largo = false }) {
       <Botao
         rotulo={nivel === PADRAO ? 'Tamanho da letra: 100%, o padrão' : `Tamanho da letra: ${atual}. Voltar ao padrão`}
         desativado={nivel === PADRAO} onClick={restaurar}
-        className={`${largo ? 'h-11 px-2' : 'h-7 px-1'} min-w-[2.75rem] text-xs tabular-nums`}>
+        className={`${largo || toque ? 'h-11 px-2' : 'h-7 px-1'} min-w-[2.75rem] text-xs tabular-nums`}>
         {atual}
       </Botao>
       <Botao rotulo="Aumentar a letra" desativado={!podeAumentar} apagado={!podeAumentar} onClick={aumentar}
