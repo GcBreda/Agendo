@@ -25,6 +25,7 @@
 | Documento | O que tem |
 |---|---|
 | [`banco.md`](banco.md) | Modelo de dados e limites conhecidos (Anexo A) |
+| [`migrations.md`](migrations.md) | Como criar e aplicar migrations, mudar a lista de situações e o que fazer se uma falhar |
 | [`demo-online.md`](demo-online.md) | Como funciona a demonstração online |
 | [`img/`](img) | Imagens das telas usadas no README e nos relatórios |
 

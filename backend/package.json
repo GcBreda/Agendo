@@ -7,7 +7,8 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "test": "node --env-file-if-exists=.env.test --test \"test/**/*.test.js\"",
-    "db:migrate": "prisma migrate dev",
+    "db:migrate": "prisma migrate dev --create-only",
+    "db:migrate:aplicar": "prisma migrate deploy && prisma generate",
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "db:seed": "node src/prisma/seed.js"
@@ -28,6 +29,9 @@
   "devDependencies": {
     "nodemon": "^3.0.0",
     "prisma": "^5.0.0"
+  },
+  "prisma": {
+    "schema": "src/prisma/schema.prisma"
   },
   "overrides": {
     "semver": "^7.8.6",

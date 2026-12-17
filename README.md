@@ -171,6 +171,8 @@ npm run dev
 
 A API sobe em `http://localhost:3001`. Confira em `http://localhost:3001/api/health`.
 
+Para criar uma migration nova, use `npm run db:migrate`, que só cria o arquivo, leia o `migration.sql` e aplique com `npm run db:migrate:aplicar`. O porquê está em [`docs/migrations.md`](docs/migrations.md).
+
 **4. Rode o frontend** em outro terminal:
 
 ```bash

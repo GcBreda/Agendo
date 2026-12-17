@@ -555,6 +555,8 @@ As tabelas estão, em geral, na terceira forma normal: cada fato fica em um luga
 
 ## 5. Ordem das migrations (o que mudou no prontuário)
 
+> Como criar e aplicar migrations novas, mudar a lista de situações e o que fazer se uma falhar: [`migrations.md`](migrations.md) (17/12/2026).
+
 Na `init`, a tabela `prontuarios` tinha as colunas `anotacoes`, `cid` e `lembretes` em **texto aberto**. A migration `20261103120000` apagou essas três colunas e criou `versao_atual`; o conteúdo passou a morar cifrado em `prontuario_versoes`. Como os dados do projeto são todos fictícios, não houve migração de conteúdo antigo.
 
 ---

@@ -99,25 +99,81 @@ test('nenhum log de backend/src escreve err.message, e-mail, CPF, senha, telefon
 // Trava contra marcação dupla no banco: o índice parcial agendamentos_horario_em_aberto_key
 // (migration 20261209003000_trava_marcacao_dupla). O Prisma 5 não descreve índice com WHERE no
 // schema.prisma; por isso, ao gerar uma migration nova, ele pode escrever um DROP INDEX desse índice.
+// Regra (Dia 19, docs/migrations.md): uma migration só pode apagar o índice se o recriar, com a
+// condição WHERE, mais adiante no mesmo arquivo. É o caso de mudar a lista de situações das consultas
+// (o enum StatusAgendamento), que o PostgreSQL só aceita com o índice fora do caminho.
 const PASTA_MIGRATIONS = path.join(__dirname, '../src/prisma/migrations')
 const INDICE_DA_TRAVA = 'agendamentos_horario_em_aberto_key'
+// Em ordem de nome, que é a ordem em que o Prisma aplica (o nome começa pela data)
 const migrations = () => fs.readdirSync(PASTA_MIGRATIONS, { withFileTypes: true })
   .filter(item => item.isDirectory())
   .map(item => ({ nome: item.name, sql: fs.readFileSync(path.join(PASTA_MIGRATIONS, item.name, 'migration.sql'), 'utf8') }))
+  .sort((a, b) => a.nome.localeCompare(b.nome))
 // O SQL sem os comentários (linhas com --), para o aviso dentro da própria migration não contar
 const semComentarios = sql => sql.split('\n').filter(linha => !linha.trim().startsWith('--')).join('\n')
 
-test('a trava contra marcação dupla continua criada nas migrations', () => {
-  const quemCria = migrations().filter(m =>
-    new RegExp(`CREATE\\s+UNIQUE\\s+INDEX\\s+"?${INDICE_DA_TRAVA}"?[\\s\\S]*WHERE`, 'i').test(semComentarios(m.sql)))
-  assert.deepEqual(quemCria.map(m => m.nome), ['20261209003000_trava_marcacao_dupla'])
+// O que cada comando de uma migration faz com o índice da trava, na ordem em que aparece
+function passosDaTrava(sql) {
+  const apaga = new RegExp(`\\bDROP\\s+INDEX\\b[^;]*\\b${INDICE_DA_TRAVA}\\b`, 'i')
+  const cria = new RegExp(`\\bCREATE\\s+UNIQUE\\s+INDEX\\s+(IF\\s+NOT\\s+EXISTS\\s+)?"?${INDICE_DA_TRAVA}"?`, 'i')
+  return semComentarios(sql).split(';').flatMap(comando => {
+    if (apaga.test(comando)) return ['apaga']
+    if (cria.test(comando)) return [/\bWHERE\b/i.test(comando) ? 'cria' : 'cria-sem-condicao']
+    return []
+  })
+}
+
+// Passa pelas migrations em ordem e devolve os problemas (lista vazia: a trava está certa)
+function problemasDaTrava(lista) {
+  const problemas = []
+  let criada = false
+  for (const { nome, sql } of lista) {
+    const passos = passosDaTrava(sql)
+    for (const passo of passos) {
+      if (passo === 'cria-sem-condicao') problemas.push(`${nome}: cria o índice sem a condição WHERE`)
+      criada = passo === 'cria'
+    }
+    if (passos.includes('apaga') && !criada) {
+      problemas.push(`${nome}: apaga o índice e não cria de novo. O Prisma 5 gera esse DROP INDEX sozinho: ` +
+        'apague a linha do migration.sql antes de aplicar (veja docs/migrations.md).')
+    }
+  }
+  if (!criada) problemas.push('depois da última migration, a trava não está criada')
+  return problemas
+}
+
+test('a trava contra marcação dupla continua criada, e nenhuma migration a apaga sem recriar', () => {
+  assert.deepEqual(problemasDaTrava(migrations()), [])
 })
 
-test('nenhuma migration apaga a trava contra marcação dupla', () => {
-  const quemApaga = migrations().filter(m =>
-    new RegExp(`DROP\\s+INDEX[^;]*${INDICE_DA_TRAVA}`, 'i').test(semComentarios(m.sql)))
-  assert.deepEqual(quemApaga.map(m => m.nome), [],
-    `Migration apagando o índice ${INDICE_DA_TRAVA}. O Prisma 5 não o descreve no schema e gera esse ` +
-    'DROP INDEX sozinho: apague a linha do migration.sql antes de aplicar (veja o comentário na migration ' +
-    '20261209003000_trava_marcacao_dupla).')
+// O guarda testado com exemplos (SQL fictício, nada é aplicado)
+const CRIA = `CREATE UNIQUE INDEX "${INDICE_DA_TRAVA}" ON "agendamentos"("profissional_id", "data_hora")\n  WHERE "status" IN ('PENDENTE', 'CONFIRMADO');`
+const APAGA = `-- DropIndex\nDROP INDEX "${INDICE_DA_TRAVA}";`
+const comATrava = { nome: '20261209003000_trava_marcacao_dupla', sql: CRIA }
+
+test('guarda: só apagar a trava (o que o Prisma gera sozinho) é barrado', () => {
+  const problemas = problemasDaTrava([comATrava, { nome: '20270101000000_nova', sql: `${APAGA}\nALTER TABLE "x" ADD COLUMN "y" TEXT;` }])
+  assert.equal(problemas.length, 2)
+  assert.match(problemas[0], /20270101000000_nova: apaga o índice e não cria de novo/)
+})
+
+test('guarda: apagar e recriar com WHERE na mesma migration passa (mudar a lista de situações)', () => {
+  const trocaDeSituacoes = `${APAGA}\nALTER TYPE "StatusAgendamento" RENAME TO "StatusAgendamento_old";\n${CRIA}`
+  assert.deepEqual(problemasDaTrava([comATrava, { nome: '20270101000000_situacoes', sql: trocaDeSituacoes }]), [])
+})
+
+test('guarda: recriar sem a condição WHERE é barrado', () => {
+  const semCondicao = `${APAGA}\nCREATE UNIQUE INDEX "${INDICE_DA_TRAVA}" ON "agendamentos"("profissional_id", "data_hora");`
+  const problemas = problemasDaTrava([comATrava, { nome: '20270101000000_sem_where', sql: semCondicao }])
+  assert.ok(problemas.some(p => p.includes('cria o índice sem a condição WHERE')))
+})
+
+test('guarda: criar e apagar na mesma migration deixa a trava fora, e é barrado', () => {
+  const problemas = problemasDaTrava([comATrava, { nome: '20270101000000_desfaz', sql: `${CRIA}\n${APAGA}` }])
+  assert.ok(problemas.length > 0)
+})
+
+test('guarda: o DROP INDEX dentro de um comentário não conta', () => {
+  const comentario = `-- Se aparecer DROP INDEX "${INDICE_DA_TRAVA}", apague esta linha\nALTER TABLE "x" ADD COLUMN "y" TEXT;`
+  assert.deepEqual(problemasDaTrava([comATrava, { nome: '20270101000000_comentario', sql: comentario }]), [])
 })
