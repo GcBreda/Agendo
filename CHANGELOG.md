@@ -2,9 +2,9 @@
 
 Mudanças do Agendô por semana, da mais recente para a mais antiga. Cada semana separa o que foi adicionado, alterado e corrigido, e o que mexe em segurança ou no banco de dados. O relatório completo de cada semana fica em [`docs/semanas`](docs/semanas), com imagens, explicações e o roteiro para testar.
 
-## Semana de 11 a 15 de dezembro de 2026
+## Semana de 11 a 17 de dezembro de 2026
 
-Mesma branch `semana/2026-12-07`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`. Só telas: nada mudou no servidor, no banco de dados nem na autenticação.
+Mesma branch `semana/2026-12-07`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`. Quase tudo nas telas. No servidor, uma correção de segurança nas rotas de login, de cadastro e de marcar consulta (Dia 16). O banco de dados não mudou.
 
 Relatório completo: [`docs/semanas/2026-12-14.md`](docs/semanas/2026-12-14.md).
 
@@ -32,6 +32,10 @@ Relatório completo: [`docs/semanas/2026-12-14.md`](docs/semanas/2026-12-14.md).
 - As seções que abrem e fecham não diziam ao leitor de tela se estavam abertas (`1f19854`).
 - Achados da conferência de 15/12: a prévia dos artigos do Código de Ética passava da caixa em 320 px, e os textos da aba Testes chegavam a 110 letras por linha (`2bcb597`, `c2a92f0`).
 - Botões e links de 32 a 42 px no celular, fora da lista do problema 4, em Meus horários, Financeiro, Pacientes, Configurações, Cadastro, Recuperar senha, página inicial, DSM-5, Prontuários e no guia "Como usar": agora 44 px. O "X" de limpar a busca do DSM-5 tinha 11 × 24 px também no computador (`5e9e1cf`).
+
+### Segurança
+
+- Pedidos com o e-mail numa lista, ou com `false` ou `0` nos campos opcionais (telefone, plano de saúde, data de nascimento, observações), recebem 422. Antes, no login, no recuperar senha, no cadastro e ao marcar consulta, davam erro 500 ou eram gravados calados. Campo opcional em branco (`""` ou `null`) continua aceito e é gravado como `null`. Item 1 da revisão do PR #3 (`6e7da08`).
 
 ## Semana de 1 a 8 de dezembro de 2026
 
