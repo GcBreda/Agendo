@@ -16,18 +16,26 @@ const SITUACOES_EM_ABERTO = ['PENDENTE', 'CONFIRMADO']
 const NAO_CANCELA   = 'Esta consulta não pode mais ser cancelada.'
 const JA_REGISTRADA = 'Esta consulta já foi registrada ou cancelada.'
 
-// Troca a situação numa operação só, e só se a consulta ainda estiver em aberto.
+// Troca a situação numa operação só, e só se a consulta ainda estiver em aberto e no horário certo.
 // Conferir num "if" e gravar depois deixaria uma brecha: com dois pedidos ao mesmo tempo
 // (o paciente cancela enquanto o profissional registra a presença), o segundo apagaria o primeiro.
-// Com a situação dentro do "where", o banco grava só se ela ainda for a esperada.
-// Devolve a consulta atualizada, ou null se outro pedido mudou a situação antes.
-async function mudarSituacao(id, novaSituacao) {
-  const { count } = await prisma.agendamento.updateMany({
-    where: { id, status: { in: SITUACOES_EM_ABERTO } },
-    data:  { status: novaSituacao }
-  })
-  if (count === 0) return null
-  return prisma.agendamento.findUnique({ where: { id } })
+// Por isso o "where" leva a situação esperada e, desde o Dia 20, o horário: { gt: agora } para cancelar
+// (antes do início) e { lte: agora } para registrar presença (a partir do início). Assim, se o horário
+// de início passar entre a conferência e a gravação, nada é gravado.
+// "update", e não "updateMany": ele exige o id, que é único. Se um dia o id vier undefined, o Prisma dá
+// erro, em vez de alcançar todas as consultas em aberto. (O Prisma 5 aceita a situação e o horário no
+// "where" do update: é o extendedWhereUnique, estável desde a versão 5.0.)
+// Devolve a consulta atualizada, ou null se ela não está mais em aberto ou no horário (erro P2025).
+async function mudarSituacao(id, novaSituacao, horario) {
+  try {
+    return await prisma.agendamento.update({
+      where: { id, status: { in: SITUACOES_EM_ABERTO }, dataHora: horario },
+      data:  { status: novaSituacao }
+    })
+  } catch (err) {
+    if (err.code === 'P2025') return null
+    throw err
+  }
 }
 
 // Faixas de atendimento do profissional num dia 'AAAA-MM-DD' e as consultas já marcadas nele
@@ -105,19 +113,10 @@ async function criar(req, res, next) {
       return res.status(400).json({ error: 'Não é possível agendar em data ou horário passado.' })
     }
 
-    const profissional = await prisma.profissional.findUnique({
-      where: { id: profissionalId },
-      include: { disponibilidades: true }
-    })
-    if (!profissional || !profissional.ativo) {
-      return res.status(404).json({ error: 'Profissional não encontrado.' })
-    }
-
     // O servidor confere o horário de novo: o que vem do site não é confiável.
     // Precisa ser um horário da grade do profissional (minuto cheio) e não pode encostar em outra consulta.
     const data = dataBrasilia(instante)
     const minutoCheio = instante.getUTCSeconds() === 0 && instante.getUTCMilliseconds() === 0
-    if (!minutoCheio) return res.status(400).json({ error: 'Esse horário não está na agenda do profissional.' })
 
     // Marcação dupla: antes, dois pedidos ao mesmo tempo passavam juntos pela conferência e os dois
     // gravavam (no teste de 08/12, 6 pedidos simultâneos viraram 3 consultas no mesmo horário). Duas travas:
@@ -126,8 +125,18 @@ async function criar(req, res, next) {
     //    confere a agenda, já vendo a consulta nova.
     // 2. No banco: o índice agendamentos_horario_em_aberto_key recusa duas consultas em aberto no mesmo
     //    horário do mesmo profissional (migration 20261209003000_trava_marcacao_dupla). O erro vira 409 abaixo.
+    // Desde o Dia 20, o profissional (grade, duração e preço) é lido DEPOIS da trava, com a transação:
+    // antes era lido antes dela, e uma mudança feita nesse meio tempo (o preço, por exemplo) não era vista.
+    // O profissionalId chega como texto no formato UUID (agendamento.routes.js) e vai como parâmetro.
     const resultado = await prisma.$transaction(async tx => {
-      await tx.$queryRaw`SELECT id FROM profissionais WHERE id = ${profissional.id} FOR UPDATE`
+      await tx.$queryRaw`SELECT id FROM profissionais WHERE id = ${profissionalId} FOR UPDATE`
+
+      const profissional = await tx.profissional.findUnique({
+        where: { id: profissionalId },
+        include: { disponibilidades: true }
+      })
+      if (!profissional || !profissional.ativo) return { motivo: 'SEM_PROFISSIONAL' }
+      if (!minutoCheio) return { motivo: 'FORA_DA_AGENDA' }
 
       const motivo = conferirNovaConsulta({ hora: horaBrasilia(instante), ...(await agendaDoDia(profissional, data, tx)) })
       if (motivo) return { motivo }
@@ -152,6 +161,7 @@ async function criar(req, res, next) {
       return { agendamento }
     })
 
+    if (resultado.motivo === 'SEM_PROFISSIONAL') return res.status(404).json({ error: 'Profissional não encontrado.' })
     if (resultado.motivo === 'FORA_DA_AGENDA') {
       return res.status(400).json({ error: 'Esse horário não está na agenda do profissional.' })
     }
@@ -226,10 +236,12 @@ async function cancelar(req, res, next) {
 
     if (!autorizado) return res.status(403).json({ error: 'Sem permissão para cancelar.' })
 
-    const podeCancelar = SITUACOES_EM_ABERTO.includes(agendamento.status) && agendamento.dataHora > new Date()
+    const agora = new Date()
+    const podeCancelar = SITUACOES_EM_ABERTO.includes(agendamento.status) && agendamento.dataHora > agora
     if (!podeCancelar) return res.status(400).json({ error: NAO_CANCELA })
 
-    const atualizado = await mudarSituacao(id, 'CANCELADO')
+    // A mesma regra vai na gravação: só antes do horário de início
+    const atualizado = await mudarSituacao(id, 'CANCELADO', { gt: agora })
     if (!atualizado) return res.status(400).json({ error: NAO_CANCELA })
 
     res.json({ agendamento: atualizado })
@@ -259,11 +271,13 @@ function registrarPresenca(novaSituacao) {
       if (!SITUACOES_EM_ABERTO.includes(agendamento.status)) {
         return res.status(400).json({ error: JA_REGISTRADA })
       }
-      if (agendamento.dataHora > new Date()) {
+      const agora = new Date()
+      if (agendamento.dataHora > agora) {
         return res.status(400).json({ error: 'A consulta ainda não aconteceu.' })
       }
 
-      const atualizado = await mudarSituacao(id, novaSituacao)
+      // A mesma regra vai na gravação: só a partir do horário de início
+      const atualizado = await mudarSituacao(id, novaSituacao, { lte: agora })
       if (!atualizado) return res.status(400).json({ error: JA_REGISTRADA })
 
       res.json({ agendamento: atualizado })

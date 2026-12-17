@@ -134,6 +134,19 @@ function criarBancoFalso(inicial = {}) {
         return saida
       },
       // Gravação condicional: muda só as consultas que ainda combinam com o "where" e diz quantas
+      // Uma consulta pelo id, com filtros a mais no "where" (situação e horário), como o update do
+      // Prisma 5 (extendedWhereUnique). Sem o id, erro (o Prisma exige um campo único); se nada casar,
+      // o erro P2025 do Prisma (registro não encontrado).
+      update: async ({ where = {}, data }) => {
+        if (where.id === undefined) {
+          throw Object.assign(new Error('update de consulta sem o id'), { name: 'PrismaClientValidationError' })
+        }
+        const { dataHora, ...resto } = where
+        const a = db.agendamentos.find(x => combinaComIn(x, resto) && noIntervalo(x.dataHora, dataHora))
+        if (!a) throw Object.assign(new Error('Registro não encontrado'), { code: 'P2025' })
+        Object.assign(a, data)
+        return { ...a }
+      },
       updateMany: async ({ where, data }) => {
         const alvos = db.agendamentos.filter(a => combinaComIn(a, where))
         for (const a of alvos) Object.assign(a, data)
