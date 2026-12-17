@@ -1,10 +1,10 @@
-const { resumoDoErro, ondeAconteceu } = require('../utils/log')
+const { resumoDoErro, ondeAconteceu, registrar } = require('../utils/log')
 
 function errorHandler(err, req, res, next) {
   // Log: método, caminho (sem o que vem depois do "?"), tipo e código do erro. Nunca a mensagem dos erros
   // do Prisma nem a do JSON quebrado, que trazem os dados do pedido (ver utils/log.js).
   const caminho = String(req.originalUrl || '').split('?')[0]
-  console.error(`[Erro] ${req.method} ${caminho} → ${resumoDoErro(err)}`)
+  registrar.erro(`[Erro] ${req.method} ${caminho} → ${resumoDoErro(err)}`)
 
   if (err.code === 'P2002') {
     return res.status(409).json({ error: 'Registro duplicado.' })
@@ -20,7 +20,7 @@ function errorHandler(err, req, res, next) {
   const status = err.status || 500
   // Erro inesperado: onde aconteceu, para quem for consertar (só "arquivo:linha", sem dados)
   const onde = ondeAconteceu(err)
-  if (status === 500 && onde) console.error(onde)
+  if (status === 500 && onde) registrar.erro(onde)
   res.status(status).json({
     error: status === 500 ? 'Erro interno do servidor.' : err.message
   })

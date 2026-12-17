@@ -26,4 +26,17 @@ function ondeAconteceu(err, linhas = 4) {
   return String(err?.stack || '').split('\n').filter(l => /^\s+at /.test(l)).slice(0, linhas).join('\n')
 }
 
-module.exports = { resumoDoErro, ondeAconteceu, mensagemPodeTerDados }
+// Ponto único de log do servidor (Dia 20, item 3 da revisão do PR #3). Todo log de src passa por aqui,
+// e só texto passa: um objeto (um erro inteiro, um req.body) nunca é escrito, porque levaria os dados do
+// pedido; no lugar dele vai um aviso. Um erro entra no texto pelo resumoDoErro(err).
+// O teste padroes-seguros.test.js barra "console." em qualquer outro arquivo de src (os seeds ficam de
+// fora: escrevem no terminal de quem roda o seed, só com as contas fictícias).
+const SO_TEXTO = '[log recusado: só texto]'
+const comoTexto = texto => (typeof texto === 'string' ? texto : SO_TEXTO)
+
+const registrar = {
+  info: texto => console.log(comoTexto(texto)),
+  erro: texto => console.error(comoTexto(texto))
+}
+
+module.exports = { resumoDoErro, ondeAconteceu, mensagemPodeTerDados, registrar, SO_TEXTO }

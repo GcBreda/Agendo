@@ -18,7 +18,7 @@ const { test, describe, before, after, mock } = require('node:test')
 const assert = require('node:assert/strict')
 const app = require('../src/app')
 const { subirApp, encerrarConexoes } = require('./helpers/ambiente')
-const { resumoDoErro, ondeAconteceu } = require('../src/utils/log')
+const { resumoDoErro, ondeAconteceu, registrar, SO_TEXTO } = require('../src/utils/log')
 const { errorHandler } = require('../src/middleware/error.middleware')
 const { NIVEIS_DE_LOG } = require('../src/prisma/client')
 
@@ -42,6 +42,28 @@ async function oQueFoiParaOLog(fazer) {
   try { await fazer() } finally { espioes.forEach(e => e.mock.restore()) }
   return linhas.join('\n')
 }
+
+// Ponto único de log (Dia 20): só texto passa. Um objeto nunca é escrito, nem por engano
+describe('registrar: o ponto único de log', () => {
+  test('texto vai para o log como está', async () => {
+    const log = await oQueFoiParaOLog(async () => {
+      registrar.info('[Lembrete simulado] 1_DIA_ANTES da consulta abc')
+      registrar.erro('[Erro] GET /api/x → TypeError: algo')
+    })
+    assert.match(log, /\[Lembrete simulado\] 1_DIA_ANTES da consulta abc/)
+    assert.match(log, /\[Erro\] GET \/api\/x → TypeError: algo/)
+  })
+
+  test('objeto (um erro inteiro, um corpo de pedido) não é escrito: vai só o aviso', async () => {
+    const log = await oQueFoiParaOLog(async () => {
+      registrar.erro(erroDoPrisma())
+      registrar.info({ email: EMAIL, cpf: CPF })
+      registrar.erro(undefined)
+    })
+    for (const dado of [EMAIL, CPF, HASH, 'Invalid']) assert.equal(log.includes(dado), false, dado)
+    assert.equal(log.split('\n').filter(l => l === SO_TEXTO).length, 3)
+  })
+})
 
 describe('resumo do erro para o log', () => {
   test('erro do Prisma: só o tipo, sem e-mail, CPF nem hash', () => {

@@ -68,7 +68,8 @@ test('nenhum filtro do Prisma (where) usa "?." em backend/src', () => {
 // Já aconteceu: console.error('[Erro]', err.message) escrevia o e-mail, o CPF e o hash da senha que vinham
 // na mensagem do Prisma; recuperar senha escrevia o e-mail e um código; o lembrete, o e-mail do paciente.
 // O certo: registrar o erro com resumoDoErro (src/utils/log.js) e identificar a pessoa pelo id, nunca pelo dado.
-const LOG_PERIGOSO = /console\.(log|error|warn|info)\([^)]*(err\.message|\$\{[^}]*(email|cpf|senha|telefone|token|otp)[^}]*\})/i
+// Desde o Dia 20, o log passa por registrar.info e registrar.erro (src/utils/log.js): a regra vale para os dois.
+const LOG_PERIGOSO = /(console\.(log|error|warn|info)|registrar\.(info|erro))\([^)]*(err\.message|\$\{[^}]*(email|cpf|senha|telefone|token|otp)[^}]*\})/i
 
 test('o próprio teste-guarda reconhece log com dado pessoal', () => {
   assert.equal(LOG_PERIGOSO.test("console.error('[Erro]', err.message)"), true)
@@ -76,6 +77,9 @@ test('o próprio teste-guarda reconhece log com dado pessoal', () => {
   assert.equal(LOG_PERIGOSO.test('console.log(`[Job] Enviando ${tipo} para ${emailPaciente}`)'), true)
   assert.equal(LOG_PERIGOSO.test('console.error(`[Erro] ${req.method} ${caminho} → ${resumoDoErro(err)}`)'), false)
   assert.equal(LOG_PERIGOSO.test('console.log(`[Lembrete simulado] ${tipo} da consulta ${agendamento.id}`)'), false)
+  assert.equal(LOG_PERIGOSO.test('registrar.erro(`[Erro] ${err.message}`)'), true)
+  assert.equal(LOG_PERIGOSO.test('registrar.info(`Código para ${usuario.email}`)'), true)
+  assert.equal(LOG_PERIGOSO.test('registrar.erro(`[Erro] ${req.method} ${caminho} → ${resumoDoErro(err)}`)'), false)
 })
 
 // Fora da regra: os scripts de seed (src/prisma/seed*.js). Eles não fazem parte do servidor: rodam no
@@ -176,4 +180,30 @@ test('guarda: criar e apagar na mesma migration deixa a trava fora, e é barrado
 test('guarda: o DROP INDEX dentro de um comentário não conta', () => {
   const comentario = `-- Se aparecer DROP INDEX "${INDICE_DA_TRAVA}", apague esta linha\nALTER TABLE "x" ADD COLUMN "y" TEXT;`
   assert.deepEqual(problemasDaTrava([comATrava, { nome: '20270101000000_comentario', sql: comentario }]), [])
+})
+
+// Ponto único de log (Dia 20, item 3 da revisão do PR #3): "console." só em src/utils/log.js, onde o
+// registrar recusa tudo o que não é texto. Antes, um console.error(err) escreveria a mensagem inteira do
+// Prisma, com e-mail, CPF e hash da senha, e o guarda acima não pegava. Os seeds ficam de fora.
+const USO_DO_CONSOLE = /\bconsole\.(log|error|warn|info|debug|trace|dir|table)\b/
+const ehOPontoDeLog = arquivo => /[\\/]utils[\\/]log\.js$/.test(arquivo)
+
+test('o próprio teste-guarda reconhece uso do console', () => {
+  assert.equal(USO_DO_CONSOLE.test('console.error(err)'), true)
+  assert.equal(USO_DO_CONSOLE.test('  console.dir(req.body)'), true)
+  assert.equal(USO_DO_CONSOLE.test("registrar.erro('[Erro] algo')"), false)
+})
+
+test('fora de src/utils/log.js (e dos seeds), ninguém escreve no console direto', () => {
+  const problemas = []
+  for (const arquivo of arquivosJs(PASTA_SRC).filter(a => !ehSeed(a) && !ehOPontoDeLog(a))) {
+    fs.readFileSync(arquivo, 'utf8').split('\n').forEach((linha, i) => {
+      if (USO_DO_CONSOLE.test(linha) && !linha.trim().startsWith('//')) {
+        problemas.push(`${path.relative(path.join(__dirname, '..'), arquivo)}:${i + 1}  ${linha.trim().slice(0, 90)}`)
+      }
+    })
+  }
+  assert.deepEqual(problemas, [],
+    'Log fora do ponto único. Use registrar.info(texto) ou registrar.erro(texto) de src/utils/log.js, ' +
+    'com o erro resumido por resumoDoErro(err).')
 })
