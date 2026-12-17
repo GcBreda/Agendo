@@ -3,6 +3,9 @@
 // na varredura de 08/12, senha como número no login, profissional sem CRP, telefone como objeto,
 // profissionalId como objeto e observações como objeto derrubavam a rota com erro 500.
 // E o servidor não aceita mais pagamentoId vindo do site: toda consulta nasce Pendente.
+// Dia 16 (revisão do PR #3, item 1): e-mail numa lista (vazia ou não) e opcionais com false ou 0
+// ainda davam erro 500 no login, no recuperar senha, no cadastro e ao marcar consulta. Opcional em
+// branco ("" ou null) continua aceito e é gravado como null.
 //
 // Roda sem PostgreSQL: usa o banco falso em memória (helpers/banco-falso.js). Dados fictícios.
 
@@ -70,9 +73,33 @@ describe('entradas com o tipo errado recebem 422, nunca 500', () => {
       for (const erro of corpo.errors) assert.equal('value' in erro, false)
     })
 
+    test('e-mail numa lista (vazia ou com um e-mail) ou objeto: 422 (a lista dava erro 500)', async () => {
+      for (const email of [[], ['paciente.entradas@exemplo.test'], { contains: '' }]) {
+        const res = await pedir('/auth/login', { corpo: { email, senha: SENHA } })
+        assert.equal(res.status, 422, `email ${JSON.stringify(email)}`)
+      }
+    })
+
     test('login certo continua funcionando', async () => {
       const res = await pedir('/auth/login', { corpo: { email: 'paciente.entradas@exemplo.test', senha: SENHA } })
       assert.equal(res.status, 200)
+    })
+  })
+
+  describe('recuperar senha', () => {
+    test('e-mail numa lista (vazia ou com um e-mail): 422 (dava erro 500)', async () => {
+      for (const email of [[], ['paciente.entradas@exemplo.test']]) {
+        const res = await pedir('/auth/recuperar-senha', { corpo: { email } })
+        assert.equal(res.status, 422, `email ${JSON.stringify(email)}`)
+      }
+    })
+
+    test('pedido certo: 200, com a mesma resposta exista ou não o e-mail', async () => {
+      const existe = await pedir('/auth/recuperar-senha', { corpo: { email: 'paciente.entradas@exemplo.test' } })
+      const naoExiste = await pedir('/auth/recuperar-senha', { corpo: { email: 'ninguem@exemplo.test' } })
+      assert.equal(existe.status, 200)
+      assert.equal(naoExiste.status, 200)
+      assert.deepEqual(await existe.json(), await naoExiste.json())
     })
   })
 
@@ -113,6 +140,41 @@ describe('entradas com o tipo errado recebem 422, nunca 500', () => {
         const r = await resultado(await pedir('/auth/cadastro', { corpo: novo(extra) }))
         assert.equal(r.status, 422, JSON.stringify(extra))
         assert.ok(r.mensagens.includes(mensagem), `${JSON.stringify(extra)}: ${r.mensagens}`)
+      }
+    })
+
+    test('e-mail numa lista: 422 (dava erro 500)', async () => {
+      for (const email of [['lista.ficticia@exemplo.test'], []]) {
+        const r = await resultado(await pedir('/auth/cadastro', { corpo: novo({ email }) }))
+        assert.equal(r.status, 422, JSON.stringify(email))
+        assert.deepEqual(r.mensagens, ['E-mail inválido'])
+      }
+    })
+
+    test('opcionais com false, 0, true ou número: 422 (antes, telefone false dava erro 500 e plano false era gravado calado)', async () => {
+      const campos = [
+        ['telefone', 'Telefone inválido'],
+        ['planoSaude', 'Plano de saúde inválido'],
+        ['dataNascimento', 'Data de nascimento inválida']
+      ]
+      for (const [campo, mensagem] of campos) {
+        for (const valor of [false, 0, true, 15]) {
+          const r = await resultado(await pedir('/auth/cadastro', { corpo: novo({ [campo]: valor }) }))
+          assert.equal(r.status, 422, `${campo}: ${JSON.stringify(valor)}`)
+          assert.deepEqual(r.mensagens, [mensagem], `${campo}: ${JSON.stringify(valor)}`)
+        }
+      }
+    })
+
+    test('opcionais em branco ("" ou null): 201, gravados como null', async () => {
+      for (const branco of ['', null]) {
+        const res = await pedir('/auth/cadastro', { corpo: novo({ telefone: branco, planoSaude: branco, dataNascimento: branco }) })
+        assert.equal(res.status, 201, JSON.stringify(branco))
+        const { usuario } = await res.json()
+        assert.equal(banco._dados.usuarios.find(u => u.id === usuario.id).telefone, null)
+        const paciente = banco._dados.pacientes.find(p => p.usuarioId === usuario.id)
+        assert.equal(paciente.planoSaude, null)
+        assert.equal(paciente.dataNascimento, null)
       }
     })
 
@@ -162,6 +224,23 @@ describe('entradas com o tipo errado recebem 422, nunca 500', () => {
     test('observações como objeto ou longas demais: 422', async () => {
       assert.equal((await marcar(consulta('08:00', { observacoes: { a: 1 } }))).status, 422)
       assert.equal((await marcar(consulta('08:00', { observacoes: 'x'.repeat(1001) }))).status, 422)
+    })
+
+    test('observações false ou 0: 422 (dava erro 500)', async () => {
+      for (const observacoes of [false, 0]) {
+        const r = await resultado(await marcar(consulta('08:00', { observacoes })))
+        assert.equal(r.status, 422, JSON.stringify(observacoes))
+        assert.deepEqual(r.mensagens, ['Observações inválidas'])
+      }
+    })
+
+    test('observações em branco ("" ou null): 201, gravadas como null', async () => {
+      for (const [hora, observacoes] of [['11:00', ''], ['13:00', null]]) {
+        const res = await marcar(consulta(hora, { observacoes }))
+        assert.equal(res.status, 201, JSON.stringify(observacoes))
+        const { agendamento } = await res.json()
+        assert.equal(banco._dados.agendamentos.find(a => a.id === agendamento.id).observacoes, null)
+      }
     })
 
     test('profissional, horário ou tipo como lista: 422', async () => {

@@ -1,7 +1,7 @@
 const { Router } = require('express')
 const { body, query, param } = require('express-validator')
 const { authMiddleware, requireRole } = require('../middleware/auth.middleware')
-const { validate } = require('../middleware/validate.middleware')
+const { validate, textoOpcional } = require('../middleware/validate.middleware')
 const {
   horariosDisponiveis, criar, listar, cancelar, realizar, registrarFalta
 } = require('../controllers/agendamento.controller')
@@ -29,9 +29,8 @@ router.post('/',
     body('profissionalId').isString().bail().isUUID(),
     body('dataHora').isString().bail().isISO8601(),
     body('tipoSessao').isString().bail().isIn(['AVALIACAO_INICIAL','ACOMPANHAMENTO','TCC','PSICANALISE']),
-    // Opcional; se vier, texto de até 1000 letras (objeto dava erro 500)
-    body('observacoes').optional({ values: 'falsy' })
-      .isString().withMessage('Observações inválidas').bail()
+    // Opcional: em branco vira null; se vier, texto de até 1000 letras (objeto, false e 0 davam erro 500)
+    textoOpcional('observacoes', 'Observações inválidas')
       .isLength({ max: 1000 }).withMessage('Observações com mais de 1000 letras')
   ],
   validate,
