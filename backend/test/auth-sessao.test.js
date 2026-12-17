@@ -81,6 +81,19 @@ describe('sessão: refresh e logout só aceitam o token como texto', () => {
     assert.equal((await pedir('refresh', { refreshToken: null })).status, 401)
   })
 
+  // Dia 17: o token de renovação passou a vir do crypto.randomUUID() do Node (o pacote uuid saiu).
+  // Continua um UUID v4, e cada troca gera um diferente.
+  test('o token de renovação novo é um UUID v4, diferente a cada troca', async () => {
+    const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+    const primeiro = await (await pedir('refresh', { refreshToken: 'token-ficticio-dois' })).json()
+    const segundo = await (await pedir('refresh', { refreshToken: primeiro.refreshToken })).json()
+    assert.match(primeiro.refreshToken, UUID_V4)
+    assert.match(segundo.refreshToken, UUID_V4)
+    assert.notEqual(primeiro.refreshToken, segundo.refreshToken)
+    assert.equal(sessoes().includes(primeiro.refreshToken), false) // o usado deixou de valer
+    assert.equal(sessoes().includes(segundo.refreshToken), true)
+  })
+
   test('refresh com o token certo troca por um novo; o antigo deixa de valer', async () => {
     const res = await pedir('refresh', { refreshToken: 'token-ficticio-um' })
     assert.equal(res.status, 200)

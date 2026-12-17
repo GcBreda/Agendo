@@ -79,7 +79,8 @@ async function processarLembrete(job) {
   }
 
   // Envio simulado (CLAUDE.md). O log mostra só o tipo e a consulta: o e-mail e a mensagem
-  // (com o nome do profissional) ficam fora. Em produção: chamar nodemailer/SendGrid aqui.
+  // (com o nome do profissional) ficam fora. Em produção: chamar aqui o serviço de e-mail escolhido
+  // (SendGrid, por exemplo). O nodemailer saiu no Dia 17: não era usado e tinha alerta de segurança.
   console.log(`[Lembrete simulado] ${tipo} da consulta ${agendamento.id}`)
 
   await prisma.notificacao.create({

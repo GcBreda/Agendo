@@ -1,7 +1,9 @@
 // backend/src/controllers/auth.controller.js
 const bcrypt = require('bcryptjs')
 const jwt    = require('jsonwebtoken')
-const { v4: uuidv4 } = require('uuid')
+// randomUUID: UUID v4 sorteado pelo gerador criptográfico do próprio Node. Tomou o lugar do pacote uuid
+// (Dia 17), que tinha alerta de segurança e só servia para isto.
+const { randomUUID } = require('node:crypto')
 const { prisma } = require('../prisma/client')
 
 // ── Helpers ─────────────────────────────────────────────────
@@ -14,7 +16,7 @@ function gerarAccessToken(usuario) {
 }
 
 async function gerarRefreshToken(usuarioId) {
-  const token = uuidv4()
+  const token = randomUUID()
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 dias
 
   await prisma.refreshToken.create({
