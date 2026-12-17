@@ -4,6 +4,11 @@ Registro das decisões de produto e de técnica: o que foi decidido, por quê e 
 
 | Data | Decisão | Por quê | Quem decidiu |
 |---|---|---|---|
+| 17/12/2026 | O log do servidor passa só pelo `registrar` (`src/utils/log.js`), que aceita só texto. Um `console.` fora dele é barrado por teste. | Um `console.error(err)` escreveria a mensagem do Prisma com e-mail, CPF e hash da senha, e o guarda antigo não pegava (item 3 da revisão do PR #3). | Técnica, Dia 20 |
+| 17/12/2026 | O Dia 20 foi dividido em 20A (consultas no servidor) e 20B (log e foco na Agenda). | Os 4 itens, em 3 partes do sistema, não cabiam numa hora com testes. | P.O. (opção recomendada no plano de 17/12) |
+| 17/12/2026 | `npm run db:migrate` só cria a migration; aplicar é `npm run db:migrate:aplicar` (`migrate deploy`). Uma migration só pode apagar o índice da trava se o recriar, com `WHERE`, no mesmo arquivo. | O `migrate dev` aplicaria na hora o `DROP INDEX` que o Prisma gera sozinho; mudar a lista de situações exige apagar e recriar o índice (`docs/migrations.md`). | Técnica, Dia 19 |
+| 17/12/2026 | Nas telas Pacientes e Prontuários, sem linha nem busca por e-mail do paciente. | A API nunca mandou esse e-mail, e a linha saía sempre vazia. Mandar o e-mail ao profissional seria uma decisão de LGPD (necessidade). | P.O. (opção recomendada no plano de 17/12) |
+| 17/12/2026 | Os alertas do `semver` e do `uuid` que vêm dentro do `bullmq` são resolvidos com `overrides` no `package.json`, sem trocar o `bullmq` de versão principal. | Nenhuma versão 5.x do `bullmq` resolve, e a 6 é uma mudança maior, que pediria plano próprio. | P.O. (opção recomendada no plano de 17/12) |
 | 17/12/2026 | Campos opcionais de texto (telefone, plano de saúde, data de nascimento, observações): ausente, `null` ou `""` contam como "não informado" e são gravados como `null`. Qualquer outro valor precisa ser texto: `false`, `0`, lista ou objeto recebem 422. | O `optional({ values: 'falsy' })` pulava `false` e `0` sem conferir, e eles davam erro 500 ou eram gravados calados (item 1 da revisão do PR #3). Com `null`, "não informado" fica de um jeito só no banco. | Técnica, Dia 16 do plano (aprovado pelo P.O. em 15/12) |
 | 15/12/2026 | Em tela de toque, de qualquer largura, botões e links têm pelo menos 44 px, e o tamanho da letra e o tema ficam no menu lateral. O tamanho de computador só volta a partir de 640 px com mouse (variante `mouse:` do Tailwind). | No celular deitado e no tablet, que são de toque, os alvos voltavam ao tamanho de computador, de 15 a 32 px. A regra olhava só a largura da tela. | P.O. (Giovanni): corrigir antes da etapa 3 |
 | 15/12/2026 | O banco gratuito do site de demonstração (Render) pode vencer, por volta de 19/12. A troca para o Neon não será feita agora. | Decisão do P.O. Depois disso, o site de demonstração e a aba Testes param de funcionar até um banco novo ser ligado. | P.O. (Giovanni) |
@@ -33,3 +38,4 @@ Registro das decisões de produto e de técnica: o que foi decidido, por quê e 
 - O que fazer quando o profissional esquece de cancelar antes do horário, por exemplo por doença.
 - Cobrança de falta no Financeiro.
 - Se a verificação em duas etapas continua nas Configurações como "Em breve", já que está fora do escopo por enquanto.
+- Se o `npm audit --omit=dev --audit-level=high` entra no CI, para o CI falhar quando aparecer um alerta alto novo.

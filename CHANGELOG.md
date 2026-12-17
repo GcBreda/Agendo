@@ -4,13 +4,14 @@ Mudanças do Agendô por semana, da mais recente para a mais antiga. Cada semana
 
 ## Semana de 11 a 17 de dezembro de 2026
 
-Mesma branch `semana/2026-12-07`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`. Quase tudo nas telas. No servidor, uma correção de segurança nas rotas de login, de cadastro e de marcar consulta (Dia 16). O banco de dados não mudou.
+Mesma branch `semana/2026-12-07`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`. Telas nos Dias 9 a 14, e segurança e LGPD no servidor nos Dias 16 a 20. O banco de dados não mudou: nenhuma migration nova.
 
 Relatório completo: [`docs/semanas/2026-12-14.md`](docs/semanas/2026-12-14.md).
 
 ### Adicionado
 
 - Aba Testes na página inicial, com o teste de fundo pastel: 20 telas em 9 cores, no computador e no celular, para o grupo comparar pelo site de demonstração (`d1e7c43`).
+- Guia [`docs/migrations.md`](docs/migrations.md): como criar e aplicar migrations, como mudar a lista de situações e o que fazer se uma falhar (`e2a6e26`).
 - Testes de guarda novos em `frontend/src/acessibilidade.test.js`, um para cada correção abaixo (`991019c`, `8b3f552`, `feb5707`, `3a5249f`, `b011f43`, `e53e7e9`, `dcce148`, `bcda299`, `f7b0d7c`, `1f19854`, `2bcb597`, `c2a92f0`, `5e9e1cf`).
 
 ### Alterado
@@ -20,6 +21,8 @@ Relatório completo: [`docs/semanas/2026-12-14.md`](docs/semanas/2026-12-14.md).
 - Em telas largas, o conteúdo do painel tem no máximo 72rem (1152 px) e fica centralizado. Em 1366 px nada muda (`bcda299`).
 - No Financeiro, abaixo de cerca de 366 px, os cartões ficam em 1 coluna (`dcce148`).
 - Em tela de toque, de qualquer largura (celular deitado, tablet), botões e links têm 44 px, e o tamanho da letra e o tema ficam no menu lateral. O tamanho de computador só volta a partir de 640 px com mouse: a variante `mouse:` do Tailwind toma o lugar do `sm:` nessas medidas (`5e9e1cf`).
+- `npm run db:migrate` só cria a migration; `npm run db:migrate:aplicar` aplica depois de o arquivo ser lido (`e2a6e26`).
+- Em Pacientes, a busca é só pelo nome, e a linha de e-mail, que vinha sempre vazia, saiu, também da janela e dos Prontuários (`621253e`).
 
 ### Corrigido
 
@@ -32,10 +35,16 @@ Relatório completo: [`docs/semanas/2026-12-14.md`](docs/semanas/2026-12-14.md).
 - As seções que abrem e fecham não diziam ao leitor de tela se estavam abertas (`1f19854`).
 - Achados da conferência de 15/12: a prévia dos artigos do Código de Ética passava da caixa em 320 px, e os textos da aba Testes chegavam a 110 letras por linha (`2bcb597`, `c2a92f0`).
 - Botões e links de 32 a 42 px no celular, fora da lista do problema 4, em Meus horários, Financeiro, Pacientes, Configurações, Cadastro, Recuperar senha, página inicial, DSM-5, Prontuários e no guia "Como usar": agora 44 px. O "X" de limpar a busca do DSM-5 tinha 11 × 24 px também no computador (`5e9e1cf`).
+- Na Agenda, Compareceu, Faltou e Cancelar não perdem mais o foco do teclado enquanto o pedido vai ao servidor (`9c59b7b`).
+- As instruções para quando a migration da trava falha estavam erradas (cancelar pela tela não funciona). As certas estão em `docs/migrations.md`. Os scripts `db:migrate`, `db:generate` e `db:studio` não achavam o schema (`e2a6e26`).
 
 ### Segurança
 
 - Pedidos com o e-mail numa lista, ou com `false` ou `0` nos campos opcionais (telefone, plano de saúde, data de nascimento, observações), recebem 422. Antes, no login, no recuperar senha, no cadastro e ao marcar consulta, davam erro 500 ou eram gravados calados. Campo opcional em branco (`""` ou `null`) continua aceito e é gravado como `null`. Item 1 da revisão do PR #3 (`6e7da08`).
+- Bibliotecas do backend sem alertas de segurança: `npm audit fix`, Express 4.22.3, saída do `nodemailer` e do `uuid` (o token de renovação usa o `crypto.randomUUID()` do Node) e `overrides` para o `semver` e o `uuid` que vêm dentro do `bullmq` (`4c91505`).
+- A lista pública de profissionais manda só os campos públicos, sem o e-mail. A rota `GET /api/profissionais/:id` saiu, e o paciente não recebe mais o e-mail do profissional na lista de consultas (`621253e`).
+- Ao marcar consulta, o profissional é lido depois da trava. Ao mudar a situação, o horário vai na própria gravação, e a gravação exige o id (`ac162ae`).
+- Todo log do servidor passa por um ponto só, que recusa o que não é texto. Um teste barra `console.` fora dele (`e9a303a`).
 
 ## Semana de 1 a 8 de dezembro de 2026
 

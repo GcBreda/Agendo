@@ -83,7 +83,7 @@ No restante do sistema:
 - **Autenticação.** Senhas com bcrypt, token de acesso de 15 minutos e token de renovação de 7 dias, validação de entrada com express-validator, limite de requisições e CORS com lista de origens permitidas. Cada campo é conferido como texto antes de chegar ao banco: dado no formato errado recebe 422, e a resposta não repete o valor enviado.
 - **Consultas.** Só se cancela antes do horário de início, e só o profissional da consulta registra a presença depois dele. A situação muda numa gravação condicional, para dois pedidos ao mesmo tempo não se sobreporem.
 - **Um horário, uma consulta.** O servidor trava o profissional enquanto confere a agenda e grava, e um índice do banco recusa uma segunda consulta em aberto no mesmo horário.
-- **Log sem dados pessoais.** O log do servidor guarda o tipo e o código de cada erro, sem e-mail, CPF, senha ou token. Um teste barra código novo que tente escrever esses dados.
+- **Log sem dados pessoais.** O log do servidor guarda o tipo e o código de cada erro, sem e-mail, CPF, senha ou token. Todo log passa por um ponto só, que aceita só texto, e um teste barra código novo que tente escrever esses dados.
 - **Testes do que protege o dado.** Testes automatizados cobrem a cifragem, os gatilhos do banco, as regras de quem pode mudar cada consulta e a marcação dupla, no banco de verdade. Uma trava impede que os testes de banco rodem em qualquer banco cujo nome não termine em `_test`.
 
 O que ainda falta está registrado em [Limites conhecidos](docs/banco.md#6-limites-conhecidos) e no [roteiro](#roteiro). Para relatar uma vulnerabilidade, veja a [política de segurança](SECURITY.md).
