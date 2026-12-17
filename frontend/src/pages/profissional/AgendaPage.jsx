@@ -5,7 +5,7 @@
 // Antes do horário de uma consulta dá para cancelar; depois, o profissional registra se o paciente
 // compareceu ou faltou (regras em utils/situacao.js, as mesmas do servidor).
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAgendamentos, useCancelarAgendamento, useRealizarAgendamento, useRegistrarFalta } from '../../hooks/useAgendamentos'
 import { useMeusHorarios } from '../../hooks/useMeusHorarios'
@@ -83,10 +83,18 @@ export default function AgendaPage() {
 
   // Pede confirmação, grava e fecha a janela. Se o servidor recusar, mostra o motivo que ele deu
   // (as mensagens dele são genéricas, como "Esta consulta já foi registrada ou cancelada.").
+  // Enquanto o pedido vai ao servidor, Compareceu, Faltou e Cancelar ficam com aria-disabled, e não
+  // disabled (Dia 20): um botão disabled perde o foco do teclado, e quem usa teclado ou leitor de tela
+  // fica sem saber onde está (como no Agendar desde o Dia 8). Por isso o clique é ignorado aqui, e o
+  // ref barra um segundo clique antes de a tela atualizar.
+  const enviando = useRef(false)
   async function mudar(acao, pergunta, erroPadrao) {
+    if (enviando.current || ocupado) return
     if (!window.confirm(pergunta)) return
+    enviando.current = true
     try { await acao(); setAberta(null) }
     catch (err) { alert(err.response?.data?.error || erroPadrao) }
+    finally { enviando.current = false }
   }
 
   const nomeDe = b => b.paciente?.usuario?.nome || 'o paciente'
@@ -235,19 +243,19 @@ export default function AgendaPage() {
                             <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${status.etiqueta}`}>{status.nome}</span>
                             {podeRegistrarPresenca(b, agora) && (
                               <>
-                                <button type="button" onClick={() => handleCompareceu(b)} disabled={ocupado}
-                                  className="min-h-[44px] mouse:min-h-[32px] text-xs text-green-700 border border-green-200 px-2.5 rounded-lg hover:bg-green-50 disabled:opacity-50">
+                                <button type="button" onClick={() => handleCompareceu(b)} aria-disabled={ocupado}
+                                  className="min-h-[44px] mouse:min-h-[32px] text-xs text-green-700 border border-green-200 px-2.5 rounded-lg hover:bg-green-50 aria-disabled:opacity-50 aria-disabled:cursor-wait">
                                   Compareceu
                                 </button>
-                                <button type="button" onClick={() => handleFaltou(b)} disabled={ocupado}
-                                  className="min-h-[44px] mouse:min-h-[32px] text-xs text-gray-700 border border-gray-300 px-2.5 rounded-lg hover:bg-gray-100 disabled:opacity-50">
+                                <button type="button" onClick={() => handleFaltou(b)} aria-disabled={ocupado}
+                                  className="min-h-[44px] mouse:min-h-[32px] text-xs text-gray-700 border border-gray-300 px-2.5 rounded-lg hover:bg-gray-100 aria-disabled:opacity-50 aria-disabled:cursor-wait">
                                   Faltou
                                 </button>
                               </>
                             )}
                             {podeCancelar(b, agora) && (
-                              <button type="button" onClick={() => handleCancelar(b)} disabled={ocupado}
-                                className="min-h-[44px] mouse:min-h-[32px] text-xs text-red-500 border border-red-200 px-2.5 rounded-lg hover:bg-red-50 disabled:opacity-50">
+                              <button type="button" onClick={() => handleCancelar(b)} aria-disabled={ocupado}
+                                className="min-h-[44px] mouse:min-h-[32px] text-xs text-red-500 border border-red-200 px-2.5 rounded-lg hover:bg-red-50 aria-disabled:opacity-50 aria-disabled:cursor-wait">
                                 Cancelar
                               </button>
                             )}

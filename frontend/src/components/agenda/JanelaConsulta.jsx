@@ -74,12 +74,12 @@ export default function JanelaConsulta({ consulta, rotulos, podeRegistrar, podeC
           <div className="px-5 pb-5 pt-1">
             <p id="janela-consulta-presenca" className="text-sm font-medium text-gray-900 mb-2">O paciente compareceu?</p>
             <div role="group" aria-labelledby="janela-consulta-presenca" className="flex flex-col gap-2 sm:flex-row">
-              <button type="button" onClick={onCompareceu} disabled={ocupado}
-                className="min-h-[44px] flex-1 text-sm font-medium text-green-700 border border-green-200 rounded-lg hover:bg-green-50 disabled:opacity-50">
+              <button type="button" onClick={onCompareceu} aria-disabled={ocupado}
+                className="min-h-[44px] flex-1 text-sm font-medium text-green-700 border border-green-200 rounded-lg hover:bg-green-50 aria-disabled:opacity-50 aria-disabled:cursor-wait">
                 Compareceu
               </button>
-              <button type="button" onClick={onFaltou} disabled={ocupado}
-                className="min-h-[44px] flex-1 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50">
+              <button type="button" onClick={onFaltou} aria-disabled={ocupado}
+                className="min-h-[44px] flex-1 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 aria-disabled:opacity-50 aria-disabled:cursor-wait">
                 Faltou
               </button>
             </div>
@@ -89,8 +89,8 @@ export default function JanelaConsulta({ consulta, rotulos, podeRegistrar, podeC
         {/* Antes do horário: dá para cancelar */}
         {podeCancelar && (
           <div className="px-5 pb-5 pt-1">
-            <button type="button" onClick={onCancelar} disabled={ocupado}
-              className="min-h-[44px] w-full text-sm font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 disabled:opacity-50">
+            <button type="button" onClick={onCancelar} aria-disabled={ocupado}
+              className="min-h-[44px] w-full text-sm font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 aria-disabled:opacity-50 aria-disabled:cursor-wait">
               Cancelar consulta
             </button>
           </div>

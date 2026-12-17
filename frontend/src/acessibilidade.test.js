@@ -370,3 +370,13 @@ test('botão que abre e fecha uma seção diz se ela está aberta (aria-expanded
   }
   assert.deepEqual(setasLidas, [], 'Ponha aria-hidden="true" na setinha ▲ ▼.')
 })
+
+test('na Agenda, Compareceu, Faltou e Cancelar usam aria-disabled enquanto o pedido vai ao servidor (Dia 20)', () => {
+  // Um botão disabled perde o foco do teclado: quem usa teclado ou leitor de tela fica sem saber onde está.
+  // O certo, como no Agendar: aria-disabled={ocupado} e o clique ignorado enquanto ocupado.
+  const arquivos = ['pages/profissional/AgendaPage.jsx', 'components/agenda/JanelaConsulta.jsx']
+  const botoes = todasAsTags().filter(t => arquivos.includes(t.arquivo) && t.tag === 'button')
+  const comDisabled = botoes.filter(t => /(^|\s)disabled=\{/.test(t.atributos)).map(t => `${t.arquivo}:${t.linha} <button>`)
+  assert.deepEqual(comDisabled, [], 'Botão disabled perde o foco do teclado. Use aria-disabled={ocupado}.')
+  assert.equal(botoes.filter(t => /\baria-disabled=\{ocupado\}/.test(t.atributos)).length, 6)
+})
