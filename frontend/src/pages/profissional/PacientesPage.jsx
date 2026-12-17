@@ -48,7 +48,6 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-sm font-medium text-gray-900 break-words">{paciente.nome}</h2>
-            <p className="text-xs text-gray-400 mt-0.5 break-words">{paciente.email}</p>
             <div className="flex gap-2 mt-2">
               <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                 paciente.status === 'novo' ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'
@@ -153,8 +152,9 @@ export default function PacientesPage() {
       if (!acc[id]) {
         acc[id] = {
           id,
+          // Sem e-mail (Dia 18): a lista de consultas nunca mandou o e-mail do paciente, e a linha
+          // de e-mail e a busca por e-mail ficavam sempre vazias
           nome:        ag.paciente?.usuario?.nome || 'Paciente',
-          email:       ag.paciente?.usuario?.email || '',
           planoSaude:  ag.paciente?.planoSaude || null,
           sessoes:     0,
           realizadas:  0,
@@ -183,8 +183,7 @@ export default function PacientesPage() {
   )
 
   const pacientesFiltrados = pacientes
-    .filter(p => p.nome.toLowerCase().includes(busca.toLowerCase()) ||
-                 p.email.toLowerCase().includes(busca.toLowerCase()))
+    .filter(p => p.nome.toLowerCase().includes(busca.toLowerCase()))
     .filter(p => filtroStatus === 'todos' || p.status === filtroStatus)
     .sort((a, b) => a.nome.localeCompare(b.nome))
 
@@ -223,7 +222,7 @@ export default function PacientesPage() {
         <input
           value={busca}
           onChange={e => setBusca(e.target.value)}
-          placeholder="Buscar por nome ou e-mail..."
+          placeholder="Buscar por nome..."
           className="min-h-[44px] mouse:min-h-0 md:flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
         />
         <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
@@ -270,7 +269,6 @@ export default function PacientesPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-gray-900 break-words">{p.nome}</p>
-                    <p className="text-xs text-gray-400 truncate">{p.email}</p>
                   </div>
                 </div>
 

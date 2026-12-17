@@ -12,7 +12,6 @@ const {
 const router = Router()
 
 // ── "Meus horários" do profissional logado ───────────────────
-// Vêm antes de "/:id"; senão "me" seria lido como o id de um profissional.
 
 // Aceita 50 ou "50"; recusa 50.5, "", "1e2", "0x32", lista e objeto. Só depois de conferir vira número (toInt).
 // Texto só vale com algarismos: assim a conferência (Number) e a conversão (toInt) leem o mesmo número.
@@ -40,24 +39,23 @@ const regrasDosHorarios = [
 router.get('/me/horarios', authMiddleware, requireRole('PROFISSIONAL'), meusHorarios)
 router.put('/me/horarios', authMiddleware, requireRole('PROFISSIONAL'), regrasDosHorarios, validate, salvarMeusHorarios)
 
+// ── Lista pública (sem login), usada pelo Agendar ────────────
+// Só o que a tela mostra e o que é público num consultório: nome, CRP, especialidade, bio, valor e
+// duração. Antes ia o registro inteiro, com o e-mail, o usuarioId e o criadoEm (Dia 18; LGPD, art. 6º,
+// necessidade). O nome continua em "usuario.nome", o formato que o Agendar lê.
+// A rota GET /:id saiu no Dia 18 (decisão de 15/12): nenhuma tela usava, e ela devolvia o mesmo e-mail.
+const CAMPOS_PUBLICOS = {
+  id: true, crp: true, especialidade: true, bio: true, valorSessao: true, duracaoPadrao: true,
+  usuario: { select: { nome: true } }
+}
+
 router.get('/', async (req, res, next) => {
   try {
     const profissionais = await prisma.profissional.findMany({
       where: { ativo: true },
-      include: { usuario: { select: { nome: true, email: true } } }
+      select: CAMPOS_PUBLICOS
     })
     res.json({ profissionais })
-  } catch (err) { next(err) }
-})
-
-router.get('/:id', async (req, res, next) => {
-  try {
-    const profissional = await prisma.profissional.findUnique({
-      where: { id: req.params.id },
-      include: { usuario: { select: { nome: true, email: true } }, disponibilidades: true }
-    })
-    if (!profissional) return res.status(404).json({ error: 'Profissional não encontrado.' })
-    res.json({ profissional })
   } catch (err) { next(err) }
 })
 

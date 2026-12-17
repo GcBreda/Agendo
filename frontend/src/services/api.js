@@ -99,7 +99,7 @@ export const prontuarioService = {
 
 export const profissionalService = {
   listar:       (filtros) => api.get('/profissionais', { params: filtros }),
-  buscarPorId:  (id)      => api.get(`/profissionais/${id}`),
+  // buscarPorId saiu no Dia 18, com a rota GET /profissionais/:id: nenhuma tela usava
   // "Meus horários" do profissional logado (o servidor sabe quem é pelo token)
   meusHorarios:       ()      => api.get('/profissionais/me/horarios'),
   salvarMeusHorarios: (dados) => api.put('/profissionais/me/horarios', dados)

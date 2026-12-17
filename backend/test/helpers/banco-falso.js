@@ -100,7 +100,15 @@ function criarBancoFalso(inicial = {}) {
         const p = acharProfissional(where)
         Object.assign(p, data)
         return { ...p }
-      }
+      },
+      // A lista pública do Agendar: filtro simples e "select", com o nome do usuário dentro
+      findMany: async ({ where, select } = {}) => db.profissionais
+        .filter(p => combina(p, where))
+        .map(p => {
+          const saida = escolher(p, select)
+          if (select?.usuario) saida.usuario = escolher(db.usuarios.find(u => u.id === p.usuarioId), select.usuario.select)
+          return saida
+        })
     },
 
     disponibilidade: {
@@ -131,11 +139,35 @@ function criarBancoFalso(inicial = {}) {
         for (const a of alvos) Object.assign(a, data)
         return { count: alvos.length }
       },
-      findMany: async ({ where, select }) => db.agendamentos
-        .filter(a => a.profissionalId === where.profissionalId)
-        .filter(a => noIntervalo(a.dataHora, where.dataHora))
-        .filter(a => !where.status?.in || where.status.in.includes(a.status))
-        .map(a => escolher(a, select)),
+      // Dois usos: a agenda do dia (profissionalId, dataHora entre, status em, "select") e a lista de
+      // consultas (pacienteId ou profissionalId, com o profissional, o paciente e o pagamento dentro,
+      // da mais nova para a mais velha). Campo com valor undefined é ignorado, como em "combina".
+      findMany: async ({ where = {}, select, include, orderBy } = {}) => {
+        const { dataHora, status, ...iguais } = where
+        let lista = db.agendamentos
+          .filter(a => combina(a, iguais))
+          .filter(a => noIntervalo(a.dataHora, dataHora))
+          .filter(a => !status?.in || status.in.includes(a.status))
+        if (orderBy?.dataHora) {
+          const sentido = orderBy.dataHora === 'desc' ? -1 : 1
+          lista = [...lista].sort((x, y) => sentido * (x.dataHora - y.dataHora))
+        }
+        if (!include) return lista.map(a => escolher(a, select))
+        // O registro com o "usuario" pedido no include (nome, e-mail...), como o Prisma devolve
+        const comUsuario = (registro, pedido) => registro && {
+          ...registro,
+          ...(pedido?.include?.usuario
+            ? { usuario: escolher(db.usuarios.find(u => u.id === registro.usuarioId), pedido.include.usuario.select) }
+            : {})
+        }
+        return lista.map(a => {
+          const saida = { ...a }
+          if (include.profissional) saida.profissional = comUsuario(db.profissionais.find(p => p.id === a.profissionalId), include.profissional)
+          if (include.paciente) saida.paciente = comUsuario(db.pacientes.find(p => p.id === a.pacienteId), include.paciente)
+          if (include.pagamento) saida.pagamento = escolher(db.pagamentos.find(p => p.id === a.pagamentoId) || null, include.pagamento.select)
+          return saida
+        })
+      },
       // Como o índice agendamentos_horario_em_aberto_key do banco: duas consultas em aberto no mesmo
       // horário do mesmo profissional dão o erro P2002 do Prisma
       create: async ({ data }) => {

@@ -190,7 +190,8 @@ async function listar(req, res, next) {
     const agendamentos = await prisma.agendamento.findMany({
       where,
       include: {
-        profissional: { include: { usuario: { select: { nome: true, email: true } } } },
+        // Do profissional, só o nome: o e-mail ia para o paciente e nenhuma tela usava (Dia 18)
+        profissional: { include: { usuario: { select: { nome: true } } } },
         paciente:     { include: { usuario: { select: { nome: true } } } },
         pagamento:    { select: { valor: true, status: true, metodo: true } }
       },

@@ -82,7 +82,7 @@ const PASSOS = {
     {
       titulo: 'Seus pacientes',
       corpo: <>
-        <p>Em <R>Pacientes</R>, busque por nome ou e-mail e clique em <R>Ver</R> para abrir o histórico de sessões, a próxima consulta e o convênio, quando houver.</p>
+        <p>Em <R>Pacientes</R>, busque pelo nome e clique em <R>Ver</R> para abrir o histórico de sessões, a próxima consulta e o convênio, quando houver.</p>
         {/* Tirar este aviso quando a leitura e a gravação do prontuário voltarem (Tarefas 9 e 10) */}
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
           O prontuário está em finalização nesta versão de teste: por enquanto, as anotações não ficam salvas.

@@ -122,7 +122,7 @@ export default function ProntuariosPage() {
   const porPaciente = agendamentos.reduce((acc, ag) => {
     const id = ag.pacienteId
     if (!acc[id]) {
-      acc[id] = { id, nome: ag.paciente?.usuario?.nome || 'Paciente', email: ag.paciente?.usuario?.email || '', consultas: [] }
+      acc[id] = { id, nome: ag.paciente?.usuario?.nome || 'Paciente', consultas: [] }
     }
     acc[id].consultas.push(ag)
     return acc
