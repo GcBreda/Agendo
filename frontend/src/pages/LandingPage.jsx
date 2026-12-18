@@ -169,10 +169,12 @@ export default function LandingPage() {
           <span className="text-sm font-medium text-gray-900">Agend<span className="text-indigo-600">ô</span></span>
         </div>
         <p className="text-xs text-gray-400">© 2026 Agendô · Projeto acadêmico</p>
+        {/* Antes eram textos com cara de link que não abriam nada (problema 5). "Contato" leva ao contato do
+            encarregado, no fim da Política de Privacidade. */}
         <div className="flex gap-4">
-          <span className="text-xs text-gray-400 cursor-pointer hover:text-gray-600">Privacidade</span>
-          <span className="text-xs text-gray-400 cursor-pointer hover:text-gray-600">Termos</span>
-          <span className="text-xs text-gray-400 cursor-pointer hover:text-gray-600">Contato</span>
+          <Link to="/privacidade" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-gray-500 hover:text-gray-700 hover:underline">Privacidade</Link>
+          <Link to="/termos" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-gray-500 hover:text-gray-700 hover:underline">Termos</Link>
+          <Link to="/privacidade#contato" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-gray-500 hover:text-gray-700 hover:underline">Contato</Link>
         </div>
       </footer>
 

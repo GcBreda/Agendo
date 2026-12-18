@@ -163,15 +163,14 @@ test('links e botões de texto pequeno têm 44 px de altura no celular e em tela
   // porque a linha do text-sm tem 20 px e 12 + 20 + 12 = 44).
   const temAltura = a =>
     /min-h-\[(4[4-9]|[5-9]\d|\d{3})px\]|\bh-(1[1-9]|[2-9]\d)\b|\bpy-(3\.5|[4-9])\b/.test(a) || (/\bpy-3\b/.test(a) && /\btext-(sm|base)\b/.test(a))
-  // Exceção: os links "Termos de Uso" e "Política de Privacidade" do Cadastro ainda não levam a lugar
-  // nenhum (href="#"): é o problema 5, que a etapa 3 (Dia 21) refaz.
-  const linkMorto = t => /href="#"/.test(t.atributos)
+  // Sem exceções desde o Dia 21: os links "Termos de Uso" e "Política de Privacidade" do Cadastro,
+  // que não levavam a lugar nenhum (href="#", problema 5), agora abrem as páginas e têm 44 px.
 
   const problemas = todasAsTags()
     // Link é texto, e texto solto tem a altura da linha (cerca de 16 px). Botão só entra quando
     // tem texto pequeno: os cartões e cabeçalhos de seção já são altos por causa do conteúdo.
     .filter(t => /^(a|Link)$/.test(t.tag) || (t.tag === 'button' && /\btext-(xs|sm)\b/.test(t.atributos)))
-    .filter(t => !temAltura(t.atributos) && !linkMorto(t))
+    .filter(t => !temAltura(t.atributos))
     .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
 
   assert.deepEqual(problemas, [],
@@ -369,6 +368,41 @@ test('botão que abre e fecha uma seção diz se ela está aberta (aria-expanded
       if (!/aria-hidden="true"/.test(m[1])) setasLidas.push(`${relative(PASTA_SRC, arquivo).split(sep).join('/')}:${codigo.slice(0, m.index).split('\n').length}`)
   }
   assert.deepEqual(setasLidas, [], 'Ponha aria-hidden="true" na setinha ▲ ▼.')
+})
+
+test('todo link leva a algum lugar, e os Termos e a Privacidade abrem pelo Cadastro e pela página inicial (Dia 21)', () => {
+  const ler = caminho => semComentarios(readFileSync(join(PASTA_SRC, caminho), 'utf8'))
+  const tags = todasAsTags()
+
+  // Link morto (problema 5): href="#" não abre nada, e o leitor de tela anuncia um link que não funciona
+  const mortos = tags
+    .filter(t => /^(a|Link)$/.test(t.tag) && /\b(href|to)=["'{]+#["'}]+/.test(t.atributos))
+    .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
+  assert.deepEqual(mortos, [], 'Link com "#" não leva a lugar nenhum: aponte para a página certa ou use um <button>.')
+
+  // As duas páginas existem, sem login
+  const app = ler('App.jsx')
+  for (const rota of ['/termos', '/privacidade'])
+    assert.match(app, new RegExp(`<Route path="${rota}"\\s+element=\\{<\\w+Page />\\} />`), `App.jsx: falta a rota ${rota}, sem login.`)
+
+  // No Cadastro, os dois textos abrem numa aba nova (na mesma aba, o formulário preenchido se perderia),
+  // e o leitor de tela é avisado
+  const cadastro = tagsDeAbertura(ler('pages/auth/CadastroPage.jsx')).filter(t => t.tag === 'Link')
+  for (const rota of ['/termos', '/privacidade']) {
+    const link = cadastro.find(t => t.atributos.includes(`to="${rota}"`))
+    assert.ok(link, `CadastroPage: falta o link para ${rota}.`)
+    assert.match(link.atributos, /target="_blank"/, `CadastroPage: o link para ${rota} precisa abrir numa aba nova.`)
+    assert.match(link.atributos, /rel="noopener noreferrer"/, `CadastroPage: o link para ${rota} precisa de rel="noopener noreferrer".`)
+  }
+  assert.equal((ler('pages/auth/CadastroPage.jsx').match(/\(abre numa aba nova\)/g) || []).length, 2,
+    'CadastroPage: avise o leitor de tela que cada link abre numa aba nova (sr-only).')
+
+  // No rodapé da página inicial, Privacidade, Termos e Contato são links (antes eram <span> que não abriam nada)
+  const landing = ler('pages/LandingPage.jsx')
+  const rodape = landing.slice(landing.indexOf('<footer'))
+  for (const destino of ['/privacidade', '/termos', '/privacidade#contato'])
+    assert.ok(rodape.includes(`<Link to="${destino}"`), `LandingPage: o rodapé precisa do link para ${destino}.`)
+  assert.doesNotMatch(rodape, /cursor-pointer/, 'LandingPage: texto com cara de link no rodapé (cursor-pointer) precisa ser um <Link>.')
 })
 
 test('na Agenda, Compareceu, Faltou e Cancelar usam aria-disabled enquanto o pedido vai ao servidor (Dia 20)', () => {

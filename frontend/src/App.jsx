@@ -35,6 +35,10 @@
   import TestesPage           from './pages/testes/TestesPage'
   import TesteFundoPastelPage from './pages/testes/TesteFundoPastelPage'
 
+  // Termos de Uso e Política de Privacidade (rascunho), abertos pelo Cadastro e pelo rodapé da página inicial
+  import TermosPage      from './pages/legal/TermosPage'
+  import PrivacidadePage from './pages/legal/PrivacidadePage'
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 1000 * 60 * 5 } }
 })
@@ -99,6 +103,10 @@ export default function App() {
             {/* Sem login e sem RotaPublica: quem já entrou também pode ver os testes */}
             <Route path="/testes" element={<TestesPage />} />
             <Route path="/testes/fundo-pastel" element={<TesteFundoPastelPage />} />
+
+            {/* Também sem login e sem RotaPublica: quem já tem conta precisa poder reler os textos */}
+            <Route path="/termos"      element={<TermosPage />} />
+            <Route path="/privacidade" element={<PrivacidadePage />} />
 
             <Route path="/paciente" element={<RotaProtegida perfil="PACIENTE"><PacienteDashboard /></RotaProtegida>} />
             <Route path="/paciente/consultas" element={<RotaProtegida perfil="PACIENTE"><PacienteConsultas /></RotaProtegida>} />
