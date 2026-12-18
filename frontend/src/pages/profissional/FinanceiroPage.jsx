@@ -4,12 +4,14 @@
 // no calendário de Brasília. A lista de sessões do mês vem das consultas do próprio profissional.
 // "Baixar PDF" gera o arquivo no navegador (utils/pdfResumo.js), com os mesmos números da tela.
 // "Esconder valores" (Dia 24) troca os valores em reais da tela por "R$ •••", para quem olha por cima do
-// ombro, e o navegador lembra a escolha. O PDF sai sempre com os valores (decisão do P.O., 17/12).
+// ombro, e o navegador lembra a escolha. O PDF e a planilha saem sempre com os valores (decisão do P.O., 17/12).
+// "Planilha de <ano>" (Dia 25) baixa os totais por mês num .csv para o contador (utils/planilha.js).
 import React, { useState } from 'react'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import { useResumoFinanceiro } from '../../hooks/useFinanceiro'
 import { valoresEscondidos, guardarValoresEscondidos } from '../../utils/preferencias'
+import { planilhaDoAno, nomeDaPlanilha } from '../../utils/planilha'
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 
@@ -76,6 +78,19 @@ export default function FinanceiroPage() {
     }
   }
 
+  // Planilha do ano escolhido, montada no navegador com os números do resumo: nada vai ao servidor
+  function baixarPlanilha() {
+    const arquivo = new Blob([planilhaDoAno(resumo)], { type: 'text/csv;charset=utf-8' })
+    const endereco = URL.createObjectURL(arquivo)
+    const link = document.createElement('a')
+    link.href = endereco
+    link.download = nomeDaPlanilha(resumo.ano)
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(endereco), 0)
+  }
+
   // Anda um mês (ou um ano) para trás (-1) ou para frente (+1)
   function andar(passo) {
     if (visao === 'ano') return setAno(a => a + passo)
@@ -127,6 +142,11 @@ export default function FinanceiroPage() {
             className="min-h-[44px] mouse:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-600 border border-indigo-200 rounded-lg hover:bg-indigo-50 disabled:opacity-50">
             <IconeBaixar className="w-3.5 h-3.5" />
             {pdf === 'gerando' ? 'Gerando PDF...' : <>Baixar PDF<span className="sr-only"> do resumo de {periodo}</span></>}
+          </button>
+          <button type="button" onClick={baixarPlanilha} disabled={!resumo || isError}
+            className="min-h-[44px] mouse:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-600 border border-indigo-200 rounded-lg hover:bg-indigo-50 disabled:opacity-50">
+            <IconeBaixar className="w-3.5 h-3.5" />
+            Planilha de {ano}<span className="sr-only">, com os totais por mês, para o contador</span>
           </button>
         </div>
       </div>

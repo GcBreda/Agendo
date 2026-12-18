@@ -92,7 +92,7 @@ const PASSOS = {
     {
       titulo: 'Financeiro e material de apoio',
       corpo: <>
-        <p>O <R>Financeiro</R> mostra o valor das sessões do mês ou do ano. <R>Esconder valores</R> tira os valores da tela, para quem estiver olhando por perto; o PDF continua com eles.</p>
+        <p>O <R>Financeiro</R> mostra o valor das sessões do mês ou do ano. <R>Esconder valores</R> tira os valores da tela, para quem estiver olhando por perto. O PDF e a planilha do ano, para o contador, saem sempre com os valores.</p>
         <p>Em <R>Material de apoio</R> ficam o Código de Ética, o DSM-5 e os Documentos CFP: consultas rápidas, com busca. Em Documentos CFP, cada documento tem um modelo pronto para copiar e preencher.</p>
       </>
     },
