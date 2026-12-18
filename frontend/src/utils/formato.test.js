@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { primeiroNome, diasAte, quando, formatarReais, saudacao, primeiraMaiuscula, dataPorExtenso } from './formato.js'
+import { primeiroNome, diasAte, quando, formatarReais, saudacao, primeiraMaiuscula, dataPorExtenso,
+  nomeDoTipo, horaEmBrasilia, diaEMes, diaEHora } from './formato.js'
 
 test('primeiroNome pula Dr. e Dra.', () => {
   assert.equal(primeiroNome('Dra. Ana Melo'), 'Ana')
@@ -91,4 +92,32 @@ test('dataPorExtenso: "de" minúsculo e o dia de Brasília', () => {
   assert.equal(dataPorExtenso('2026-12-10T02:30:00.000Z'), 'Quarta-feira, 9 de dezembro de 2026')
   assert.equal(dataPorExtenso('não é data'), '')
   assert.equal(dataPorExtenso(null), '')
+})
+
+test('nomeDoTipo escreve o tipo da sessão por extenso (Dia 23)', () => {
+  assert.equal(nomeDoTipo('AVALIACAO_INICIAL'), 'Avaliação inicial')
+  assert.equal(nomeDoTipo('ACOMPANHAMENTO'), 'Acompanhamento')
+  assert.equal(nomeDoTipo('TCC'), 'TCC')
+  assert.equal(nomeDoTipo('PSICANALISE'), 'Psicanálise')
+  assert.equal(nomeDoTipo('OUTRO_TIPO'), 'OUTRO_TIPO') // tipo novo no banco não some da tela
+  assert.equal(nomeDoTipo(undefined), '')
+})
+
+test('horaEmBrasilia e diaEMes usam o relógio e o calendário de Brasília, e não o do computador', () => {
+  // 02:30 em UTC do dia 20 = 23:30 do dia 19 em Brasília
+  assert.equal(horaEmBrasilia('2026-12-20T02:30:00.000Z'), '23:30')
+  assert.equal(diaEMes('2026-12-20T02:30:00.000Z'), '19/12')
+  assert.equal(horaEmBrasilia('2026-12-19T12:05:00.000Z'), '09:05')
+  assert.equal(horaEmBrasilia(null), '')
+  assert.equal(diaEMes('não é data'), '')
+})
+
+test('diaEHora: hoje, amanhã ou o dia da semana com a data, sempre com a hora de Brasília (Dia 23)', () => {
+  const agora = new Date('2026-12-17T13:00:00.000Z') // quinta-feira, 10h em Brasília
+  assert.equal(diaEHora('2026-12-17T17:00:00.000Z', agora), 'Hoje, às 14:00')
+  assert.equal(diaEHora('2026-12-18T12:00:00.000Z', agora), 'Amanhã, às 09:00')
+  assert.equal(diaEHora('2026-12-19T17:00:00.000Z', agora), 'Sábado, 19/12, às 14:00')
+  // 23:30 de quinta em Brasília ainda é "hoje", mesmo já sendo sexta em UTC
+  assert.equal(diaEHora('2026-12-18T02:30:00.000Z', agora), 'Hoje, às 23:30')
+  assert.equal(diaEHora(undefined, agora), '')
 })
