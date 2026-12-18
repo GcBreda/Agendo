@@ -2,6 +2,30 @@
 
 Mudanças do Agendô por semana, da mais recente para a mais antiga. Cada semana separa o que foi adicionado, alterado e corrigido, e o que mexe em segurança ou no banco de dados. O relatório completo de cada semana fica em [`docs/semanas`](docs/semanas), com imagens, explicações e o roteiro para testar.
 
+## Etapa 4: Dias 22 a 25 (17 e 18 de dezembro de 2026)
+
+Branch `etapa-4/ajustes-dos-usuarios`, criada a partir da `semana/2026-12-07` depois do Dia 21, com pull request próprio (ainda não enviado). Só o site mudou: nada no servidor nem no banco de dados.
+
+Relatório completo: [`docs/semanas/2026-12-18.md`](docs/semanas/2026-12-18.md).
+
+### Adicionado
+
+- Item "Material de apoio" no menu do profissional, com o Código de Ética, o DSM-5 e os Documentos CFP em cartões. Cada um ganhou o "← Material de apoio" (`42320de`).
+- Cartão "Próxima consulta" na Visão geral, com o dia e a hora de Brasília, o paciente, o tipo e a duração (`82e55cc`).
+- Botão "Esconder valores" no Financeiro: os valores em reais viram "R$ •••", e o navegador lembra a escolha (`1d5b0b3`).
+- Botão "Planilha de <ano>" no Financeiro: um .csv para o contador, com os 12 meses e o total, que o Excel em português abre direto (`935e3b2`).
+- Testes: links externos só para sites oficiais, o menu com o Material de apoio, as datas e horas de Brasília, a escolha de esconder os valores e a planilha (`42320de`, `82e55cc`, `1d5b0b3`, `935e3b2`).
+
+### Alterado
+
+- O menu do profissional caiu de 9 para 7 itens (`42320de`).
+- O botão do DSM-5 leva à página oficial do DSM-5-TR, na American Psychiatric Association, e não mais a um PDF do manual guardado num site de terceiros (`42320de`).
+- Na Visão geral, a Agenda de hoje e as Próximas consultas mostram a hora de Brasília, e não a do computador (`82e55cc`).
+
+### Corrigido
+
+- O botão do Código de Ética levava a um PDF do CFP que trocou de endereço. Agora leva à página do CFP com o código atualizado. O topo dizia "Aprovado em 27 de agosto de 2005", data em que a resolução passou a valer (`42320de`).
+
 ## Semana de 11 a 17 de dezembro de 2026
 
 Mesma branch `semana/2026-12-07`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`. Telas nos Dias 9 a 14, e segurança e LGPD nos Dias 16 a 21. O banco de dados não mudou: nenhuma migration nova.

@@ -60,12 +60,12 @@ No celular, o menu lateral vira uma gaveta e a agenda abre na visão Dia, com a 
 
 | Para o profissional | Situação |
 |---|---|
-| Visão geral do dia e agenda em grade de horários (Dia, Semana e Lista) | Pronto |
+| Visão geral do dia, com a próxima consulta em destaque, e agenda em grade de horários (Dia, Semana e Lista) | Pronto |
 | Registro de presença depois do horário (compareceu ou faltou), com destaque para as consultas que esperam o registro | Pronto |
 | Pacientes: busca, filtros, histórico de sessões e contagem de faltas | Pronto |
 | Prontuário cifrado e versionado | Em construção: o banco está pronto e as rotas estão sendo escritas. A tela avisa isso |
-| Financeiro | Parcial: os números vêm das consultas, mas o valor da sessão ainda é fixo |
-| Material de consulta: Código de Ética, DSM-5 e documentos do CFP | Pronto |
+| Financeiro por mês e ano, com PDF, planilha para o contador e o botão de esconder os valores | Parcial: soma o valor das sessões realizadas; os pagamentos ainda não são registrados |
+| Material de apoio: Código de Ética, DSM-5 e documentos do CFP, com links para os sites oficiais | Pronto |
 | Configurações | Parcial: mostra os dados da conta; o que ainda não grava aparece como "Em breve" |
 
 ## Segurança e privacidade
@@ -277,7 +277,7 @@ O plano detalhado está em [`docs/plano-melhorias.md`](docs/plano-melhorias.md).
 ## Documentação
 
 - [`CHANGELOG.md`](CHANGELOG.md): o que mudou em cada semana, em poucas linhas.
-- [`docs/semanas`](docs/semanas): o relatório de cada semana, com antes e depois, como testar e o que falta. O mais recente é o da [semana de 11 a 17 de dezembro de 2026](docs/semanas/2026-12-14.md).
+- [`docs/semanas`](docs/semanas): o relatório de cada semana, com antes e depois, como testar e o que falta. O mais recente é o da [etapa 4, Dias 22 a 25](docs/semanas/2026-12-18.md).
 - [`docs/decisoes.md`](docs/decisoes.md): as decisões do P.O. e de técnica, com data e motivo.
 - [`docs/README.md`](docs/README.md): o índice de todos os documentos.
 
