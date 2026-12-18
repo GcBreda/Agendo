@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import VoltarAoMaterial from './VoltarAoMaterial'
+import { SITES_OFICIAIS } from './materialApoio'
 
 const CODIGO = [
   {
@@ -194,6 +196,7 @@ function CodigoEticaPage() {
 
   return (
     <DashboardLayout titulo="Código de Ética CFP">
+      <VoltarAoMaterial />
 
       {/* flex-wrap: com a letra maior, o botão do PDF desce para baixo do texto */}
       <div className="bg-indigo-600 rounded-xl p-5 flex flex-wrap items-start justify-between gap-y-3">
@@ -202,7 +205,7 @@ function CodigoEticaPage() {
             Código de Ética Profissional do Psicólogo
           </h2>
           <p className="text-xs text-indigo-200 mb-3">
-            Resolução CFP 010/05 — Aprovado em 27 de agosto de 2005.
+            Resolução CFP 010/05, em vigor desde 27 de agosto de 2005.
           </p>
           <div className="flex gap-6">
             <div>
@@ -215,8 +218,10 @@ function CodigoEticaPage() {
             </div>
           </div>
         </div>
-        <a href="https://site.cfp.org.br/wp-content/uploads/2012/07/codigo-de-etica-psicologia.pdf" target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] mouse:min-h-0 bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 flex-shrink-0">
-          PDF oficial CFP
+        {/* O link antigo ia direto a um PDF que o CFP trocou de endereço e quebrou. Agora vai à página do CFP com
+            o código atualizado, que leva ao PDF em vigor (Dia 22). */}
+        <a href={SITES_OFICIAIS.codigoEtica} target="_blank" rel="noopener noreferrer" className="inline-flex items-center max-w-full min-h-[44px] mouse:min-h-0 bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 flex-shrink-0">
+          Código atualizado no CFP<span className="sr-only"> (site do Conselho Federal de Psicologia, abre numa aba nova)</span>
         </a>
       </div>
 

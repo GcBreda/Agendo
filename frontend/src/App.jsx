@@ -27,6 +27,7 @@
   import ProfissionalPacientes  from './pages/profissional/PacientesPage'
   import ProfissionalProntuario from './pages/profissional/ProntuariosPage'
   import ProfissionalFinanceiro from './pages/profissional/FinanceiroPage'
+  import MaterialApoioPage      from './pages/profissional/MaterialApoioPage'
 
   import ConfiguracoesPage from './pages/ConfiguracoesPage'
   import NotFoundPage      from './pages/NotFoundPage'
@@ -120,6 +121,7 @@ export default function App() {
             <Route path="/profissional/pacientes"   element={<RotaProtegida perfil="PROFISSIONAL"><ProfissionalPacientes /></RotaProtegida>} />
             <Route path="/profissional/prontuarios/:pacienteId?" element={<RotaProtegida perfil="PROFISSIONAL"><ProfissionalProntuario /></RotaProtegida>} />
             <Route path="/profissional/financeiro"  element={<RotaProtegida perfil="PROFISSIONAL"><ProfissionalFinanceiro /></RotaProtegida>} />
+            <Route path="/profissional/material-de-apoio" element={<RotaProtegida perfil="PROFISSIONAL"><MaterialApoioPage /></RotaProtegida>} />
             <Route path="/profissional/dsm5" element={<RotaProtegida perfil="PROFISSIONAL"><DsmPage /></RotaProtegida>} />
             <Route path="/profissional/documentos-cfp" element={<RotaProtegida perfil="PROFISSIONAL"><DocumentosCfpPage /></RotaProtegida>} />
 

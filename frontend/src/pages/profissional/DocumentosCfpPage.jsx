@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import VoltarAoMaterial from './VoltarAoMaterial'
 
 const DOCUMENTOS = [
   {
@@ -179,6 +180,7 @@ function DocumentosCfpPage() {
 
   return (
     <DashboardLayout titulo="Documentos Psicológicos CFP">
+      <VoltarAoMaterial />
 
       {/* Celular: o botão da Resolução desce para baixo do texto, em vez de espremer o título */}
       <div className="bg-indigo-600 rounded-xl px-6 py-5 flex flex-col sm:flex-row items-start sm:justify-between gap-4">

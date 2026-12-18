@@ -93,7 +93,7 @@ const PASSOS = {
       titulo: 'Financeiro e material de apoio',
       corpo: <>
         <p>O <R>Financeiro</R> mostra a receita do mês e as sessões dos últimos 6 meses.</p>
-        <p><R>Código de Ética</R>, <R>DSM-5</R> e <R>Documentos CFP</R> são consultas rápidas, com busca. Em Documentos CFP, cada documento tem um modelo pronto para copiar e preencher.</p>
+        <p>Em <R>Material de apoio</R> ficam o Código de Ética, o DSM-5 e os Documentos CFP: consultas rápidas, com busca. Em Documentos CFP, cada documento tem um modelo pronto para copiar e preencher.</p>
       </>
     },
     {
