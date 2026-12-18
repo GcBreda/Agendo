@@ -4,6 +4,12 @@ Registro das decisões de produto e de técnica: o que foi decidido, por quê e 
 
 | Data | Decisão | Por quê | Quem decidiu |
 |---|---|---|---|
+| 17/12/2026 | Termos de Uso e Política de Privacidade entram como rascunho (versão 0.1), com aviso no topo e o que falta decidir marcado `[A DEFINIR]` ou `[A CONFIRMAR]`, destacado na tela. O prazo do prontuário é o maior, 20 anos. | O texto legal depende de decisões do grupo (controlador, encarregado, base legal) e de revisão jurídica; marcado na tela, ninguém toma o rascunho por texto final. O CLAUDE.md manda adotar o maior prazo até a confirmação com o CRP. | Técnica, Dia 21 (aprovado pelo P.O. em 17/12) |
+| 17/12/2026 | No Cadastro, os links dos Termos e da Política ficam fora da frase da caixa, com 44 px, e abrem numa aba nova. | Na mesma aba, o formulário preenchido se perderia; dentro da frase, o link seria pequeno para o dedo, perto da caixa. | Técnica, Dia 21 |
+| 17/12/2026 | O botão "DSM-5 completo" passa a levar ao site oficial, no lugar do PDF guardado num site de terceiros. | O DSM-5 é obra protegida, e o PDF provavelmente não é cópia autorizada. | P.O. |
+| 17/12/2026 | O PDF e a planilha do Financeiro saem sempre com os valores, mesmo com os valores escondidos na tela. | São baixados de propósito, para o contador; esconder na tela protege de quem olha por cima do ombro. | P.O. |
+| 17/12/2026 | A etapa 4 (Dias 22 em diante) segue numa branch nova, criada a partir da `semana/2026-12-07`, com pull request próprio. O PR #3 termina na etapa 3. | O PR #3 já soma 48 commits; maior, ficaria difícil de revisar. | P.O. (opção recomendada no plano de 17/12) |
+| 17/12/2026 | Dias 21 a 25 aprovados, com as opções recomendadas no plano: material de apoio num item só do menu, próxima consulta em destaque, esconder valores e planilha do ano. | Plano dos Dias 21 a 25, apresentado ao P.O. em 17/12. | P.O. |
 | 17/12/2026 | O log do servidor passa só pelo `registrar` (`src/utils/log.js`), que aceita só texto. Um `console.` fora dele é barrado por teste. | Um `console.error(err)` escreveria a mensagem do Prisma com e-mail, CPF e hash da senha, e o guarda antigo não pegava (item 3 da revisão do PR #3). | Técnica, Dia 20 |
 | 17/12/2026 | O Dia 20 foi dividido em 20A (consultas no servidor) e 20B (log e foco na Agenda). | Os 4 itens, em 3 partes do sistema, não cabiam numa hora com testes. | P.O. (opção recomendada no plano de 17/12) |
 | 17/12/2026 | `npm run db:migrate` só cria a migration; aplicar é `npm run db:migrate:aplicar` (`migrate deploy`). Uma migration só pode apagar o índice da trava se o recriar, com `WHERE`, no mesmo arquivo. | O `migrate dev` aplicaria na hora o `DROP INDEX` que o Prisma gera sozinho; mudar a lista de situações exige apagar e recriar o índice (`docs/migrations.md`). | Técnica, Dia 19 |
@@ -39,3 +45,5 @@ Registro das decisões de produto e de técnica: o que foi decidido, por quê e 
 - Cobrança de falta no Financeiro.
 - Se a verificação em duas etapas continua nas Configurações como "Em breve", já que está fora do escopo por enquanto.
 - Se o `npm audit --omit=dev --audit-level=high` entra no CI, para o CI falhar quando aparecer um alerta alto novo.
+- No texto dos Termos e da Política: quem é o controlador, quem é o encarregado e o contato, a base legal do dado de saúde, os prazos que faltam, a hospedagem, a idade mínima e como avisar mudanças. Depois, revisão jurídica.
+- Se o aceite dos Termos no Cadastro passa a ser gravado (versão, data e IP). Mexe no login e no banco: pede plano.

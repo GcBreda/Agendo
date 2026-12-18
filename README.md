@@ -212,7 +212,8 @@ No frontend, os testes cobrem as funções de `src/utils` e não precisam de ban
 - no celular e em tela de toque, links e botões têm 44 px de altura e os campos, letra de 16 px;
 - janelas têm altura máxima, e nada passa da tela em 320 px;
 - em tela larga, o conteúdo tem no máximo 72rem e os textos de leitura, cerca de 65 letras de largura;
-- nomes de pessoas aparecem inteiros nas listas, e as seções que abrem e fecham dizem se estão abertas (`aria-expanded`).
+- nomes de pessoas aparecem inteiros nas listas, e as seções que abrem e fecham dizem se estão abertas (`aria-expanded`);
+- todo link leva a algum lugar (nada de `href="#"`).
 
 Dentro de `frontend`:
 
@@ -260,6 +261,8 @@ Agendo/
 - [x] Testes automáticos no frontend, também no CI
 - [x] Marcar consulta só com o teclado, também com leitor de tela
 - [x] Telas conferidas em 8 tamanhos, de 320 a 1920 px, com alvos de 44 px e campos de 16 px no celular
+- [x] Termos de Uso e Política de Privacidade em rascunho, abertos pelo Cadastro e pela página inicial
+- [ ] Termos e Política revisados, com as decisões do grupo e revisão jurídica
 - [ ] Rotas do prontuário: leitura, criação e edição, com registro de cada acesso
 - [ ] Tela de consentimento no cadastro do paciente
 - [ ] Confirmação da consulta pelo profissional, criando o vínculo
@@ -274,7 +277,7 @@ O plano detalhado está em [`docs/plano-melhorias.md`](docs/plano-melhorias.md).
 ## Documentação
 
 - [`CHANGELOG.md`](CHANGELOG.md): o que mudou em cada semana, em poucas linhas.
-- [`docs/semanas`](docs/semanas): o relatório de cada semana, com antes e depois, como testar e o que falta. O mais recente é o da [semana de 1 a 8 de dezembro de 2026](docs/semanas/2026-12-07.md).
+- [`docs/semanas`](docs/semanas): o relatório de cada semana, com antes e depois, como testar e o que falta. O mais recente é o da [semana de 11 a 17 de dezembro de 2026](docs/semanas/2026-12-14.md).
 - [`docs/decisoes.md`](docs/decisoes.md): as decisões do P.O. e de técnica, com data e motivo.
 - [`docs/README.md`](docs/README.md): o índice de todos os documentos.
 

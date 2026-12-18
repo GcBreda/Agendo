@@ -4,13 +4,14 @@ Mudanças do Agendô por semana, da mais recente para a mais antiga. Cada semana
 
 ## Semana de 11 a 17 de dezembro de 2026
 
-Mesma branch `semana/2026-12-07`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`. Telas nos Dias 9 a 14, e segurança e LGPD no servidor nos Dias 16 a 20. O banco de dados não mudou: nenhuma migration nova.
+Mesma branch `semana/2026-12-07`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`. Telas nos Dias 9 a 14, e segurança e LGPD nos Dias 16 a 21. O banco de dados não mudou: nenhuma migration nova.
 
 Relatório completo: [`docs/semanas/2026-12-14.md`](docs/semanas/2026-12-14.md).
 
 ### Adicionado
 
 - Aba Testes na página inicial, com o teste de fundo pastel: 20 telas em 9 cores, no computador e no celular, para o grupo comparar pelo site de demonstração (`d1e7c43`).
+- Páginas `/termos` e `/privacidade`, sem login, com os Termos de Uso e a Política de Privacidade em rascunho (versão 0.1). O que o grupo ainda não decidiu aparece marcado `[A DEFINIR]` e destacado (`eeef02e`).
 - Guia [`docs/migrations.md`](docs/migrations.md): como criar e aplicar migrations, como mudar a lista de situações e o que fazer se uma falhar (`e2a6e26`).
 - Testes de guarda novos em `frontend/src/acessibilidade.test.js`, um para cada correção abaixo (`991019c`, `8b3f552`, `feb5707`, `3a5249f`, `b011f43`, `e53e7e9`, `dcce148`, `bcda299`, `f7b0d7c`, `1f19854`, `2bcb597`, `c2a92f0`, `5e9e1cf`).
 
@@ -36,6 +37,7 @@ Relatório completo: [`docs/semanas/2026-12-14.md`](docs/semanas/2026-12-14.md).
 - Achados da conferência de 15/12: a prévia dos artigos do Código de Ética passava da caixa em 320 px, e os textos da aba Testes chegavam a 110 letras por linha (`2bcb597`, `c2a92f0`).
 - Botões e links de 32 a 42 px no celular, fora da lista do problema 4, em Meus horários, Financeiro, Pacientes, Configurações, Cadastro, Recuperar senha, página inicial, DSM-5, Prontuários e no guia "Como usar": agora 44 px. O "X" de limpar a busca do DSM-5 tinha 11 × 24 px também no computador (`5e9e1cf`).
 - Na Agenda, Compareceu, Faltou e Cancelar não perdem mais o foco do teclado enquanto o pedido vai ao servidor (`9c59b7b`).
+- No Cadastro, "Termos de Uso" e "Política de Privacidade" não abriam nada (`href="#"`). Agora abrem as páginas numa aba nova, sem perder o formulário, com 44 px no celular. No rodapé da página inicial, Privacidade, Termos e Contato viraram links (`eeef02e`).
 - As instruções para quando a migration da trava falha estavam erradas (cancelar pela tela não funciona). As certas estão em `docs/migrations.md`. Os scripts `db:migrate`, `db:generate` e `db:studio` não achavam o schema (`e2a6e26`).
 
 ### Segurança
