@@ -144,7 +144,7 @@ export const PRIVACIDADE = {
             'Consultas: data, horário, tipo, situação (marcada, realizada, falta ou cancelada), valor e observações.',
             'Prontuário psicológico: o que o profissional registra sobre as sessões. É dado de saúde, que a LGPD trata como dado pessoal sensível (art. 5º, II), e é guardado cifrado. O prontuário ainda está em construção no Agendô.',
             'Consentimento e acessos ao prontuário: a versão do termo aceito, a data e o endereço IP; e quem abriu, criou ou editou cada prontuário, quando e de qual endereço IP.',
-            'No seu navegador: os dados da sessão, para você continuar conectado, e as suas preferências de tema e de tamanho da letra.',
+            'No seu navegador: os dados da sessão, para você continuar conectado, e as suas preferências de tema, de tamanho da letra e de mostrar ou esconder os valores no Financeiro.',
           ],
         },
       ],

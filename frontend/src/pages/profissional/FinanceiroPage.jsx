@@ -3,10 +3,13 @@
 // Os totais vêm do servidor (GET /api/financeiro/resumo), que soma o valor gravado em cada consulta
 // no calendário de Brasília. A lista de sessões do mês vem das consultas do próprio profissional.
 // "Baixar PDF" gera o arquivo no navegador (utils/pdfResumo.js), com os mesmos números da tela.
+// "Esconder valores" (Dia 24) troca os valores em reais da tela por "R$ •••", para quem olha por cima do
+// ombro, e o navegador lembra a escolha. O PDF sai sempre com os valores (decisão do P.O., 17/12).
 import React, { useState } from 'react'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import { useResumoFinanceiro } from '../../hooks/useFinanceiro'
+import { valoresEscondidos, guardarValoresEscondidos } from '../../utils/preferencias'
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 
@@ -19,6 +22,12 @@ const TIPO_LABEL = {
 
 const FUSO = 'America/Sao_Paulo'
 const formatarMoeda = valor => Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+
+// Todo valor em reais da tela passa por aqui. Escondido, vira "R$ •••", e o leitor de tela ouve "valor escondido".
+function dinheiro(valor, escondido) {
+  if (!escondido) return formatarMoeda(valor)
+  return <><span aria-hidden="true">R$ •••</span><span className="sr-only">valor escondido</span></>
+}
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 const porcentagem = (parte, todo) => Math.round((parte / todo) * 100)
 
@@ -40,6 +49,13 @@ export default function FinanceiroPage() {
   const { data: resumo, isLoading, isError, refetch } = useResumoFinanceiro(ano)
   const { data: agendamentos = [], isLoading: carregandoConsultas } = useAgendamentos()
   const [pdf, setPdf] = useState('parado') // 'parado', 'gerando' ou 'erro'
+  const [escondido, setEscondido] = useState(() => valoresEscondidos())
+
+  function alternarValores() {
+    const novo = !escondido
+    setEscondido(novo)
+    guardarValoresEscondidos(novo)
+  }
 
   // Sessões realizadas do mês escolhido, no calendário de Brasília: a lista da tela e a tabela do PDF
   const chaveDoMes = `${ano}-${String(mes).padStart(2, '0')}`
@@ -102,6 +118,11 @@ export default function FinanceiroPage() {
               ${ehOAtual ? 'bg-indigo-600 text-white border-indigo-600' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
             {visao === 'ano' ? 'Ano atual' : 'Mês atual'}
           </button>
+          <button type="button" onClick={alternarValores}
+            className="min-h-[44px] mouse:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50">
+            {escondido ? <IconeOlhoFechado className="w-3.5 h-3.5" /> : <IconeOlho className="w-3.5 h-3.5" />}
+            {escondido ? 'Mostrar valores' : 'Esconder valores'}
+          </button>
           <button type="button" onClick={baixarPdf} disabled={!resumo || isError || carregandoConsultas || pdf === 'gerando'}
             className="min-h-[44px] mouse:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-600 border border-indigo-200 rounded-lg hover:bg-indigo-50 disabled:opacity-50">
             <IconeBaixar className="w-3.5 h-3.5" />
@@ -126,9 +147,9 @@ export default function FinanceiroPage() {
           </button>
         </div>
       ) : visao === 'ano' ? (
-        <VisaoAno resumo={resumo} mesEmDestaque={ano === atual.ano ? atual.mes : null} />
+        <VisaoAno resumo={resumo} mesEmDestaque={ano === atual.ano ? atual.mes : null} escondido={escondido} />
       ) : (
-        <VisaoMes resumo={resumo} mes={mes} sessoes={sessoesDoMes} />
+        <VisaoMes resumo={resumo} mes={mes} sessoes={sessoesDoMes} escondido={escondido} />
       )}
 
     </DashboardLayout>
@@ -136,7 +157,7 @@ export default function FinanceiroPage() {
 }
 
 // ── Um mês: cartões e a lista das sessões realizadas ─────────
-function VisaoMes({ resumo, mes, sessoes }) {
+function VisaoMes({ resumo, mes, sessoes, escondido }) {
   const doMes = resumo.meses[mes - 1]
   const anterior = mes === 1 ? resumo.dezembroAnterior : resumo.meses[mes - 2]
   const nomeDoMes = MESES[mes - 1].toLowerCase()
@@ -146,12 +167,13 @@ function VisaoMes({ resumo, mes, sessoes }) {
   return (
     <>
       <Cartoes>
-        <Cartao rotulo="Valor das sessões realizadas" valor={formatarMoeda(doMes.valor)}
-          {...comparacao(doMes.valor, anterior.valor, nomeDoAnterior)} />
+        {/* Com os valores escondidos, a comparação com o mês anterior também sai: dela dá para deduzir o valor */}
+        <Cartao rotulo="Valor das sessões realizadas" valor={dinheiro(doMes.valor, escondido)}
+          {...(escondido ? {} : comparacao(doMes.valor, anterior.valor, nomeDoAnterior))} />
         <Cartao rotulo="Sessões realizadas" valor={doMes.realizadas} detalhe={`em ${nomeDoMes}`} />
         <Cartao rotulo="Sessões canceladas" valor={doMes.canceladas}
           detalhe={doMesTodas ? `${porcentagem(doMes.canceladas, doMesTodas)}% das sessões do mês` : 'nenhuma sessão no mês'} />
-        <Cartao rotulo="Valor atual da consulta" valor={formatarMoeda(resumo.profissional.valorSessao)} detalhe="o do seu cadastro" />
+        <Cartao rotulo="Valor atual da consulta" valor={dinheiro(resumo.profissional.valorSessao, escondido)} detalhe="o do seu cadastro" />
       </Cartoes>
       <AvisoDoValor />
 
@@ -176,7 +198,7 @@ function VisaoMes({ resumo, mes, sessoes }) {
                     {TIPO_LABEL[ag.tipoSessao] ?? ag.tipoSessao} · {horaDeBrasilia(ag.dataHora)}
                   </p>
                 </div>
-                <p className="ml-auto text-sm font-medium text-gray-900 tabular-nums">{formatarMoeda(ag.valor)}</p>
+                <p className="ml-auto text-sm font-medium text-gray-900 tabular-nums">{dinheiro(ag.valor, escondido)}</p>
               </li>
             ))}
           </ul>
@@ -187,7 +209,7 @@ function VisaoMes({ resumo, mes, sessoes }) {
 }
 
 // ── Um ano: cartões, gráfico e a tabela mês a mês ────────────
-function VisaoAno({ resumo, mesEmDestaque }) {
+function VisaoAno({ resumo, mesEmDestaque, escondido }) {
   const { ano, meses, total } = resumo
   const todas = total.realizadas + total.canceladas
   const maior = Math.max(1, ...meses.map(m => m.realizadas))
@@ -195,7 +217,7 @@ function VisaoAno({ resumo, mesEmDestaque }) {
   return (
     <>
       <Cartoes>
-        <Cartao rotulo={`Valor das sessões em ${ano}`} valor={formatarMoeda(total.valor)} />
+        <Cartao rotulo={`Valor das sessões em ${ano}`} valor={dinheiro(total.valor, escondido)} />
         <Cartao rotulo="Sessões realizadas" valor={total.realizadas} detalhe={`em ${ano}`} />
         <Cartao rotulo="Sessões canceladas" valor={total.canceladas}
           detalhe={todas ? `${porcentagem(total.canceladas, todas)}% das sessões do ano` : 'nenhuma sessão no ano'} />
@@ -226,8 +248,9 @@ function VisaoAno({ resumo, mesEmDestaque }) {
       <section aria-labelledby="titulo-tabela" className="bg-white border border-gray-200 rounded-xl">
         <h2 id="titulo-tabela" className="px-4 sm:px-5 py-4 border-b border-gray-100 text-sm font-medium text-gray-900">Mês a mês</h2>
         {/* No celular a tabela precisa caber inteira, com o Valor à vista: mês com 3 letras e sem a coluna
-            Canceladas (o total de canceladas está no cartão). A rolagem para o lado fica só de reserva. */}
-        <div className="overflow-x-auto">
+            Canceladas (o total de canceladas está no cartão). A rolagem para o lado fica só de reserva.
+            relative: o "valor escondido" (sr-only, posição absoluta) fica dentro da rolagem e não alarga a página. */}
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">Sessões e valor por mês em {ano}</caption>
             <thead>
@@ -250,7 +273,7 @@ function VisaoAno({ resumo, mesEmDestaque }) {
                   </th>
                   <td className="text-right tabular-nums px-2 sm:px-3 py-2.5">{m.realizadas}</td>
                   <td className="hidden sm:table-cell text-right tabular-nums px-3 py-2.5">{m.canceladas}</td>
-                  <td className="text-right tabular-nums pl-2 pr-4 sm:px-5 py-2.5 whitespace-nowrap">{formatarMoeda(m.valor)}</td>
+                  <td className="text-right tabular-nums pl-2 pr-4 sm:px-5 py-2.5 whitespace-nowrap">{dinheiro(m.valor, escondido)}</td>
                 </tr>
               ))}
             </tbody>
@@ -259,7 +282,7 @@ function VisaoAno({ resumo, mesEmDestaque }) {
                 <th scope="row" className="text-left pl-4 pr-2 sm:px-5 py-3">Total</th>
                 <td className="text-right tabular-nums px-2 sm:px-3 py-3">{total.realizadas}</td>
                 <td className="hidden sm:table-cell text-right tabular-nums px-3 py-3">{total.canceladas}</td>
-                <td className="text-right tabular-nums pl-2 pr-4 sm:px-5 py-3 whitespace-nowrap">{formatarMoeda(total.valor)}</td>
+                <td className="text-right tabular-nums pl-2 pr-4 sm:px-5 py-3 whitespace-nowrap">{dinheiro(total.valor, escondido)}</td>
               </tr>
             </tfoot>
           </table>
@@ -300,6 +323,24 @@ function AvisoDoValor() {
       Os valores somam as sessões realizadas, pelo preço do dia em que cada uma foi marcada.
       Ainda não é o valor recebido: o sistema não registra pagamentos.
     </p>
+  )
+}
+
+function IconeOlho({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <circle cx="8" cy="8" r="2" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  )
+}
+
+function IconeOlhoFechado({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M2.5 13.5l11-11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
   )
 }
 
