@@ -1,19 +1,25 @@
 const { Router } = require('express')
-const { authMiddleware } = require('../middleware/auth.middleware')
-const { prisma } = require('../prisma/client')
+const { authMiddleware, requireRole } = require('../middleware/auth.middleware')
+const { validate, textoOpcionalAparado, telefoneOpcional } = require('../middleware/validate.middleware')
+const { meuCadastroPaciente, salvarPerfilPaciente } = require('../controllers/perfil.controller')
 
 const router = Router()
 
-router.use(authMiddleware)
+// Só o paciente logado, e só o próprio cadastro: o servidor sabe quem é pela sessão (Dia 27).
+// Antes, o profissional que chamasse GET /me recebia { paciente: null }; agora recebe 403.
+router.use(authMiddleware, requireRole('PACIENTE'))
 
-router.get('/me', async (req, res, next) => {
-  try {
-    const paciente = await prisma.paciente.findUnique({
-      where: { usuarioId: req.user.id },
-      include: { usuario: { select: { nome: true, email: true, telefone: true } } }
-    })
-    res.json({ paciente })
-  } catch (err) { next(err) }
-})
+router.get('/me', meuCadastroPaciente)
 
-module.exports = router 
+// Telefone e plano de saúde. "" ou null apaga; o que não vem fica como está.
+router.patch('/me',
+  [
+    telefoneOpcional(),
+    textoOpcionalAparado('planoSaude', 'Plano de saúde inválido')
+      .isLength({ max: 100 }).withMessage('Plano de saúde inválido')
+  ],
+  validate,
+  salvarPerfilPaciente
+)
+
+module.exports = router

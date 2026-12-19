@@ -16,6 +16,11 @@ const SITUACOES_EM_ABERTO = ['PENDENTE', 'CONFIRMADO']
 const NAO_CANCELA   = 'Esta consulta não pode mais ser cancelada.'
 const JA_REGISTRADA = 'Esta consulta já foi registrada ou cancelada.'
 
+// Do profissional, nas consultas, só o que as telas usam: o id e o nome (lista explícita, Dia 27).
+// Com "include", toda coluna nova do profissional, como o endereço do consultório, iria para os
+// pacientes sem nenhuma linha de código dizer isso. O e-mail já tinha saído no Dia 18.
+const PROFISSIONAL_NA_CONSULTA = { select: { id: true, usuario: { select: { nome: true } } } }
+
 // Troca a situação numa operação só, e só se a consulta ainda estiver em aberto e no horário certo.
 // Conferir num "if" e gravar depois deixaria uma brecha: com dois pedidos ao mesmo tempo
 // (o paciente cancela enquanto o profissional registra a presença), o segundo apagaria o primeiro.
@@ -154,7 +159,7 @@ async function criar(req, res, next) {
           status:        'PENDENTE' // até existir pagamento de verdade, toda consulta nasce pendente
         },
         include: {
-          profissional: { include: { usuario: { select: { nome: true } } } },
+          profissional: PROFISSIONAL_NA_CONSULTA,
           paciente:     { include: { usuario: { select: { nome: true } } } }
         }
       })
@@ -200,8 +205,7 @@ async function listar(req, res, next) {
     const agendamentos = await prisma.agendamento.findMany({
       where,
       include: {
-        // Do profissional, só o nome: o e-mail ia para o paciente e nenhuma tela usava (Dia 18)
-        profissional: { include: { usuario: { select: { nome: true } } } },
+        profissional: PROFISSIONAL_NA_CONSULTA,
         paciente:     { include: { usuario: { select: { nome: true } } } },
         pagamento:    { select: { valor: true, status: true, metodo: true } }
       },

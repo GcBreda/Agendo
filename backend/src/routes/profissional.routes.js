@@ -12,7 +12,7 @@ const {
   duracaoValida, intervaloValido, errosDasFaixas
 } = require('../utils/agenda')
 const {
-  MODALIDADES, UFS, LIMITE_BIO, ENDERECO, atendePresencial, FORMATO_CEP, cepComHifen
+  MODALIDADES, UFS, LIMITE_BIO, ENDERECO, ENDERECO_PUBLICO, atendePresencial, FORMATO_CEP, cepComHifen
 } = require('../utils/perfil')
 
 const router = Router()
@@ -86,9 +86,13 @@ router.put('/me/horarios', authMiddleware, requireRole('PROFISSIONAL'), regrasDo
 // Só o que a tela mostra e o que é público num consultório: nome, CRP, especialidade, bio, valor e
 // duração. Antes ia o registro inteiro, com o e-mail, o usuarioId e o criadoEm (Dia 18; LGPD, art. 6º,
 // necessidade). O nome continua em "usuario.nome", o formato que o Agendar lê.
+// Desde o Dia 27, também a forma de atendimento e o bairro, a cidade e a UF do consultório. Rua,
+// número, complemento e CEP não: muitos psicólogos atendem em casa, e o endereço completo vai só
+// para quem tem consulta marcada. O telefone do profissional também não.
 // A rota GET /:id saiu no Dia 18 (decisão de 15/12): nenhuma tela usava, e ela devolvia o mesmo e-mail.
 const CAMPOS_PUBLICOS = {
   id: true, crp: true, especialidade: true, bio: true, valorSessao: true, duracaoPadrao: true,
+  modalidade: true, ...Object.fromEntries(ENDERECO_PUBLICO.map(campo => [campo, true])),
   usuario: { select: { nome: true } }
 }
 

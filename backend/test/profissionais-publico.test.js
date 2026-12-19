@@ -3,6 +3,9 @@
 // login, manda só o que o Agendar mostra: o e-mail, o usuarioId e o criadoEm saíram. A rota
 // GET /api/profissionais/:id saiu (decisão de 15/12). E a lista de consultas não manda mais ao
 // paciente o e-mail do profissional.
+// Dia 27: a lista pública ganha a forma de atendimento e o bairro, a cidade e a UF do consultório,
+// mas nunca a rua, o número, o complemento, o CEP ou o telefone. E a lista de consultas passa a
+// mandar do profissional só o id e o nome (lista explícita no lugar do include).
 //
 // Roda sem PostgreSQL: usa o banco falso em memória (helpers/banco-falso.js). Dados fictícios.
 
@@ -16,13 +19,17 @@ const INATIVO = randomUUID()
 const criadoEm = new Date('2026-11-01T12:00:00Z')
 const banco = criarBancoFalso({
   usuarios: [
-    { id: 'u-pro', perfil: 'PROFISSIONAL', nome: 'Dra. Lista Pública', email: 'dra.lista@exemplo.test', cpf: '444.444.444-44' },
+    { id: 'u-pro', perfil: 'PROFISSIONAL', nome: 'Dra. Lista Pública', email: 'dra.lista@exemplo.test', cpf: '444.444.444-44',
+      telefone: '(15) 3333-4444' },
     { id: 'u-ina', perfil: 'PROFISSIONAL', nome: 'Dr. Inativo', email: 'dr.inativo@exemplo.test', cpf: '555.555.555-55' },
     { id: 'u-pac', perfil: 'PACIENTE', nome: 'Paciente Lista', email: 'paciente.lista@exemplo.test', cpf: '666.666.666-66' }
   ],
   profissionais: [
     { id: ATIVO, usuarioId: 'u-pro', crp: '06/000010', especialidade: 'TCC', bio: 'Bio fictícia.',
-      valorSessao: 180, duracaoPadrao: 50, intervaloMin: 10, ativo: true, criadoEm },
+      valorSessao: 180, duracaoPadrao: 50, intervaloMin: 10, ativo: true, criadoEm,
+      modalidade: 'PRESENCIAL_E_ONLINE', enderecoRua: 'Rua Escondida da Lista', enderecoNumero: '4321',
+      enderecoComplemento: 'Casa dos fundos', enderecoCep: '18999-111', enderecoBairro: 'Bairro Fictício',
+      enderecoCidade: 'Cidade Fictícia', enderecoUf: 'SP' },
     { id: INATIVO, usuarioId: 'u-ina', crp: '06/000011', especialidade: 'TCC', bio: null,
       valorSessao: 150, duracaoPadrao: 50, intervaloMin: 10, ativo: false, criadoEm }
   ],
@@ -58,13 +65,15 @@ describe('lista pública de profissionais sem e-mail, e /:id fora (Dia 18)', () 
     const { profissionais } = await res.json()
     assert.deepEqual(profissionais, [{
       id: ATIVO, crp: '06/000010', especialidade: 'TCC', bio: 'Bio fictícia.', valorSessao: 180, duracaoPadrao: 50,
+      modalidade: 'PRESENCIAL_E_ONLINE', enderecoBairro: 'Bairro Fictício', enderecoCidade: 'Cidade Fictícia', enderecoUf: 'SP',
       usuario: { nome: 'Dra. Lista Pública' } // o formato que o Agendar lê (p.usuario?.nome)
     }])
   })
 
   test('a resposta não tem e-mail, usuarioId nem criadoEm em lugar nenhum', async () => {
     const texto = await (await pedir('/profissionais')).text()
-    for (const proibido of ['dra.lista@exemplo.test', 'email', 'usuarioId', 'criadoEm', 'u-pro', 'intervaloMin']) {
+    for (const proibido of ['dra.lista@exemplo.test', 'email', 'usuarioId', 'criadoEm', 'u-pro', 'intervaloMin',
+      'Rua Escondida da Lista', '4321', 'Casa dos fundos', '18999-111', 'enderecoRua', 'enderecoCep', '3333-4444', 'telefone']) {
       assert.equal(texto.includes(proibido), false, `a resposta tem "${proibido}"`)
     }
   })
@@ -85,5 +94,17 @@ describe('lista pública de profissionais sem e-mail, e /:id fora (Dia 18)', () 
     assert.equal(agendamentos.length, 1)
     assert.deepEqual(agendamentos[0].profissional.usuario, { nome: 'Dra. Lista Pública' })
     assert.equal(JSON.stringify(agendamentos).includes('dra.lista@exemplo.test'), false)
+  })
+
+  test('nas consultas, do profissional só vão o id e o nome: coluna nova não sai sem querer (Dia 27)', async () => {
+    for (const quem of ['u-pac', 'u-pro']) {
+      const token = jwt.sign({ id: quem }, process.env.JWT_SECRET)
+      const { agendamentos } = await (await pedir('/agendamentos', token)).json()
+      assert.deepEqual(agendamentos[0].profissional, { id: ATIVO, usuario: { nome: 'Dra. Lista Pública' } }, quem)
+      const texto = JSON.stringify(agendamentos)
+      for (const proibido of ['3333-4444', '444.444.444-44', '06/000010', 'Bio fictícia']) {
+        assert.equal(texto.includes(proibido), false, `${quem}: a lista de consultas tem "${proibido}"`)
+      }
+    }
   })
 })

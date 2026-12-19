@@ -82,4 +82,53 @@ async function salvarPerfilProfissional(req, res, next) {
   }
 }
 
-module.exports = { meuPerfilProfissional, salvarPerfilProfissional, camposValidados }
+// ── Paciente ─────────────────────────────────────────────────
+
+// O que a tela Configurações mostra do paciente. Lista explícita: antes ia o registro inteiro
+// (data de nascimento, carteirinha, observações), que nenhuma tela usava.
+const CADASTRO_DO_PACIENTE = {
+  planoSaude: true,
+  usuario: { select: { nome: true, email: true, telefone: true } }
+}
+
+// GET /api/pacientes/me
+async function meuCadastroPaciente(req, res, next) {
+  try {
+    const paciente = await prisma.paciente.findUnique({
+      where: { usuarioId: req.user.id },
+      select: CADASTRO_DO_PACIENTE
+    })
+    if (!paciente) return res.status(404).json(NAO_ENCONTRADO)
+    res.json({ paciente })
+  } catch (err) {
+    next(err)
+  }
+}
+
+// PATCH /api/pacientes/me: telefone e plano de saúde; só os campos enviados mudam
+async function salvarPerfilPaciente(req, res, next) {
+  try {
+    const atual = await prisma.paciente.findUnique({
+      where: { usuarioId: req.user.id },
+      select: { id: true }
+    })
+    if (!atual) return res.status(404).json(NAO_ENCONTRADO)
+
+    const { telefone, planoSaude } = camposValidados(req)
+    const paciente = await prisma.paciente.update({
+      where: { id: atual.id },
+      data: {
+        planoSaude,
+        ...(telefone !== undefined && { usuario: { update: { telefone } } })
+      },
+      select: CADASTRO_DO_PACIENTE
+    })
+    res.json({ paciente })
+  } catch (err) {
+    next(err)
+  }
+}
+
+module.exports = {
+  meuPerfilProfissional, salvarPerfilProfissional, meuCadastroPaciente, salvarPerfilPaciente, camposValidados
+}

@@ -66,6 +66,40 @@ function criarBancoFalso(inicial = {}) {
   const acharProfissional = where =>
     db.profissionais.find(p => (where.id ? p.id === where.id : p.usuarioId === where.usuarioId)) || null
 
+  const acharPaciente = where =>
+    db.pacientes.find(p => (where.id ? p.id === where.id : p.usuarioId === where.usuarioId)) || null
+
+  // Um registro com o "select" pedido e, se pedido, o usuário dentro (nome, telefone...), como o Prisma
+  const comSelect = (registro, select) => {
+    if (!registro) return null
+    const saida = escolher(registro, select)
+    if (select?.usuario) saida.usuario = escolher(db.usuarios.find(u => u.id === registro.usuarioId), select.usuario.select)
+    return saida
+  }
+
+  // Uma consulta com o profissional, o paciente e o pagamento pedidos no "include"
+  const comRelacoes = (a, include) => {
+    const saida = { ...a }
+    if (include.profissional) saida.profissional = relacao(db.profissionais.find(p => p.id === a.profissionalId), include.profissional)
+    if (include.paciente) saida.paciente = relacao(db.pacientes.find(p => p.id === a.pacienteId), include.paciente)
+    if (include.pagamento) saida.pagamento = escolher(db.pagamentos.find(p => p.id === a.pagamentoId) || null, include.pagamento.select)
+    return saida
+  }
+
+  // Uma relação pedida dentro do "include" de uma consulta: com "select" vêm só os campos pedidos
+  // (Dia 27: o profissional vai com id e nome); com "include", o registro inteiro e o usuário pedido
+  const relacao = (registro, pedido) => {
+    if (!registro) return null
+    if (pedido === true) return { ...registro }
+    if (pedido.select) return comSelect(registro, pedido.select)
+    return {
+      ...registro,
+      ...(pedido.include?.usuario
+        ? { usuario: escolher(db.usuarios.find(u => u.id === registro.usuarioId), pedido.include.usuario.select) }
+        : {})
+    }
+  }
+
   const cliente = {
     _dados: db,
 
@@ -87,7 +121,19 @@ function criarBancoFalso(inicial = {}) {
     },
 
     paciente: {
-      findUnique: async ({ where }) => db.pacientes.find(p => p.usuarioId === where.usuarioId) || null
+      findUnique: async ({ where, select }) => {
+        const p = acharPaciente(where)
+        return select ? comSelect(p, select) : (p && { ...p })
+      },
+      // Como o profissional.update: campo undefined não muda, e "usuario: { update }" grava o telefone
+      update: async ({ where, data, select }) => {
+        const p = acharPaciente(where)
+        if (!p) throw Object.assign(new Error('Registro não encontrado'), { code: 'P2025' })
+        const { usuario, ...campos } = data
+        atribuir(p, campos)
+        if (usuario?.update) atribuir(db.usuarios.find(u => u.id === p.usuarioId), usuario.update)
+        return comSelect(p, select)
+      }
     },
 
     profissional: {
@@ -180,24 +226,11 @@ function criarBancoFalso(inicial = {}) {
           lista = [...lista].sort((x, y) => sentido * (x.dataHora - y.dataHora))
         }
         if (!include) return lista.map(a => escolher(a, select))
-        // O registro com o "usuario" pedido no include (nome, e-mail...), como o Prisma devolve
-        const comUsuario = (registro, pedido) => registro && {
-          ...registro,
-          ...(pedido?.include?.usuario
-            ? { usuario: escolher(db.usuarios.find(u => u.id === registro.usuarioId), pedido.include.usuario.select) }
-            : {})
-        }
-        return lista.map(a => {
-          const saida = { ...a }
-          if (include.profissional) saida.profissional = comUsuario(db.profissionais.find(p => p.id === a.profissionalId), include.profissional)
-          if (include.paciente) saida.paciente = comUsuario(db.pacientes.find(p => p.id === a.pacienteId), include.paciente)
-          if (include.pagamento) saida.pagamento = escolher(db.pagamentos.find(p => p.id === a.pagamentoId) || null, include.pagamento.select)
-          return saida
-        })
+        return lista.map(a => comRelacoes(a, include))
       },
       // Como o índice agendamentos_horario_em_aberto_key do banco: duas consultas em aberto no mesmo
       // horário do mesmo profissional dão o erro P2002 do Prisma
-      create: async ({ data }) => {
+      create: async ({ data, include }) => {
         const novo = { id: randomUUID(), duracaoMin: 50, status: 'PENDENTE', ...data }
         const emAberto = s => s === 'PENDENTE' || s === 'CONFIRMADO'
         const repetida = emAberto(novo.status) && db.agendamentos.some(a => emAberto(a.status) &&
@@ -207,7 +240,7 @@ function criarBancoFalso(inicial = {}) {
             { name: 'PrismaClientKnownRequestError', code: 'P2002' })
         }
         db.agendamentos.push(novo)
-        return { ...novo }
+        return include ? comRelacoes(novo, include) : { ...novo }
       }
     },
 
