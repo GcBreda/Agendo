@@ -221,25 +221,18 @@ describe('entradas com o tipo errado recebem 422, nunca 500', () => {
       ({ profissionalId, dataHora: `${segunda}T${hora}:00`, tipoSessao: 'ACOMPANHAMENTO', ...extra })
     const marcar = corpo => pedir('/agendamentos', { corpo, token: tokenPaciente })
 
-    test('observações como objeto ou longas demais: 422', async () => {
-      assert.equal((await marcar(consulta('08:00', { observacoes: { a: 1 } }))).status, 422)
-      assert.equal((await marcar(consulta('08:00', { observacoes: 'x'.repeat(1001) }))).status, 422)
-    })
-
-    test('observações false ou 0: 422 (dava erro 500)', async () => {
-      for (const observacoes of [false, 0]) {
-        const r = await resultado(await marcar(consulta('08:00', { observacoes })))
-        assert.equal(r.status, 422, JSON.stringify(observacoes))
-        assert.deepEqual(r.mensagens, ['Observações inválidas'])
-      }
-    })
-
-    test('observações em branco ("" ou null): 201, gravadas como null', async () => {
-      for (const [hora, observacoes] of [['11:00', ''], ['13:00', null]]) {
+    test('observações no pedido de marcar são ignoradas (Dia 30): nada é gravado, e nenhum tipo dá erro', async () => {
+      // Antes: texto aberto, de até 1000 letras, gravado na consulta pelo paciente (Dia 16 tratava os tipos).
+      // Agora as observações práticas são do profissional e ficam cifradas (observacoes.test.js); o campo
+      // no pedido de marcar não tem mais efeito, seja qual for o tipo.
+      const casos = [['08:00', { a: 1 }], ['10:00', 'x'.repeat(1001)], ['11:00', false], ['12:00', 0], ['13:00', ''],
+        ['14:00', 'Primeira vez na clínica (texto fictício).']]
+      for (const [hora, observacoes] of casos) {
         const res = await marcar(consulta(hora, { observacoes }))
         assert.equal(res.status, 201, JSON.stringify(observacoes))
         const { agendamento } = await res.json()
-        assert.equal(banco._dados.agendamentos.find(a => a.id === agendamento.id).observacoes, null)
+        assert.equal('observacoes' in agendamento, false)
+        assert.equal('observacoes' in banco._dados.agendamentos.find(a => a.id === agendamento.id), false)
       }
     })
 
@@ -258,11 +251,5 @@ describe('entradas com o tipo errado recebem 422, nunca 500', () => {
       assert.equal(noBanco.pagamentoId, null)
     })
 
-    test('observações em texto: 201 e gravadas', async () => {
-      const res = await marcar(consulta('10:00', { observacoes: 'Primeira vez na clínica (texto fictício).' }))
-      assert.equal(res.status, 201)
-      const { agendamento } = await res.json()
-      assert.equal(banco._dados.agendamentos.find(a => a.id === agendamento.id).observacoes, 'Primeira vez na clínica (texto fictício).')
-    })
   })
 })

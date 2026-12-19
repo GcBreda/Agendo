@@ -141,7 +141,8 @@ export const PRIVACIDADE = {
             'Conta: nome, e-mail, CPF, telefone e o tipo de conta (paciente ou profissional). A senha não é guardada: o Agendô guarda só um código calculado a partir dela (hash), que não permite descobrir a senha.',
             'Paciente: data de nascimento, plano de saúde e número da carteirinha, quando você informa.',
             'Profissional: número do CRP, especialidade, apresentação, valor e duração da sessão, horários e forma de atendimento (presencial, on-line ou os dois) e, para quem atende presencialmente, o endereço do consultório.',
-            'Consultas: data, horário, tipo, situação (marcada, realizada, falta ou cancelada), valor e observações.',
+            'Consultas: data, horário, tipo, situação (marcada, realizada, falta ou cancelada) e valor.',
+            'Observações práticas da consulta, quando o profissional escreve (por exemplo, "trazer o encaminhamento"): só ele lê, e o texto é guardado cifrado.',
             'Prontuário psicológico: o que o profissional registra sobre as sessões. É dado de saúde, que a LGPD trata como dado pessoal sensível (art. 5º, II), e é guardado cifrado. O prontuário ainda está em construção no Agendô.',
             'Consentimento e acessos ao prontuário: a versão do termo aceito, a data e o endereço IP; e quem abriu, criou ou editou cada prontuário, quando e de qual endereço IP.',
             'No seu navegador: os dados da sessão, para você continuar conectado, e as suas preferências de tema, de tamanho da letra e de mostrar ou esconder os valores no Financeiro.',
@@ -226,7 +227,7 @@ export const PRIVACIDADE = {
       blocos: [
         {
           lista: [
-            'O conteúdo do prontuário é cifrado (AES-256-GCM) antes de ser gravado, e a chave fica fora do banco de dados.',
+            'O conteúdo do prontuário e as observações práticas das consultas são cifrados (AES-256-GCM) antes de serem gravados, e a chave fica fora do banco de dados.',
             'Cada edição do prontuário cria uma versão nova: nada é sobrescrito, e o histórico não pode ser apagado.',
             'A senha é guardada só como hash (bcrypt).',
             'Em cada pedido, o Agendô confere quem está conectado e o tipo de conta, e limita as tentativas de login.',

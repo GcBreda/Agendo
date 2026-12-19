@@ -57,6 +57,7 @@ const combinaComIn = (registro, where = {}) =>
 function criarBancoFalso(inicial = {}) {
   const db = {
     usuarios: [], pacientes: [], profissionais: [], disponibilidades: [], agendamentos: [], pagamentos: [], refreshTokens: [],
+    observacoesConsulta: [],
     ...structuredClone(inicial)
   }
 
@@ -184,10 +185,17 @@ function criarBancoFalso(inicial = {}) {
     },
 
     agendamento: {
-      // Busca pelo id; "include" traz o paciente e o profissional da consulta
-      findUnique: async ({ where, include }) => {
+      // Busca pelo id; "include" traz o paciente e o profissional da consulta. Com "select" (Dia 30:
+      // a dona das observações), só os campos pedidos, e a relação com o "select" dela.
+      findUnique: async ({ where, include, select }) => {
         const a = db.agendamentos.find(x => x.id === where.id)
         if (!a) return null
+        if (select) {
+          const escolhido = escolher(a, select)
+          if (select.profissional) escolhido.profissional = relacao(db.profissionais.find(p => p.id === a.profissionalId), select.profissional)
+          if (select.paciente) escolhido.paciente = relacao(db.pacientes.find(p => p.id === a.pacienteId), select.paciente)
+          return escolhido
+        }
         const saida = { ...a }
         if (include?.paciente) saida.paciente = { ...db.pacientes.find(p => p.id === a.pacienteId) }
         if (include?.profissional) saida.profissional = { ...db.profissionais.find(p => p.id === a.profissionalId) }
@@ -241,6 +249,27 @@ function criarBancoFalso(inicial = {}) {
         }
         db.agendamentos.push(novo)
         return include ? comRelacoes(novo, include) : { ...novo }
+      }
+    },
+
+    // Observações práticas da consulta (Dia 30): o bloco cifrado, uma linha por consulta
+    observacaoConsulta: {
+      findUnique: async ({ where }) => {
+        const o = db.observacoesConsulta.find(x => x.agendamentoId === where.agendamentoId)
+        return o ? { ...o } : null
+      },
+      upsert: async ({ where, create, update }) => {
+        const o = db.observacoesConsulta.find(x => x.agendamentoId === where.agendamentoId)
+        if (o) return { ...atribuir(o, { ...update, atualizadoEm: new Date() }) }
+        const nova = { id: randomUUID(), chaveId: 1, ...create, atualizadoEm: new Date() }
+        db.observacoesConsulta.push(nova)
+        return { ...nova }
+      },
+      // Como o Prisma: filtro com valor undefined não filtra nada (apagaria todas)
+      deleteMany: async ({ where = {} } = {}) => {
+        const antes = db.observacoesConsulta.length
+        db.observacoesConsulta = db.observacoesConsulta.filter(x => !combina(x, where))
+        return { count: antes - db.observacoesConsulta.length }
       }
     },
 

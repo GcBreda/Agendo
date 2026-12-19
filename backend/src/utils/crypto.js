@@ -41,6 +41,14 @@ function aadAnotacao(anotacaoId) {
   return Buffer.from(`agendo|anotacao|v1|${anotacaoId}`, 'utf8')
 }
 
+// Observações práticas da consulta (Dia 30): o AAD liga o bloco à consulta. Um bloco copiado para
+// outra consulta não decifra, e o prefixo diferente impede que um bloco de prontuário ou de anotação
+// seja lido como observação.
+function aadObservacao(agendamentoId) {
+  if (!agendamentoId) throw new Error('AAD de observação inválido.')
+  return Buffer.from(`agendo|observacao-consulta|v1|${agendamentoId}`, 'utf8')
+}
+
 // ── Cifrar ───────────────────────────────────────────────────
 // objeto: { anotacoes, cid, lembretes } (ou { texto } nas anotações pessoais)
 // aad:    Buffer gerado por aadProntuario/aadAnotacao (obrigatório)
@@ -83,4 +91,4 @@ function decifrar({ conteudoCifrado, iv, authTag, chaveId = CHAVE_ID }, aad) {
   }
 }
 
-module.exports = { carregarChave, aadProntuario, aadAnotacao, cifrar, decifrar, CHAVE_ID }
+module.exports = { carregarChave, aadProntuario, aadAnotacao, aadObservacao, cifrar, decifrar, CHAVE_ID }

@@ -120,7 +120,8 @@ async function criar(req, res, next) {
   try {
     // pagamentoId não é lido do pedido: o pagamento ainda é simulado, e qualquer id enviado pelo site
     // deixava a consulta "Confirmada" (ou dava erro 500, se o pagamento não existisse)
-    const { profissionalId, dataHora, tipoSessao, observacoes } = req.body
+    // observacoes não entra mais (Dia 30): as observações práticas são do profissional, cifradas
+    const { profissionalId, dataHora, tipoSessao } = req.body
     const pacienteId = req.user.id // vem do JWT — nunca do body
 
     // Busca o paciente pelo usuário autenticado
@@ -175,7 +176,6 @@ async function criar(req, res, next) {
           duracaoMin:    profissional.duracaoPadrao,
           valor:         profissional.valorSessao, // fica gravado: mudar o preço depois não muda esta consulta
           tipoSessao:    tipoSessao.toUpperCase(),
-          observacoes,
           status:        'PENDENTE' // até existir pagamento de verdade, toda consulta nasce pendente
         },
         include: {
