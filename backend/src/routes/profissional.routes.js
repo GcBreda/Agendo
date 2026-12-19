@@ -1,15 +1,58 @@
  const { Router } = require('express')
 const { body } = require('express-validator')
 const { authMiddleware, requireRole } = require('../middleware/auth.middleware')
-const { validate } = require('../middleware/validate.middleware')
+const {
+  validate, textoOpcionalAparado, telefoneOpcional, valorEmReais
+} = require('../middleware/validate.middleware')
 const { prisma } = require('../prisma/client')
 const { meusHorarios, salvarMeusHorarios } = require('../controllers/horarios.controller')
+const { meuPerfilProfissional, salvarPerfilProfissional } = require('../controllers/perfil.controller')
 const {
   DIAS_SEMANA, LIMITES, MENSAGEM_DURACAO, MENSAGEM_INTERVALO,
   duracaoValida, intervaloValido, errosDasFaixas
 } = require('../utils/agenda')
+const {
+  MODALIDADES, UFS, LIMITE_BIO, ENDERECO, atendePresencial, FORMATO_CEP, cepComHifen
+} = require('../utils/perfil')
 
 const router = Router()
+
+// ── Perfil do profissional logado (Dia 27) ───────────────────
+// Telefone, apresentação, valor da sessão, forma de atendimento e endereço do consultório.
+// PATCH: só o que vem no pedido muda; "" ou null apaga os campos opcionais.
+
+// Cada campo do endereço: texto, sem espaços nas pontas, em branco = null, com tamanho máximo.
+// A UF aceita minúscula e é gravada em maiúscula; o CEP aceita sem hífen e é gravado com.
+function regraDoEndereco({ campo, max, invalido }) {
+  const regra = textoOpcionalAparado(campo, invalido).isLength({ max }).withMessage(invalido).bail()
+  if (campo === 'enderecoUf') return regra.toUpperCase().isIn(UFS).withMessage(invalido)
+  if (campo === 'enderecoCep') return regra.matches(FORMATO_CEP).withMessage(invalido).bail().customSanitizer(cepComHifen)
+  return regra
+}
+
+const MENSAGEM_MODALIDADE = 'Forma de atendimento inválida.'
+
+const regrasDoPerfilProfissional = [
+  telefoneOpcional(),
+  textoOpcionalAparado('bio', 'Apresentação inválida.')
+    .isLength({ max: LIMITE_BIO }).withMessage(`Apresentação: até ${LIMITE_BIO} caracteres.`),
+  valorEmReais('valorSessao'),
+  body('modalidade').optional()
+    .isString().withMessage(MENSAGEM_MODALIDADE).bail()
+    .isIn(MODALIDADES).withMessage(MENSAGEM_MODALIDADE),
+  // Endereço e forma de atendimento vão juntos: um campo do endereço sem a forma é recusado
+  ...ENDERECO.map(({ campo }) => body(campo)
+    .custom((valor, { req }) => valor === undefined || req.body.modalidade !== undefined)
+    .withMessage('Envie a forma de atendimento junto com o endereço.')),
+  ...ENDERECO.map(regraDoEndereco),
+  // Quem atende presencialmente precisa de rua, número, bairro, cidade e UF
+  ...ENDERECO.filter(e => e.obrigatorio).map(({ campo, obrigatorio }) => body(campo)
+    .if(body('modalidade').custom(atendePresencial))
+    .custom(valor => typeof valor === 'string' && valor !== '').withMessage(obrigatorio))
+]
+
+router.get('/me', authMiddleware, requireRole('PROFISSIONAL'), meuPerfilProfissional)
+router.patch('/me', authMiddleware, requireRole('PROFISSIONAL'), regrasDoPerfilProfissional, validate, salvarPerfilProfissional)
 
 // ── "Meus horários" do profissional logado ───────────────────
 

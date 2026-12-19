@@ -109,6 +109,13 @@ enum BaseLegal {
   TUTELA_SAUDE
 }
 
+// Como o profissional atende: no consultório, on-line ou dos dois jeitos (Dia 27)
+enum ModalidadeAtendimento {
+  PRESENCIAL
+  ONLINE
+  PRESENCIAL_E_ONLINE
+}
+
 // ─────────────────────────────────────────
 // Entidades principais
 // ─────────────────────────────────────────
@@ -178,6 +185,19 @@ model Profissional {
   bio             String?
   ativo           Boolean       @default(true)
   criadoEm        DateTime      @default(now()) @map("criado_em")
+
+  // Forma de atendimento e endereço do consultório, salvos pelo próprio profissional (Dia 27).
+  // Vazios = "não informado". Bairro, cidade e UF são públicos (Agendar); rua, número, complemento
+  // e CEP vão só para o próprio profissional e para os pacientes com consulta em aberto com ele.
+  // Quem atende só on-line fica sem endereço: a gravação apaga as colunas.
+  modalidade          ModalidadeAtendimento?
+  enderecoCep         String?                @map("endereco_cep")
+  enderecoRua         String?                @map("endereco_rua")
+  enderecoNumero      String?                @map("endereco_numero")
+  enderecoComplemento String?                @map("endereco_complemento")
+  enderecoBairro      String?                @map("endereco_bairro")
+  enderecoCidade      String?                @map("endereco_cidade")
+  enderecoUf          String?                @map("endereco_uf")
 
   usuario           Usuario            @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   disponibilidades  Disponibilidade[]

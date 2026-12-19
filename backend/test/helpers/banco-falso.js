@@ -39,6 +39,13 @@ const combinaComFiltro = (registro, where = {}) =>
     return registro[campo] === valor
   })
 
+// Grava os campos de "data" como o Prisma: campo com valor undefined NÃO muda nada (null apaga).
+// Sem isso, um Object.assign gravaria undefined, e o teste passaria onde o Prisma de verdade falharia.
+function atribuir(alvo, dados = {}) {
+  for (const [campo, valor] of Object.entries(dados)) if (valor !== undefined) alvo[campo] = valor
+  return alvo
+}
+
 // Igualdade e "{ in: [...] }", como no Prisma; valor undefined é IGNORADO, como em "combina"
 const combinaComIn = (registro, where = {}) =>
   Object.entries(where).every(([campo, valor]) =>
@@ -96,10 +103,17 @@ function criarBancoFalso(inicial = {}) {
         }
         return saida
       },
-      update: async ({ where, data }) => {
+      // Como o Prisma: campo undefined não muda nada, e "usuario: { update }" é o update aninhado
+      // (o telefone mora em usuarios). Devolve com o "select" pedido, inclusive o do usuário.
+      update: async ({ where, data, select }) => {
         const p = acharProfissional(where)
-        Object.assign(p, data)
-        return { ...p }
+        if (!p) throw Object.assign(new Error('Registro não encontrado'), { code: 'P2025' })
+        const { usuario, ...campos } = data
+        atribuir(p, campos)
+        if (usuario?.update) atribuir(db.usuarios.find(u => u.id === p.usuarioId), usuario.update)
+        const saida = escolher(p, select)
+        if (select?.usuario) saida.usuario = escolher(db.usuarios.find(u => u.id === p.usuarioId), select.usuario.select)
+        return saida
       },
       // A lista pública do Agendar: filtro simples e "select", com o nome do usuário dentro
       findMany: async ({ where, select } = {}) => db.profissionais

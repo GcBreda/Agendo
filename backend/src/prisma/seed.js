@@ -29,6 +29,15 @@ async function main() {
           valorSessao:  180,
           duracaoPadrao: 50,
           bio:          'Psicóloga especializada em TCC e transtornos de ansiedade.',
+          // Endereço fictício, só para testar a forma de atendimento e as rotas (Dias 27 e 29)
+          modalidade:          'PRESENCIAL_E_ONLINE',
+          enderecoRua:         'Avenida Fictícia',
+          enderecoNumero:      '1000',
+          enderecoComplemento: 'Sala 12',
+          enderecoBairro:      'Centro',
+          enderecoCidade:      'Sorocaba',
+          enderecoUf:          'SP',
+          enderecoCep:         '18000-000',
           disponibilidades: {
             createMany: {
               data: [
