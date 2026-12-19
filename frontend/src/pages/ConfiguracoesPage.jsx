@@ -178,7 +178,7 @@ function FormularioPaciente({ cadastro }) {
   })
   return (
     <form onSubmit={e => salvar(e, corpoDoPaciente(form))} noValidate>
-      <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-3">
+      <div className="grid grid-cols-1 xl:grid-cols-2 xl:gap-3">
         <CampoEditavel {...campo('telefone')} rotulo="Telefone (opcional)" type="tel" inputMode="tel" autoComplete="tel" maxLength={20}/>
         <CampoEditavel {...campo('planoSaude')} rotulo="Plano de saúde (opcional)" maxLength={100} autoComplete="off"
           dica="Deixe em branco se a consulta é particular."/>
@@ -202,7 +202,7 @@ function FormularioProfissional({ perfil }) {
 
   return (
     <form onSubmit={e => salvar(e, corpoDoProfissional(form))} noValidate>
-      <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-3">
+      <div className="grid grid-cols-1 xl:grid-cols-2 xl:gap-3">
         <CampoEditavel {...campo('telefone')} rotulo="Telefone (opcional)" type="tel" inputMode="tel" autoComplete="tel" maxLength={20}
           dica="Só você vê o seu telefone."/>
         <CampoEditavel {...campo('valorSessao')} rotulo="Valor da sessão (R$)" inputMode="decimal" autoComplete="off" maxLength={12}
@@ -238,10 +238,10 @@ function FormularioProfissional({ perfil }) {
           <p className="text-xs text-gray-500 mb-3 max-w-prose">
             Bairro, cidade e UF aparecem para todos no Agendar. Rua, número, complemento e CEP, só para quem tem consulta marcada com você.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-6 sm:gap-x-3">
+          <div className="grid grid-cols-1 xl:grid-cols-6 xl:gap-x-3">
             {CAMPOS_DO_ENDERECO.map(c => {
-              const largura = { enderecoCep: 'sm:col-span-2', enderecoRua: 'sm:col-span-4', enderecoNumero: 'sm:col-span-2',
-                enderecoComplemento: 'sm:col-span-4', enderecoBairro: 'sm:col-span-3', enderecoCidade: 'sm:col-span-2', enderecoUf: 'sm:col-span-1' }[c.nome]
+              const largura = { enderecoCep: 'xl:col-span-2', enderecoRua: 'xl:col-span-4', enderecoNumero: 'xl:col-span-2',
+                enderecoComplemento: 'xl:col-span-4', enderecoBairro: 'xl:col-span-3', enderecoCidade: 'xl:col-span-2', enderecoUf: 'xl:col-span-1' }[c.nome]
               if (c.nome === 'enderecoUf') {
                 const { id, valor, aoMudar, erro } = campo('enderecoUf')
                 return (
@@ -297,8 +297,9 @@ function PainelPerfil({ usuario }) {
         </div>
       </div>
 
-      {/* Celular: um campo embaixo do outro. A partir de 640 px, duas colunas. */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-3">
+      {/* Um campo embaixo do outro; duas colunas só a partir de 1280 px. Entre 640 e 1280 px, com o menu das
+          Configurações ao lado e a letra maior, duas colunas deixavam o e-mail e o CEP cortados dentro do campo. */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 xl:gap-3">
         <Field label="Nome completo" value={usuario?.nome || ''} readOnly/>
         <Field label="E-mail" value={usuario?.email || ''} readOnly/>
       </div>
