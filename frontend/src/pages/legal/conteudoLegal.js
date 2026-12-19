@@ -140,7 +140,7 @@ export const PRIVACIDADE = {
           lista: [
             'Conta: nome, e-mail, CPF, telefone e o tipo de conta (paciente ou profissional). A senha não é guardada: o Agendô guarda só um código calculado a partir dela (hash), que não permite descobrir a senha.',
             'Paciente: data de nascimento, plano de saúde e número da carteirinha, quando você informa.',
-            'Profissional: número do CRP, especialidade, apresentação, valor e duração da sessão e os horários de atendimento.',
+            'Profissional: número do CRP, especialidade, apresentação, valor e duração da sessão, horários e forma de atendimento (presencial, on-line ou os dois) e, para quem atende presencialmente, o endereço do consultório.',
             'Consultas: data, horário, tipo, situação (marcada, realizada, falta ou cancelada), valor e observações.',
             'Prontuário psicológico: o que o profissional registra sobre as sessões. É dado de saúde, que a LGPD trata como dado pessoal sensível (art. 5º, II), e é guardado cifrado. O prontuário ainda está em construção no Agendô.',
             'Consentimento e acessos ao prontuário: a versão do termo aceito, a data e o endereço IP; e quem abriu, criou ou editou cada prontuário, quando e de qual endereço IP.',
@@ -180,6 +180,7 @@ export const PRIVACIDADE = {
           lista: [
             'O profissional que atende você vê os seus dados de cadastro e das suas consultas. O prontuário, só ele lê, e só com o seu consentimento registrado.',
             'Nenhum outro paciente vê os seus dados.',
+            'Do profissional, qualquer pessoa vê no Agendar o nome, o CRP, a especialidade, a apresentação, o valor da sessão, a forma de atendimento e o bairro, a cidade e a UF do consultório. A rua, o número, o complemento e o CEP aparecem só para os pacientes com consulta marcada com ele. O telefone do profissional não aparece para ninguém.',
             'Os serviços que hospedam o Agendô guardam os dados em nome do controlador: [A DEFINIR: depende de o Agendô rodar no computador da clínica ou on-line. Se algum servidor ficar fora do Brasil, isso será informado aqui, com a garantia que a LGPD exige para a transferência internacional (art. 33)].',
             'Autoridades públicas, quando a lei ou uma ordem judicial obrigar.',
           ],
@@ -216,7 +217,7 @@ export const PRIVACIDADE = {
             'a revogação do consentimento.',
           ],
         },
-        'Para pedir, use o contato do encarregado, no fim desta página. Uma área "Meus dados", para fazer esses pedidos no próprio Agendô, está planejada.',
+        'O telefone e o plano de saúde (e, para o profissional, os dados do perfil) você mesmo corrige em Configurações > Perfil. Para os outros pedidos, use o contato do encarregado, no fim desta página. Uma área "Meus dados", para fazer esses pedidos no próprio Agendô, está planejada.',
       ],
     },
     {
