@@ -21,3 +21,16 @@
   :is(input, select, textarea).text-base { font-size: max(16px, 1rem); }
   :is(input, select, textarea).text-lg  { font-size: max(16px, 1.125rem); }
 }
+
+/* Passos do Agendar numa tela com menos de 360 px (como 320 px), com a letra no tamanho padrão:
+   só o nome do passo atual aparece, e os outros continuam para o leitor de tela (Dia 12).
+   A regra fica aqui, e não em classes max-[...], porque o Tailwind não gera max-[...] quando o
+   tailwind.config.js tem uma tela "raw" (a variante mouse:, do Dia 9). Desde então, os três nomes
+   apareciam em 320 px e passavam 7 px da tela (achado do teste de telas de 19/12). */
+@media (max-width: 359.98px) {
+  .passo-flexivel { flex: 1 1 auto; }
+  .passo-so-leitor {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0;
+  }
+}

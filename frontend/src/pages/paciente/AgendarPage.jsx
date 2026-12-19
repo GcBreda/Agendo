@@ -114,17 +114,18 @@ export default function AgendarPage() {
       {/* Passos do agendamento. aria-current diz ao leitor de tela em qual passo a pessoa está;
           o círculo (número ou ✓) é só visual, e o leitor de tela lê os nomes.
           Com a letra maior que o padrão no celular, ou numa tela com menos de 360 px (como 320 px), os três
-          nomes não cabem na linha: aparece só o do passo atual (os outros continuam lidos pelo leitor de tela). */}
+          nomes não cabem na linha: aparece só o do passo atual (os outros continuam lidos pelo leitor de tela).
+          A regra da tela estreita está no index.css (passo-flexivel e passo-so-leitor). */}
       <ol aria-label="Passos do agendamento" className="flex items-center gap-2">
         {[1,2,3].map(n => (
           <li key={n} aria-current={n === etapa ? 'step' : undefined}
-            className={`flex items-center gap-2 ${passosCompactos ? 'flex-auto sm:flex-1' : 'flex-1 max-[359.98px]:flex-auto'}`}>
+            className={`relative flex items-center gap-2 ${passosCompactos ? 'flex-auto sm:flex-1' : 'flex-1 passo-flexivel'}`}>
             <div aria-hidden="true" className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0
               ${n <= etapa ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-400'}`}>
               {n < etapa ? '✓' : n}
             </div>
             <span className={`text-xs ${n === etapa ? 'text-indigo-600 font-medium' : 'text-gray-400'}
-              ${n === etapa ? '' : passosCompactos ? 'sr-only sm:not-sr-only' : 'max-[359.98px]:sr-only'}`}>
+              ${n === etapa ? '' : passosCompactos ? 'sr-only sm:not-sr-only' : 'passo-so-leitor'}`}>
               {n === 1 ? 'Profissional' : n === 2 ? 'Horário' : 'Confirmação'}
             </span>
             {n < 3 && <div aria-hidden="true" className={`flex-1 h-px ${n < etapa ? 'bg-indigo-300' : 'bg-gray-200'}`}/>}
