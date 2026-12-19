@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import LocalDaConsulta from '../../components/LocalDaConsulta'
 import { saudacao, quando, primeiraMaiuscula } from '../../utils/formato'
 
 export default function PacienteDashboard() {
@@ -27,6 +28,8 @@ export default function PacienteDashboard() {
             <p className="text-xs text-indigo-600 mt-0.5">
               Próxima consulta <strong>{quando(proxima.dataHora, agora)}</strong> — {formatarData(proxima.dataHora)} com {proxima.profissional?.usuario?.nome}
             </p>
+            {/* Onde é: endereço com Waze e Google Maps, ou on-line (Dia 29) */}
+            <LocalDaConsulta profissional={proxima.profissional} className="mt-2"/>
           </div>
           <Link to="/paciente/consultas" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs font-medium text-indigo-700 bg-indigo-100 px-3 py-1.5 rounded-lg hover:bg-indigo-200">
             Ver detalhes

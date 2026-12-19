@@ -6,6 +6,8 @@
 // Dia 27: a lista pública ganha a forma de atendimento e o bairro, a cidade e a UF do consultório,
 // mas nunca a rua, o número, o complemento, o CEP ou o telefone. E a lista de consultas passa a
 // mandar do profissional só o id e o nome (lista explícita no lugar do include).
+// Dia 29: para o paciente, a lista de consultas traz também onde é a consulta; rua, número,
+// complemento e CEP só nas consultas em aberto.
 //
 // Roda sem PostgreSQL: usa o banco falso em memória (helpers/banco-falso.js). Dados fictícios.
 
@@ -36,7 +38,9 @@ const banco = criarBancoFalso({
   pacientes: [{ id: 'pac-1', usuarioId: 'u-pac' }],
   agendamentos: [
     { id: randomUUID(), pacienteId: 'pac-1', profissionalId: ATIVO, dataHora: new Date('2026-12-21T13:00:00Z'),
-      duracaoMin: 50, valor: 180, tipoSessao: 'TCC', status: 'PENDENTE', pagamentoId: null }
+      duracaoMin: 50, valor: 180, tipoSessao: 'TCC', status: 'PENDENTE', pagamentoId: null },
+    { id: randomUUID(), pacienteId: 'pac-1', profissionalId: ATIVO, dataHora: new Date('2026-12-01T13:00:00Z'),
+      duracaoMin: 50, valor: 180, tipoSessao: 'TCC', status: 'REALIZADO', pagamentoId: null }
   ]
 })
 globalThis.prisma = banco // src/prisma/client.js usa este banco no lugar do PostgreSQL
@@ -91,17 +95,30 @@ describe('lista pública de profissionais sem e-mail, e /:id fora (Dia 18)', () 
     const res = await pedir('/agendamentos', token)
     assert.equal(res.status, 200)
     const { agendamentos } = await res.json()
-    assert.equal(agendamentos.length, 1)
+    assert.equal(agendamentos.length, 2)
     assert.deepEqual(agendamentos[0].profissional.usuario, { nome: 'Dra. Lista Pública' })
     assert.equal(JSON.stringify(agendamentos).includes('dra.lista@exemplo.test'), false)
   })
 
-  test('nas consultas, do profissional só vão o id e o nome: coluna nova não sai sem querer (Dia 27)', async () => {
-    for (const quem of ['u-pac', 'u-pro']) {
-      const token = jwt.sign({ id: quem }, process.env.JWT_SECRET)
-      const { agendamentos } = await (await pedir('/agendamentos', token)).json()
-      assert.deepEqual(agendamentos[0].profissional, { id: ATIVO, usuario: { nome: 'Dra. Lista Pública' } }, quem)
-      const texto = JSON.stringify(agendamentos)
+  test('nas consultas, do profissional só vai a lista explícita: coluna nova não sai sem querer (Dias 27 e 29)', async () => {
+    const consultas = async quem => (await (await pedir('/agendamentos', jwt.sign({ id: quem }, process.env.JWT_SECRET))).json()).agendamentos
+    const PUBLICO = { modalidade: 'PRESENCIAL_E_ONLINE', enderecoBairro: 'Bairro Fictício', enderecoCidade: 'Cidade Fictícia', enderecoUf: 'SP' }
+    const nome = { id: ATIVO, usuario: { nome: 'Dra. Lista Pública' } }
+
+    // Paciente: na consulta em aberto, o endereço inteiro; na realizada, só a parte pública
+    const doPaciente = await consultas('u-pac')
+    assert.deepEqual(doPaciente.find(a => a.status === 'PENDENTE').profissional, {
+      ...nome, ...PUBLICO, enderecoRua: 'Rua Escondida da Lista', enderecoNumero: '4321',
+      enderecoComplemento: 'Casa dos fundos', enderecoCep: '18999-111'
+    })
+    assert.deepEqual(doPaciente.find(a => a.status === 'REALIZADO').profissional, { ...nome, ...PUBLICO })
+
+    // Profissional: na própria lista, só o id e o nome
+    const doProfissional = await consultas('u-pro')
+    for (const a of doProfissional) assert.deepEqual(a.profissional, nome)
+
+    for (const [quem, lista] of [['u-pac', doPaciente], ['u-pro', doProfissional]]) {
+      const texto = JSON.stringify(lista)
       for (const proibido of ['3333-4444', '444.444.444-44', '06/000010', 'Bio fictícia']) {
         assert.equal(texto.includes(proibido), false, `${quem}: a lista de consultas tem "${proibido}"`)
       }

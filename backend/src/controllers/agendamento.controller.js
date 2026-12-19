@@ -21,6 +21,26 @@ const JA_REGISTRADA = 'Esta consulta já foi registrada ou cancelada.'
 // pacientes sem nenhuma linha de código dizer isso. O e-mail já tinha saído no Dia 18.
 const PROFISSIONAL_NA_CONSULTA = { select: { id: true, usuario: { select: { nome: true } } } }
 
+// Para o paciente, também onde é a consulta (Dia 29): a forma de atendimento e o endereço do
+// consultório. Rua, número, complemento e CEP só vão nas consultas em aberto: depois que a consulta
+// acontece ou é cancelada, o paciente não precisa mais do endereço (LGPD, art. 6º, III: necessidade).
+// Bairro, cidade e UF já são públicos (lista do Agendar).
+const PROFISSIONAL_NA_CONSULTA_DO_PACIENTE = {
+  select: {
+    ...PROFISSIONAL_NA_CONSULTA.select,
+    modalidade: true, enderecoRua: true, enderecoNumero: true, enderecoComplemento: true, enderecoCep: true,
+    enderecoBairro: true, enderecoCidade: true, enderecoUf: true
+  }
+}
+const ENDERECO_SO_EM_ABERTO = ['enderecoRua', 'enderecoNumero', 'enderecoComplemento', 'enderecoCep']
+
+function enderecoSoEmAberto(agendamento) {
+  if (SITUACOES_EM_ABERTO.includes(agendamento.status)) return agendamento
+  const profissional = { ...agendamento.profissional }
+  for (const campo of ENDERECO_SO_EM_ABERTO) delete profissional[campo]
+  return { ...agendamento, profissional }
+}
+
 // Troca a situação numa operação só, e só se a consulta ainda estiver em aberto e no horário certo.
 // Conferir num "if" e gravar depois deixaria uma brecha: com dois pedidos ao mesmo tempo
 // (o paciente cancela enquanto o profissional registra a presença), o segundo apagaria o primeiro.
@@ -202,17 +222,18 @@ async function listar(req, res, next) {
       where = { profissionalId: profissional.id }
     }
 
+    const ehPaciente = usuario.perfil === 'PACIENTE'
     const agendamentos = await prisma.agendamento.findMany({
       where,
       include: {
-        profissional: PROFISSIONAL_NA_CONSULTA,
+        profissional: ehPaciente ? PROFISSIONAL_NA_CONSULTA_DO_PACIENTE : PROFISSIONAL_NA_CONSULTA,
         paciente:     { include: { usuario: { select: { nome: true } } } },
         pagamento:    { select: { valor: true, status: true, metodo: true } }
       },
       orderBy: { dataHora: 'desc' }
     })
 
-    res.json({ agendamentos })
+    res.json({ agendamentos: ehPaciente ? agendamentos.map(enderecoSoEmAberto) : agendamentos })
   } catch (err) {
     next(err)
   }

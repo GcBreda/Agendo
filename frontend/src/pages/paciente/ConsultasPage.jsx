@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useAgendamentos, useCancelarAgendamento } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import LocalDaConsulta from '../../components/LocalDaConsulta'
 import { dataPorExtenso } from '../../utils/formato'
 import { situacao, podeCancelar, podeRegistrarPresenca } from '../../utils/situacao'
 
@@ -113,6 +114,8 @@ export default function ConsultasPage() {
                     <p className="text-xs text-gray-400 mt-0.5">
                       {dataPorExtenso(ag.dataHora)}
                     </p>
+                    {/* Onde é a consulta: endereço com Waze e Google Maps, ou on-line (Dia 29) */}
+                    <LocalDaConsulta profissional={ag.profissional} className="mt-2"/>
                   </div>
 
                   {/* Status + ações */}
