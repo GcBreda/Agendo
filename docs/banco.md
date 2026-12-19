@@ -10,7 +10,7 @@ Documento gerado a partir de `backend/src/prisma/schema.prisma` e das três migr
 
 Banco: PostgreSQL. Acesso pela aplicação: Prisma 5 (consultas sempre com parâmetros). Todos os dados de exemplo e de teste são fictícios.
 
-> Este documento é um retrato do banco em 10/11/2026, feito para o relatório (Anexo A). As migrations seguintes estão nos commits e, a partir de dezembro de 2026, no [`CHANGELOG.md`](../CHANGELOG.md). A de 09/12/2026, `20261209003000_trava_marcacao_dupla`, resolve a primeira duplicidade do item 6.2.6.
+> Este documento é um retrato do banco em 10/11/2026, feito para o relatório (Anexo A). As migrations seguintes estão nos commits e, a partir de dezembro de 2026, no [`CHANGELOG.md`](../CHANGELOG.md). A de 09/12/2026, `20261209003000_trava_marcacao_dupla`, resolve a primeira duplicidade do item 6.2.6. As de 19/12/2026, `20261219140000_perfil_do_profissional` e `20261219160000_observacoes_cifradas`, acrescentam a forma de atendimento e o endereço do consultório em `profissionais` e trocam `agendamentos.observacoes`, de texto aberto, pela tabela cifrada `observacoes_consulta`. Com isso, o item 6.2.8 fica resolvido para as consultas; `pacientes.observacoes` continua em texto aberto, sem uso pelas telas. Detalhes em [`migrations.md`](migrations.md#migrations-de-19122026-dias-27-e-30).
 
 ---
 
