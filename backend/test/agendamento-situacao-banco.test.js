@@ -67,6 +67,7 @@ describe('mudança de situação no banco de verdade (Dia 20)', () => {
   after(async () => {
     try {
       await prisma.agendamento.deleteMany({ where: { profissionalId: ids.profissionalId } })
+      await prisma.vinculo.deleteMany({ where: { profissionalId: ids.profissionalId } }) // "compareceu" cria o vínculo (22/12)
       await prisma.usuario.deleteMany({ where: { id: { in: ids.usuarios } } })
     } finally {
       mock.restoreAll()

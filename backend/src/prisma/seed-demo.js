@@ -84,6 +84,9 @@ async function main() {
     }
   }
   await prisma.agendamento.createMany({ data: dados })
+  // Quem já teve sessão realizada tem vínculo. O consentimento não vem pronto: cada paciente aceita o termo.
+  const atendidos = [...new Set(dados.filter(d => d.status === 'REALIZADO' || d.status === 'CONFIRMADO').map(d => d.pacienteId))]
+  await prisma.vinculo.createMany({ data: atendidos.map(pacienteId => ({ profissionalId: prof.id, pacienteId, inicioEm: agora })) })
   console.log(`Seed de demonstração: ${pacientes.length} pacientes fictícios e ${dados.length} consultas criadas.`)
 }
 

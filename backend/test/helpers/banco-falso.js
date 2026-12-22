@@ -57,7 +57,7 @@ const combinaComIn = (registro, where = {}) =>
 function criarBancoFalso(inicial = {}) {
   const db = {
     usuarios: [], pacientes: [], profissionais: [], disponibilidades: [], agendamentos: [], pagamentos: [], refreshTokens: [],
-    observacoesConsulta: [],
+    observacoesConsulta: [], vinculos: [], logsAcesso: [],
     ...structuredClone(inicial)
   }
 
@@ -272,6 +272,13 @@ function criarBancoFalso(inicial = {}) {
         return { count: antes - db.observacoesConsulta.length }
       }
     },
+
+    // Vínculo profissional ↔ paciente: aqui, só os sem fim (o filtro de datas é testado no PostgreSQL)
+    vinculo: {
+      findFirst: async ({ where }) => db.vinculos.find(v => v.profissionalId === where.profissionalId && v.pacienteId === where.pacienteId && !v.fimEm) || null,
+      create: async ({ data }) => { db.vinculos.push({ id: randomUUID(), fimEm: null, ...data }) }
+    },
+    logAcessoProntuario: { create: async ({ data }) => { db.logsAcesso.push(data) } },
 
     pagamento: {
       findMany: async ({ where, orderBy } = {}) => {

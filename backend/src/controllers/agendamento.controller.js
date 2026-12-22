@@ -4,6 +4,7 @@ const { prisma }  = require('../prisma/client')
 const notificacoes = require('../jobs/notificacao.job')
 const { resumoDoErro, registrar } = require('../utils/log')
 const { instanteBrasilia, diaDaSemana, limitesDoDia, horaBrasilia, dataBrasilia } = require('../utils/fuso')
+const { garantirVinculo } = require('../utils/vinculo')
 const { DIAS_SEMANA, horariosDoDia, semHorariosPassados, conferirNovaConsulta } = require('../utils/agenda')
 
 // Consultas que ocupam horário na agenda
@@ -57,16 +58,28 @@ function enderecoSoEmAberto(agendamento) {
 // erro, em vez de alcançar todas as consultas em aberto. (O Prisma 5 aceita a situação e o horário no
 // "where" do update: é o extendedWhereUnique, estável desde a versão 5.0.)
 // Devolve a consulta atualizada, ou null se ela não está mais em aberto ou no horário (erro P2025).
-async function mudarSituacao(id, novaSituacao, horario) {
+async function mudarSituacao(id, novaSituacao, horario, cliente = prisma, situacoes = SITUACOES_EM_ABERTO) {
   try {
-    return await prisma.agendamento.update({
-      where: { id, status: { in: SITUACOES_EM_ABERTO }, dataHora: horario },
+    return await cliente.agendamento.update({
+      where: { id, status: { in: situacoes }, dataHora: horario },
       data:  { status: novaSituacao }
     })
   } catch (err) {
     if (err.code === 'P2025') return null
     throw err
   }
+}
+
+// Muda a situação e garante o vínculo, tudo ou nada. Confirmar e registrar "compareceu" são atos do
+// profissional que dizem "eu atendo esta pessoa": é daí que nasce o vínculo que, com o consentimento do
+// paciente, abre o prontuário (22/12). O profissional é travado antes, como ao marcar consulta.
+function mudarSituacaoComVinculo({ id, profissionalId, pacienteId }, novaSituacao, horario, situacoes) {
+  return prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM profissionais WHERE id = ${profissionalId} FOR UPDATE`
+    const atualizado = await mudarSituacao(id, novaSituacao, horario, tx, situacoes)
+    if (atualizado) await garantirVinculo(tx, profissionalId, pacienteId)
+    return atualizado
+  })
 }
 
 // Faixas de atendimento do profissional num dia 'AAAA-MM-DD' e as consultas já marcadas nele
@@ -283,6 +296,29 @@ async function cancelar(req, res, next) {
   }
 }
 
+// ── PATCH /api/agendamentos/:id/confirmar ────────────────────
+// Só o profissional da consulta, enquanto ela está pendente e ainda não começou.
+async function confirmar(req, res, next) {
+  try {
+    const agendamento = await prisma.agendamento.findUnique({
+      where: { id: req.params.id },
+      include: { profissional: true }
+    })
+    if (!agendamento) return res.status(404).json({ error: 'Agendamento não encontrado.' })
+    if (agendamento.profissional.usuarioId !== req.user.id) {
+      return res.status(403).json({ error: 'Sem permissão para alterar esta consulta.' })
+    }
+    const NAO_CONFIRMA = { error: 'Só dá para confirmar uma consulta pendente, antes do horário.' }
+    const agora = new Date()
+    if (agendamento.status !== 'PENDENTE' || agendamento.dataHora <= agora) return res.status(400).json(NAO_CONFIRMA)
+    const atualizado = await mudarSituacaoComVinculo(agendamento, 'CONFIRMADO', { gt: agora }, ['PENDENTE'])
+    if (!atualizado) return res.status(400).json(NAO_CONFIRMA)
+    res.json({ agendamento: atualizado })
+  } catch (err) {
+    next(err)
+  }
+}
+
 // ── PATCH /api/agendamentos/:id/realizar e /:id/falta ────────
 // Só o profissional da consulta, depois do horário de início e com a consulta em aberto.
 // "realizar" registra que o paciente compareceu (REALIZADO); "falta", que não compareceu (FALTOU).
@@ -310,7 +346,9 @@ function registrarPresenca(novaSituacao) {
       }
 
       // A mesma regra vai na gravação: só a partir do horário de início
-      const atualizado = await mudarSituacao(id, novaSituacao, { lte: agora })
+      const atualizado = novaSituacao === 'REALIZADO'
+        ? await mudarSituacaoComVinculo(agendamento, novaSituacao, { lte: agora })
+        : await mudarSituacao(id, novaSituacao, { lte: agora })
       if (!atualizado) return res.status(400).json({ error: JA_REGISTRADA })
 
       res.json({ agendamento: atualizado })
@@ -323,4 +361,4 @@ function registrarPresenca(novaSituacao) {
 const realizar       = registrarPresenca('REALIZADO')
 const registrarFalta = registrarPresenca('FALTOU')
 
-module.exports = { horariosDisponiveis, criar, listar, cancelar, realizar, registrarFalta }
+module.exports = { horariosDisponiveis, criar, listar, cancelar, confirmar, realizar, registrarFalta }
