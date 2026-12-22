@@ -278,7 +278,7 @@ Agendo/
 - [x] Garantia, no banco, de um só agendamento por horário de cada profissional
 - [ ] Tokens em cookies `httpOnly` e token de renovação guardado com hash
 - [ ] Recuperação de senha e lembretes por e-mail de verdade
-- [ ] Backup cifrado do banco, com teste de restauração
+- [x] Backup cifrado do banco, com teste de restauração ([`docs/backup.md`](docs/backup.md))
 
 O plano detalhado está em [`docs/plano-melhorias.md`](docs/plano-melhorias.md).
 

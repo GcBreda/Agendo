@@ -2,6 +2,16 @@
 
 Mudanças do Agendô por semana, da mais recente para a mais antiga. Cada semana separa o que foi adicionado, alterado e corrigido, e o que mexe em segurança ou no banco de dados. O relatório completo de cada semana fica em [`docs/semanas`](docs/semanas), com imagens, explicações e o roteiro para testar.
 
+## Backup cifrado (22 de dezembro de 2026)
+
+Branch `feat/backup-cifrado`, a partir da `feat/prontuario-cifrado`. Guia: [`docs/backup.md`](docs/backup.md).
+
+### Adicionado
+
+- `npm run backup`: copia o banco, cifra com uma chave própria, relê para conferir e guarda 30 cópias diárias e 12 mensais.
+- `npm run backup:testar`: restaura num banco provisório e confere linhas, gatilhos e a chave do prontuário.
+- `npm run backup:restaurar`: restaura num banco novo.
+
 ## Correções do diagnóstico e prontuário (22 de dezembro de 2026)
 
 Branches `correcoes/diagnostico-22-12` e `feat/prontuario-cifrado`, a partir da `etapa-4/ajustes-dos-usuarios`. Relatório: [`docs/semanas/2026-12-22.md`](docs/semanas/2026-12-22.md).
