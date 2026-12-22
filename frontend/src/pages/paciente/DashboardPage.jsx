@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
 import LocalDaConsulta from '../../components/LocalDaConsulta'
 import { saudacao, quando, primeiraMaiuscula } from '../../utils/formato'
 
 export default function PacienteDashboard() {
   const { usuario } = useAuth()
-  const { data: agendamentos = [], isLoading } = useAgendamentos()
+  const consultas = useAgendamentos()
+  const { data: agendamentos = [], isLoading } = consultas
 
   const agora     = new Date()
   const proximas  = agendamentos.filter(a => ['PENDENTE','CONFIRMADO'].includes(a.status) && new Date(a.dataHora) >= agora)
@@ -19,8 +21,14 @@ export default function PacienteDashboard() {
     return new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })
   }
 
+  // Sem dados do servidor, nada de "0 consultas": só o aviso
+  if (semDados(consultas)) {
+    return <DashboardLayout titulo="Início"><FalhaAoCarregar consulta={consultas} oQue="as consultas"/></DashboardLayout>
+  }
+
   return (
     <DashboardLayout titulo="Início">
+      <FalhaAoCarregar consulta={consultas} oQue="as consultas"/>
       {proxima && (
         <div className="bg-indigo-50 border border-indigo-200 rounded-xl px-5 py-4 flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
           <div>

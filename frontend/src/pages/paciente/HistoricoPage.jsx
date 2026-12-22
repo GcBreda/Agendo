@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
 import BotaoFechar from '../../components/BotaoFechar'
 import { dataPorExtenso } from '../../utils/formato'
 import { situacao } from '../../utils/situacao'
@@ -87,7 +88,8 @@ function ModalSessao({ agendamento, onClose }) {
 
 // ── Página principal ─────────────────────────────────────────
 export default function HistoricoPage() {
-  const { data: agendamentos = [], isLoading } = useAgendamentos()
+  const consultas = useAgendamentos()
+  const { data: agendamentos = [], isLoading } = consultas
   const [sessaoModal,    setSessaoModal]    = useState(null)
   const [filtroStatus,   setFiltroStatus]   = useState('todos')
   const [busca,          setBusca]          = useState('')
@@ -115,8 +117,14 @@ export default function HistoricoPage() {
     return acc
   }, {})
 
+  // Sem dados do servidor, nada de "0 consultas": só o aviso
+  if (semDados(consultas)) {
+    return <DashboardLayout titulo="Histórico"><FalhaAoCarregar consulta={consultas} oQue="as consultas"/></DashboardLayout>
+  }
+
   return (
     <DashboardLayout titulo="Histórico">
+      <FalhaAoCarregar consulta={consultas} oQue="as consultas"/>
 
       {sessaoModal && (
         <ModalSessao agendamento={sessaoModal} onClose={() => setSessaoModal(null)}/>

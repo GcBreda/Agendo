@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { mensagemDoErro } from '../../utils/sessao'
 
 const ESPECIALIDADES = [
   { value: 'PSICOLOGIA_CLINICA', label: 'Psicologia clínica' },
@@ -112,7 +113,7 @@ export default function CadastroPage() {
       })
       navigate(usuario.perfil === 'PACIENTE' ? '/paciente' : '/profissional')
     } catch (err) {
-      setErro(err.response?.data?.error || 'Erro ao criar conta. Tente novamente.')
+      setErro(mensagemDoErro(err, 'Erro ao criar conta. Tente novamente.'))
     } finally {
       setLoading(false)
     }
@@ -154,7 +155,7 @@ export default function CadastroPage() {
 
         {/* Erro */}
         {erro && (
-          <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-sm text-red-700 mb-4">
+          <div role="alert" className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-sm text-red-700 mb-4">
             {erro}
           </div>
         )}

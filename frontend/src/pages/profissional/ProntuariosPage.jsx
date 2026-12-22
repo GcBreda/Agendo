@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import { prontuarioService } from '../../services/api'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
 import BotaoFechar from '../../components/BotaoFechar'
 import { sessoesRealizadas } from '../../utils/situacao'
 
@@ -110,7 +111,8 @@ function ModalAnotacao({ agendamento, onClose, onSalvar }) {
 // ── Página principal ─────────────────────────────────────────
 export default function ProntuariosPage() {
   const queryClient = useQueryClient()
-  const { data: agendamentos = [], isLoading } = useAgendamentos()
+  const consultas = useAgendamentos()
+  const { data: agendamentos = [], isLoading } = consultas
 
   const [pacienteSelecionado, setPacienteSelecionado] = useState(null)
   const [agendamentoModal,    setAgendamentoModal]    = useState(null)
@@ -177,8 +179,14 @@ export default function ProntuariosPage() {
 
   const iniciais = (nome) => nome?.split(' ').slice(0,2).map(n=>n[0]).join('').toUpperCase()
 
+  // Sem dados do servidor, nada de "0 consultas": só o aviso
+  if (semDados(consultas)) {
+    return <DashboardLayout titulo="Prontuários"><FalhaAoCarregar consulta={consultas} oQue="as consultas"/></DashboardLayout>
+  }
+
   return (
     <DashboardLayout titulo="Prontuários">
+      <FalhaAoCarregar consulta={consultas} oQue="as consultas"/>
 
       {agendamentoModal && (
         <ModalAnotacao

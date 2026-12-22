@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
 import BotaoFechar from '../../components/BotaoFechar'
 import { situacao } from '../../utils/situacao'
 
@@ -140,7 +141,8 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
 
 // ── Página principal ─────────────────────────────────────────
 export default function PacientesPage() {
-  const { data: agendamentos = [], isLoading } = useAgendamentos()
+  const consultas = useAgendamentos()
+  const { data: agendamentos = [], isLoading } = consultas
   const [busca,              setBusca]              = useState('')
   const [pacienteModal,      setPacienteModal]      = useState(null)
   const [filtroStatus,       setFiltroStatus]       = useState('todos')
@@ -190,8 +192,14 @@ export default function PacientesPage() {
   const totalAtivos = pacientes.filter(p => p.status === 'ativo').length
   const totalNovos  = pacientes.filter(p => p.status === 'novo').length
 
+  // Sem dados do servidor, nada de "0 consultas": só o aviso
+  if (semDados(consultas)) {
+    return <DashboardLayout titulo="Pacientes"><FalhaAoCarregar consulta={consultas} oQue="as consultas"/></DashboardLayout>
+  }
+
   return (
     <DashboardLayout titulo="Pacientes">
+      <FalhaAoCarregar consulta={consultas} oQue="as consultas"/>
 
       {pacienteModal && (
         <ModalPaciente

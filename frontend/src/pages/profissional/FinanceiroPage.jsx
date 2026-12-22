@@ -8,6 +8,7 @@
 // "Planilha de <ano>" (Dia 25) baixa os totais por mês num .csv para o contador (utils/planilha.js).
 import React, { useState } from 'react'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import FalhaAoCarregar from '../../components/FalhaAoCarregar'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import { useResumoFinanceiro } from '../../hooks/useFinanceiro'
 import { valoresEscondidos, guardarValoresEscondidos } from '../../utils/preferencias'
@@ -49,7 +50,8 @@ export default function FinanceiroPage() {
   const [ano, setAno] = useState(atual.ano)
   const [mes, setMes] = useState(atual.mes) // 1 a 12
   const { data: resumo, isLoading, isError, refetch } = useResumoFinanceiro(ano)
-  const { data: agendamentos = [], isLoading: carregandoConsultas } = useAgendamentos()
+  const consultas = useAgendamentos()
+  const { data: agendamentos = [], isLoading: carregandoConsultas } = consultas
   const [pdf, setPdf] = useState('parado') // 'parado', 'gerando' ou 'erro'
   const [escondido, setEscondido] = useState(() => valoresEscondidos())
 
@@ -102,6 +104,8 @@ export default function FinanceiroPage() {
 
   return (
     <DashboardLayout titulo="Financeiro">
+      {/* O resumo vem de outra rota: aqui falta só a lista de sessões do mês */}
+      {!isError && <FalhaAoCarregar consulta={consultas} oQue="a lista de sessões"/>}
 
       {/* Mês ou ano, e qual período */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -138,7 +142,7 @@ export default function FinanceiroPage() {
             {escondido ? <IconeOlhoFechado className="w-3.5 h-3.5" /> : <IconeOlho className="w-3.5 h-3.5" />}
             {escondido ? 'Mostrar valores' : 'Esconder valores'}
           </button>
-          <button type="button" onClick={baixarPdf} disabled={!resumo || isError || carregandoConsultas || pdf === 'gerando'}
+          <button type="button" onClick={baixarPdf} disabled={!resumo || isError || carregandoConsultas || consultas.isError || pdf === 'gerando'}
             className="min-h-[44px] mouse:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-600 border border-indigo-200 rounded-lg hover:bg-indigo-50 disabled:opacity-50">
             <IconeBaixar className="w-3.5 h-3.5" />
             {pdf === 'gerando' ? 'Gerando PDF...' : <>Baixar PDF<span className="sr-only"> do resumo de {periodo}</span></>}

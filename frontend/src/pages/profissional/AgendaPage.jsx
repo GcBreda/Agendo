@@ -10,9 +10,11 @@ import { useLocation } from 'react-router-dom'
 import { useAgendamentos, useCancelarAgendamento, useRealizarAgendamento, useRegistrarFalta } from '../../hooks/useAgendamentos'
 import { useMeusHorarios } from '../../hooks/useMeusHorarios'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
 import GradeAgenda, { ESTILO_DO_BLOCO } from '../../components/agenda/GradeAgenda'
 import JanelaConsulta from '../../components/agenda/JanelaConsulta'
 import { emBrasilia, semanaDe, somarDias, paraBloco, paraHora, descreverPeriodo, descreverDia, diaDaSemana } from '../../utils/agendaGrade'
+import { mensagemDoErro } from '../../utils/sessao'
 import { situacao, podeCancelar, podeRegistrarPresenca } from '../../utils/situacao'
 
 const SIGLAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
@@ -36,7 +38,8 @@ function visaoInicial(pedida) {
 }
 
 export default function AgendaPage() {
-  const { data: agendamentos = [], isLoading } = useAgendamentos()
+  const consultas = useAgendamentos()
+  const { data: agendamentos = [], isLoading } = consultas
   const { data: horarios } = useMeusHorarios()
   const { mutateAsync: cancelar, isPending: cancelando } = useCancelarAgendamento()
   const { mutateAsync: realizar, isPending: realizando } = useRealizarAgendamento()
@@ -93,7 +96,7 @@ export default function AgendaPage() {
     if (!window.confirm(pergunta)) return
     enviando.current = true
     try { await acao(); setAberta(null) }
-    catch (err) { alert(err.response?.data?.error || erroPadrao) }
+    catch (err) { alert(mensagemDoErro(err, erroPadrao)) }
     finally { enviando.current = false }
   }
 
@@ -106,8 +109,14 @@ export default function AgendaPage() {
 
   const botaoNav = 'w-11 h-11 mouse:w-9 mouse:h-9 flex items-center justify-center border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500'
 
+  // Sem dados do servidor, nada de "0 consultas": só o aviso
+  if (semDados(consultas)) {
+    return <DashboardLayout titulo="Agenda"><FalhaAoCarregar consulta={consultas} oQue="as consultas"/></DashboardLayout>
+  }
+
   return (
     <DashboardLayout titulo="Agenda">
+      <FalhaAoCarregar consulta={consultas} oQue="as consultas"/>
 
       {/* Cabeçalho: período, navegação e escolha da visão */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

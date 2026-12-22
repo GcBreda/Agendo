@@ -3,6 +3,7 @@ import React from 'react'
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { api } from '../services/api'
+import { limparSessao, guardarSessao, aoEncerrarSessao } from '../utils/sessao'
 
 const AuthContext = createContext(null)
 
@@ -13,57 +14,62 @@ export function AuthProvider({ children }) {
   // Limpamos ao entrar, ao se cadastrar e ao sair, para uma conta nunca ver dados de outra.
   const queryClient = useQueryClient()
 
+  // Por que a pessoa saiu sem pedir: o login mostra "Sua sessão terminou"
+  const [sessaoTerminou, setSessaoTerminou] = useState(false)
+
   // Lê o usuário do localStorage ao iniciar
-useEffect(() => {
-  try {
-    const salvo = localStorage.getItem('agendo_usuario')
-    const token = localStorage.getItem('agendo_access_token')
-    if (salvo && token) {
-      setUsuario(JSON.parse(salvo))
-    } else {
-      localStorage.removeItem('agendo_usuario')
-      localStorage.removeItem('agendo_access_token')
-      localStorage.removeItem('agendo_refresh_token')
+  useEffect(() => {
+    try {
+      const salvo = localStorage.getItem('agendo_usuario')
+      const token = localStorage.getItem('agendo_access_token')
+      if (salvo && token) setUsuario(JSON.parse(salvo))
+      else limparSessao(localStorage)
+    } catch {
+      limparSessao(localStorage)
+    } finally {
+      setLoading(false)
     }
-  } catch {
-    localStorage.clear()
-  } finally {
-    setLoading(false)
-  }
-}, [])
+  }, [])
 
-  const login = useCallback(async (email, senha) => {
-    const { data } = await api.post('/auth/login', { email, senha })
-
+  // A sessão acabou no meio do uso (o api.js avisa): sem usuário, a RotaProtegida leva ao login.
+  // Antes, a tela continuava aberta com a lista vazia, como se não houvesse consultas (22/12).
+  useEffect(() => aoEncerrarSessao(() => {
     queryClient.clear()
-    localStorage.setItem('agendo_access_token',  data.accessToken)
-    localStorage.setItem('agendo_refresh_token', data.refreshToken)
-    localStorage.setItem('agendo_usuario',       JSON.stringify(data.usuario))
+    setSessaoTerminou(true)
+    setUsuario(null)
+  }), [queryClient])
 
+  // Outra aba saiu da conta ou entrou com outra: esta aba acompanha, sem mostrar dados da conta de antes
+  useEffect(() => {
+    const aoMudar = evento => {
+      if (evento.key !== 'agendo_usuario' || evento.newValue === evento.oldValue) return
+      queryClient.clear()
+      try { setUsuario(evento.newValue ? JSON.parse(evento.newValue) : null) } catch { setUsuario(null) }
+    }
+    window.addEventListener('storage', aoMudar)
+    return () => window.removeEventListener('storage', aoMudar)
+  }, [queryClient])
+
+  const abrirSessao = useCallback(data => {
+    queryClient.clear()
+    guardarSessao(localStorage, data)
+    setSessaoTerminou(false)
     setUsuario(data.usuario)
     return data.usuario
   }, [queryClient])
 
-  const cadastro = useCallback(async (dados) => {
-    const { data } = await api.post('/auth/cadastro', dados)
+  const login = useCallback(async (email, senha) =>
+    abrirSessao((await api.post('/auth/login', { email, senha })).data), [abrirSessao])
 
-    queryClient.clear()
-    localStorage.setItem('agendo_access_token',  data.accessToken)
-    localStorage.setItem('agendo_refresh_token', data.refreshToken)
-    localStorage.setItem('agendo_usuario',       JSON.stringify(data.usuario))
-
-    setUsuario(data.usuario)
-    return data.usuario
-  }, [queryClient])
+  const cadastro = useCallback(async (dados) =>
+    abrirSessao((await api.post('/auth/cadastro', dados)).data), [abrirSessao])
 
   const logout = useCallback(async () => {
     const refreshToken = localStorage.getItem('agendo_refresh_token')
     try { await api.post('/auth/logout', { refreshToken }) } catch (_) {}
-
-    localStorage.removeItem('agendo_access_token')
-    localStorage.removeItem('agendo_refresh_token')
-    localStorage.removeItem('agendo_usuario')
+    limparSessao(localStorage)
     queryClient.clear()
+    setSessaoTerminou(false)
     setUsuario(null)
   }, [queryClient])
 
@@ -71,7 +77,7 @@ useEffect(() => {
   const isProfissional = usuario?.perfil === 'PROFISSIONAL'
 
   return (
-    <AuthContext.Provider value={{ usuario, loading, login, cadastro, logout, isPaciente, isProfissional }}>
+    <AuthContext.Provider value={{ usuario, loading, sessaoTerminou, login, cadastro, logout, isPaciente, isProfissional }}>
       {children}
     </AuthContext.Provider>
   )
