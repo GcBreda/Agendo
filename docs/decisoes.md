@@ -4,6 +4,7 @@ Registro das decisões de produto e de técnica: o que foi decidido, por quê e 
 
 | Data | Decisão | Por quê | Quem decidiu |
 |---|---|---|---|
+| 22/12/2026 | As observações da consulta aparecem só na janela do profissional. O resumo do paciente não mostra que elas existem. | Segue a decisão de 19/12: só o profissional da consulta lê e escreve. | Técnica, Dia 31 |
 | 22/12/2026 | Backup diário cifrado, com uma chave só dele, 30 cópias diárias e 12 mensais. Restaura sempre num banco novo, nunca por cima do que está em uso. | O arquivo leva nome, CPF e contato em texto aberto por dentro. Com chave separada, quem abrir um backup ainda não lê os prontuários. | P.O. (Giovanni) pediu; regras técnicas |
 | 22/12/2026 | Prontuário: só o profissional aprovado, com vínculo ativo e consentimento não revogado, e só o que ele mesmo escreveu. Confirmar a consulta ou registrar "compareceu" cria o vínculo; as consultas já realizadas ganharam o vínculo na migration. | Regras do CLAUDE.md. Marcar consulta é ato do paciente e não pode abrir o prontuário. | P.O., plano aprovado |
 | 22/12/2026 | O paciente aceita o termo fora do Cadastro: aviso no Início, com "Agora não", e Configurações > Prontuário. Quem não aceita continua marcando. Revogar fecha a leitura e não apaga. | O consentimento precisa ser uma escolha livre (LGPD, art. 5º, XII). A base legal e o efeito da revogação estão **a confirmar** com orientação jurídica. | P.O. |

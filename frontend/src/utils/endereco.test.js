@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  localEmTexto,
   nomeDaModalidade, localPublico, temEnderecoCompleto, enderecoEmTexto, enderecoParaMapa, linkGoogleMaps, linkWaze,
 } from './endereco.js'
 
@@ -59,4 +60,13 @@ test('um endereço com & # ? não acrescenta parâmetros ao link', () => {
     assert.deepEqual([...url.searchParams.keys()], url.hostname === 'waze.com' ? ['q'] : ['api', 'query'])
   }
   assert.equal(new URL(linkGoogleMaps(estranho)).searchParams.get('api'), '1')
+})
+
+test('local do resumo da consulta: forma de atendimento e, se houver, o endereço', () => {
+  const cheio = localEmTexto({ ...CONSULTORIO, modalidade: 'PRESENCIAL' })
+  assert.equal(cheio, `Presencial: ${enderecoEmTexto(CONSULTORIO)}`)
+  assert.equal(localEmTexto({ ...CONSULTORIO, modalidade: 'ONLINE' }), 'On-line')
+  assert.equal(localEmTexto({ modalidade: 'PRESENCIAL' }), 'Presencial')
+  for (const vazio of [undefined, null, {}, CONSULTORIO]) assert.equal(localEmTexto({ ...vazio, modalidade: undefined }), '')
+  assert.equal(localEmTexto(undefined), '')
 })

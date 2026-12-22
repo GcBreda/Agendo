@@ -269,7 +269,7 @@ Agendo/
 - [x] Telas conferidas em 8 tamanhos, de 320 a 1920 px, com alvos de 44 px e campos de 16 px no celular
 - [x] Termos de Uso e Política de Privacidade em rascunho, abertos pelo Cadastro e pela página inicial
 - [x] Perfil salvo nas Configurações, com o endereço do consultório e os botões do Waze e do Google Maps
-- [x] Observações práticas da consulta, cifradas e só do profissional (falta a tela)
+- [x] Observações práticas da consulta, cifradas e só do profissional, na janela da consulta
 - [ ] Termos e Política revisados, com as decisões do grupo e revisão jurídica
 - [x] Rotas do prontuário: leitura, criação e edição, com registro de cada acesso
 - [ ] Tela de consentimento no cadastro do paciente

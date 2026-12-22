@@ -9,7 +9,7 @@ export const SITUACOES = {
   CONFIRMADO: { nome: 'Confirmada', etiqueta: 'bg-indigo-50 text-indigo-700', barra: 'bg-indigo-500' },
   REALIZADO:  { nome: 'Realizada',  etiqueta: 'bg-green-50 text-green-700',   barra: 'bg-green-500' },
   FALTOU:     { nome: 'Faltou',     etiqueta: 'bg-gray-100 text-gray-700',    barra: 'bg-gray-400' },
-  CANCELADO:  { nome: 'Cancelada',  etiqueta: 'bg-red-50 text-red-600',       barra: 'bg-red-400' },
+  CANCELADO:  { nome: 'Cancelada',  etiqueta: 'bg-red-50 text-red-700',       barra: 'bg-red-400' },
   REMARCADO:  { nome: 'Remarcada',  etiqueta: 'bg-gray-100 text-gray-500',    barra: 'bg-gray-300' },
 }
 

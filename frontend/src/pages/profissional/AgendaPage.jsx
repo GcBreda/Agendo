@@ -245,9 +245,10 @@ export default function AgendaPage() {
                           <span className="text-xs text-gray-500 w-10 text-right flex-shrink-0">{paraHora(b.inicio)}</span>
                           <div className={`w-1 h-10 rounded-full flex-shrink-0 ${status.barra}`}/>
                           <div className="flex-1 min-w-[10rem] md:min-w-0">
-                            <p className={`text-sm font-medium text-gray-900 break-words ${b.status === 'CANCELADO' ? 'line-through opacity-60' : ''}`}>
-                              {b.paciente?.usuario?.nome}
-                            </p>
+                            <button type="button" onClick={() => setAberta(b)}
+                              className={`inline-flex items-center min-h-[44px] mouse:min-h-0 text-left text-sm font-medium break-words hover:underline ${b.status === 'CANCELADO' ? 'text-gray-600 line-through' : 'text-gray-900'}`}>
+                              {b.paciente?.usuario?.nome}<span className="sr-only">, ver detalhes</span>
+                            </button>
                             <p className="text-xs text-gray-500 mt-0.5">{rotulos.tipo(b)} · {b.fim - b.inicio} min</p>
                           </div>
                           <div className="ml-auto flex flex-wrap justify-end items-center gap-2">
@@ -272,7 +273,7 @@ export default function AgendaPage() {
                             )}
                             {podeCancelar(b, agora) && (
                               <button type="button" onClick={() => handleCancelar(b)} aria-disabled={ocupado}
-                                className="min-h-[44px] mouse:min-h-[32px] text-xs text-red-500 border border-red-200 px-2.5 rounded-lg hover:bg-red-50 aria-disabled:opacity-50 aria-disabled:cursor-wait">
+                                className="min-h-[44px] mouse:min-h-[32px] text-xs text-red-600 border border-red-200 px-2.5 rounded-lg hover:bg-red-50 aria-disabled:opacity-50 aria-disabled:cursor-wait">
                                 Cancelar
                               </button>
                             )}

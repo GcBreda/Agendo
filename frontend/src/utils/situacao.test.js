@@ -9,7 +9,7 @@ const consulta = (status, dataHora) => ({ status, dataHora })
 test('situacao: nome e cores de cada situação, inclusive Faltou', () => {
   assert.equal(situacao('FALTOU').nome, 'Faltou')
   assert.equal(situacao('REALIZADO').nome, 'Realizada')
-  assert.equal(situacao('CANCELADO').etiqueta, 'bg-red-50 text-red-600')
+  assert.equal(situacao('CANCELADO').etiqueta, 'bg-red-50 text-red-700')
   // situação desconhecida aparece como pendente, em vez de quebrar a tela
   assert.equal(situacao('OUTRA').nome, 'Pendente')
 })

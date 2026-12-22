@@ -437,3 +437,12 @@ test('falha do servidor não parece lista vazia, e a recuperação de senha não
     .filter(a => /localStorage\.clear\(/.test(readFileSync(join(PASTA_SRC, a), 'utf8')))
   assert.deepEqual(comClear, [])
 })
+
+test('observações da consulta: o aviso "não escreva nada clínico" está ligado ao campo, e só na tela do profissional (Dia 31)', () => {
+  const ler = arquivo => semComentarios(readFileSync(join(PASTA_SRC, arquivo), 'utf8'))
+  const tela = ler('components/agenda/ObservacoesDaConsulta.jsx')
+  assert.match(tela, /<p id="observacoes-aviso"[^>]*>\s*Não escreva nada clínico/)
+  assert.match(tela, /<textarea[\s\S]*?aria-describedby="observacoes-aviso /)
+  const quemUsa = arquivosJsx(PASTA_SRC).filter(a => /import ObservacoesDaConsulta/.test(readFileSync(a, 'utf8')))
+  assert.deepEqual(quemUsa.map(a => relative(PASTA_SRC, a).split(sep).join('/')), ['components/agenda/JanelaConsulta.jsx'])
+})
