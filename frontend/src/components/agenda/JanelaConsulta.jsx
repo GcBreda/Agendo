@@ -13,7 +13,7 @@ import BotaoFechar from '../BotaoFechar'
 import { paraHora, descreverDia } from '../../utils/agendaGrade'
 import { formatarReais } from '../../utils/formato'
 
-export default function JanelaConsulta({ consulta, rotulos, podeRegistrar, podeCancelar, ocupado, onCompareceu, onFaltou, onCancelar, onFechar }) {
+export default function JanelaConsulta({ consulta, rotulos, podeRegistrar, podeConfirmar, podeCancelar, ocupado, onCompareceu, onFaltou, onConfirmar, onCancelar, onFechar }) {
   const fecharRef = useRef(null)
 
   // Ao abrir: a página fica inerte e o foco vai para "Fechar". Ao fechar: tudo volta como estava.
@@ -86,9 +86,15 @@ export default function JanelaConsulta({ consulta, rotulos, podeRegistrar, podeC
           </div>
         )}
 
-        {/* Antes do horário: dá para cancelar */}
+        {/* Antes do horário: confirmar (só a pendente) ou cancelar */}
         {podeCancelar && (
-          <div className="px-5 pb-5 pt-1">
+          <div className="px-5 pb-5 pt-1 flex flex-col gap-2">
+            {podeConfirmar && (
+              <button type="button" onClick={onConfirmar} aria-disabled={ocupado}
+                className="min-h-[44px] w-full text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 aria-disabled:opacity-50 aria-disabled:cursor-wait">
+                Confirmar consulta
+              </button>
+            )}
             <button type="button" onClick={onCancelar} aria-disabled={ocupado}
               className="min-h-[44px] w-full text-sm font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 aria-disabled:opacity-50 aria-disabled:cursor-wait">
               Cancelar consulta

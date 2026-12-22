@@ -54,7 +54,7 @@ const PASSOS = {
       titulo: 'Deixe do seu jeito',
       corpo: <>
         <p><R>A−</R> e <R>A+</R> mudam o tamanho da letra. O tema pode ser claro, escuro ou automático, que segue o do seu aparelho. No celular, o tamanho da letra e o tema ficam dentro do menu.</p>
-        <p>Em <R>Configurações</R>, no Perfil, você atualiza o seu telefone e o plano de saúde.</p>
+        <p>Em <R>Configurações</R>, no Perfil, você atualiza o seu telefone e o plano de saúde. Em Prontuário, você lê o termo e decide se aceita.</p>
         <p>Em computador compartilhado, toque em <R>Sair</R> ao terminar.</p>
         <p>Experimente aqui:</p>
       </>,
@@ -75,7 +75,7 @@ const PASSOS = {
       titulo: 'Seu dia e sua semana',
       corpo: <>
         <p>A <R>Visão geral</R> mostra as consultas de hoje e as próximas.</p>
-        <p>Na <R>Agenda</R>, cada consulta aparece na altura do seu horário. Escolha <R>Dia</R>, <R>Semana</R> ou <R>Lista</R>, use <R>‹</R> e <R>›</R> para andar e <R>Hoje</R> para voltar. Clique numa consulta para ver os detalhes. Antes do horário, dá para <R>Cancelar consulta</R>. Depois do horário, registre se o paciente <R>Compareceu</R> ou <R>Faltou</R>.</p>
+        <p>Na <R>Agenda</R>, cada consulta aparece na altura do seu horário. Escolha <R>Dia</R>, <R>Semana</R> ou <R>Lista</R>, use <R>‹</R> e <R>›</R> para andar e <R>Hoje</R> para voltar. Clique numa consulta para ver os detalhes. Antes do horário, dá para <R>Confirmar</R> ou <R>Cancelar</R>. Depois do horário, registre se o paciente <R>Compareceu</R> ou <R>Faltou</R>.</p>
         <p>Em <R>Meus horários</R>, escolha os dias e as faixas em que atende, a duração da consulta e o intervalo. Os pacientes só marcam nesses horários.</p>
         <LegendaStatus />
       </>
@@ -84,10 +84,7 @@ const PASSOS = {
       titulo: 'Seus pacientes',
       corpo: <>
         <p>Em <R>Pacientes</R>, busque pelo nome e clique em <R>Ver</R> para abrir o histórico de sessões, a próxima consulta e o convênio, quando houver.</p>
-        {/* Tirar este aviso quando a leitura e a gravação do prontuário voltarem (Tarefas 9 e 10) */}
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          O prontuário está em finalização nesta versão de teste: por enquanto, as anotações não ficam salvas.
-        </p>
+        <p>Em <R>Prontuários</R> ficam as anotações das sessões realizadas. O prontuário de cada paciente abre depois que você confirma uma consulta dele, ou registra que ele compareceu, e ele aceita o termo. Cada edição guarda a versão anterior, e cada acesso fica registrado.</p>
       </>
     },
     {

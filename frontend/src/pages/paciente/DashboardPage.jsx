@@ -5,6 +5,7 @@ import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
 import LocalDaConsulta from '../../components/LocalDaConsulta'
+import AvisoDoTermo from '../../components/AvisoDoTermo'
 import { saudacao, quando, primeiraMaiuscula } from '../../utils/formato'
 
 export default function PacienteDashboard() {
@@ -29,6 +30,7 @@ export default function PacienteDashboard() {
   return (
     <DashboardLayout titulo="Início">
       <FalhaAoCarregar consulta={consultas} oQue="as consultas"/>
+      <AvisoDoTermo/>
       {proxima && (
         <div className="bg-indigo-50 border border-indigo-200 rounded-xl px-5 py-4 flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
           <div>

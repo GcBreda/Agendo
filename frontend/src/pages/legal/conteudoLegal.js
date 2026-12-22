@@ -70,7 +70,7 @@ export const TERMOS = {
       titulo: 'Prontuário e sigilo',
       blocos: [
         'O prontuário psicológico é registrado pelo profissional, que segue o Código de Ética Profissional do Psicólogo e as normas do Conselho Federal de Psicologia (CFP). O sigilo é dever do profissional, e o Agendô existe para protegê-lo: só o profissional que atende o paciente lê o prontuário dele, e só com o consentimento do paciente registrado no sistema.',
-        'O prontuário ainda está em construção no Agendô.',
+        'O termo de consentimento do prontuário fica em Configurações > Prontuário, onde o paciente aceita ou revoga quando quiser. Quem não aceita continua marcando consultas.',
       ],
     },
     {
@@ -143,7 +143,7 @@ export const PRIVACIDADE = {
             'Profissional: número do CRP, especialidade, apresentação, valor e duração da sessão, horários e forma de atendimento (presencial, on-line ou os dois) e, para quem atende presencialmente, o endereço do consultório.',
             'Consultas: data, horário, tipo, situação (marcada, realizada, falta ou cancelada) e valor.',
             'Observações práticas da consulta, quando o profissional escreve (por exemplo, "trazer o encaminhamento"): só ele lê, e o texto é guardado cifrado.',
-            'Prontuário psicológico: o que o profissional registra sobre as sessões. É dado de saúde, que a LGPD trata como dado pessoal sensível (art. 5º, II), e é guardado cifrado. O prontuário ainda está em construção no Agendô.',
+            'Prontuário psicológico: o que o profissional registra sobre as sessões. É dado de saúde, que a LGPD trata como dado pessoal sensível (art. 5º, II), e é guardado cifrado.',
             'Consentimento e acessos ao prontuário: a versão do termo aceito, a data e o endereço IP; e quem abriu, criou ou editou cada prontuário, quando e de qual endereço IP.',
             'No seu navegador: os dados da sessão, para você continuar conectado, e as suas preferências de tema, de tamanho da letra e de mostrar ou esconder os valores no Financeiro.',
           ],
@@ -216,7 +216,7 @@ export const PRIVACIDADE = {
             'a eliminação dos dados tratados com o seu consentimento, menos os que a lei manda guardar, como o prontuário;',
             'a informação sobre com quem os seus dados foram compartilhados;',
             'a informação sobre a possibilidade de não dar o consentimento e sobre o que acontece se você não der;',
-            'a revogação do consentimento.',
+            'a revogação do consentimento (a do prontuário você mesmo faz em Configurações > Prontuário).',
           ],
         },
         'O telefone e o plano de saúde (e, para o profissional, os dados do perfil) você mesmo corrige em Configurações > Perfil. Para os outros pedidos, use o contato do encarregado, no fim desta página. Uma área "Meus dados", para fazer esses pedidos no próprio Agendô, está planejada.',

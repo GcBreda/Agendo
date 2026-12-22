@@ -56,6 +56,16 @@ export function useCancelarAgendamento() {
   })
 }
 
+// ── Confirmar uma consulta pendente (profissional, antes do horário) ──
+export function useConfirmarAgendamento() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id) => agendamentoService.confirmar(id),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['agendamentos'] })
+  })
+}
+
 // ── Paciente compareceu: marca como realizada (profissional, depois do horário) ──
 export function useRealizarAgendamento() {
   const queryClient = useQueryClient()

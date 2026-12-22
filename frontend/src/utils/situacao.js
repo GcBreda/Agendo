@@ -34,6 +34,11 @@ export function podeCancelar(consulta, agora = new Date()) {
   return EM_ABERTO.includes(consulta?.status) && comecou(consulta, agora) === false
 }
 
+// Só o profissional confirma, e só a pendente (depois de confirmada, não há o que confirmar)
+export function podeConfirmar(consulta, agora = new Date()) {
+  return consulta?.status === 'PENDENTE' && comecou(consulta, agora) === false
+}
+
 export function podeRegistrarPresenca(consulta, agora = new Date()) {
   return EM_ABERTO.includes(consulta?.status) && comecou(consulta, agora) === true
 }

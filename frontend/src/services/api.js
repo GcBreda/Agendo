@@ -73,6 +73,7 @@ export const agendamentoService = {
   listar:               ()       => api.get('/agendamentos'),
   disponiveis:          (params) => api.get('/agendamentos/disponiveis', { params }),
   criar:                (dados)  => api.post('/agendamentos', dados),
+  confirmar:            (id)     => api.patch(`/agendamentos/${id}/confirmar`),
   cancelar:             (id)     => api.patch(`/agendamentos/${id}/cancelar`),
   realizar:             (id)     => api.patch(`/agendamentos/${id}/realizar`),
   registrarFalta:       (id)     => api.patch(`/agendamentos/${id}/falta`)
@@ -81,7 +82,8 @@ export const agendamentoService = {
 export const prontuarioService = {
   listarPorPaciente: (pacienteId) => api.get(`/prontuarios/paciente/${pacienteId}`),
   criar:             (dados)      => api.post('/prontuarios', dados),
-  atualizar:         (id, dados)  => api.put(`/prontuarios/${id}`, dados)
+  atualizar:         (id, dados)  => api.put(`/prontuarios/${id}`, dados),
+  versoes:           (id)         => api.get(`/prontuarios/${id}/versoes`)
 }
 
 export const profissionalService = {
@@ -98,7 +100,11 @@ export const profissionalService = {
 export const pacienteService = {
   // Cadastro do paciente logado: telefone e plano de saúde (o servidor sabe quem é pelo token)
   meuCadastro:       ()      => api.get('/pacientes/me'),
-  salvarMeuCadastro: (dados) => api.patch('/pacientes/me', dados)
+  salvarMeuCadastro: (dados) => api.patch('/pacientes/me', dados),
+  // Termo do prontuário: ler, aceitar a versão lida e revogar
+  consentimento:        ()       => api.get('/pacientes/me/consentimento'),
+  aceitarConsentimento: (versao) => api.post('/pacientes/me/consentimento', { versaoTermo: versao }),
+  revogarConsentimento: ()       => api.post('/pacientes/me/consentimento/revogar')
 }
 
 export const adminService = {

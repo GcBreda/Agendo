@@ -7,7 +7,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useAgendamentos, useCancelarAgendamento, useRealizarAgendamento, useRegistrarFalta } from '../../hooks/useAgendamentos'
+import { useAgendamentos, useCancelarAgendamento, useConfirmarAgendamento, useRealizarAgendamento, useRegistrarFalta } from '../../hooks/useAgendamentos'
 import { useMeusHorarios } from '../../hooks/useMeusHorarios'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
@@ -15,7 +15,7 @@ import GradeAgenda, { ESTILO_DO_BLOCO } from '../../components/agenda/GradeAgend
 import JanelaConsulta from '../../components/agenda/JanelaConsulta'
 import { emBrasilia, semanaDe, somarDias, paraBloco, paraHora, descreverPeriodo, descreverDia, diaDaSemana } from '../../utils/agendaGrade'
 import { mensagemDoErro } from '../../utils/sessao'
-import { situacao, podeCancelar, podeRegistrarPresenca } from '../../utils/situacao'
+import { situacao, podeCancelar, podeConfirmar, podeRegistrarPresenca } from '../../utils/situacao'
 
 const SIGLAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
@@ -42,6 +42,7 @@ export default function AgendaPage() {
   const { data: agendamentos = [], isLoading } = consultas
   const { data: horarios } = useMeusHorarios()
   const { mutateAsync: cancelar, isPending: cancelando } = useCancelarAgendamento()
+  const { mutateAsync: confirmar, isPending: confirmando } = useConfirmarAgendamento()
   const { mutateAsync: realizar, isPending: realizando } = useRealizarAgendamento()
   const { mutateAsync: faltar,   isPending: faltando }   = useRegistrarFalta()
 
@@ -82,7 +83,7 @@ export default function AgendaPage() {
     aguarda: b => podeRegistrarPresenca(b, agora), // já começou e ainda não tem presença registrada
   }
 
-  const ocupado = cancelando || realizando || faltando
+  const ocupado = cancelando || confirmando || realizando || faltando
 
   // Pede confirmação, grava e fecha a janela. Se o servidor recusar, mostra o motivo que ele deu
   // (as mensagens dele são genéricas, como "Esta consulta já foi registrada ou cancelada.").
@@ -103,6 +104,7 @@ export default function AgendaPage() {
   const nomeDe = b => b.paciente?.usuario?.nome || 'o paciente'
   const FINAL = 'Depois de registrado, não dá para mudar.'
 
+  const handleConfirmar = b => mudar(() => confirmar(b.id), `Confirmar a consulta de ${nomeDe(b)}?`, 'Erro ao confirmar. Tente novamente.')
   const handleCancelar  = b => mudar(() => cancelar(b.id), 'Deseja cancelar esta consulta?', 'Erro ao cancelar. Tente novamente.')
   const handleCompareceu = b => mudar(() => realizar(b.id), `Registrar que ${nomeDe(b)} compareceu à consulta? ${FINAL}`, 'Erro ao registrar. Tente novamente.')
   const handleFaltou    = b => mudar(() => faltar(b.id), `Registrar que ${nomeDe(b)} faltou à consulta? ${FINAL}`, 'Erro ao registrar. Tente novamente.')
@@ -248,7 +250,7 @@ export default function AgendaPage() {
                             </p>
                             <p className="text-xs text-gray-500 mt-0.5">{rotulos.tipo(b)} · {b.fim - b.inicio} min</p>
                           </div>
-                          <div className="ml-auto flex items-center gap-2 flex-shrink-0">
+                          <div className="ml-auto flex flex-wrap justify-end items-center gap-2">
                             <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${status.etiqueta}`}>{status.nome}</span>
                             {podeRegistrarPresenca(b, agora) && (
                               <>
@@ -261,6 +263,12 @@ export default function AgendaPage() {
                                   Faltou
                                 </button>
                               </>
+                            )}
+                            {podeConfirmar(b, agora) && (
+                              <button type="button" onClick={() => handleConfirmar(b)} aria-disabled={ocupado}
+                                className="min-h-[44px] mouse:min-h-[32px] text-xs text-indigo-700 border border-indigo-200 px-2.5 rounded-lg hover:bg-indigo-50 aria-disabled:opacity-50 aria-disabled:cursor-wait">
+                                Confirmar
+                              </button>
                             )}
                             {podeCancelar(b, agora) && (
                               <button type="button" onClick={() => handleCancelar(b)} aria-disabled={ocupado}
@@ -285,10 +293,12 @@ export default function AgendaPage() {
           consulta={aberta}
           rotulos={rotulos}
           podeRegistrar={podeRegistrarPresenca(aberta, agora)}
+          podeConfirmar={podeConfirmar(aberta, agora)}
           podeCancelar={podeCancelar(aberta, agora)}
           ocupado={ocupado}
           onCompareceu={() => handleCompareceu(aberta)}
           onFaltou={() => handleFaltou(aberta)}
+          onConfirmar={() => handleConfirmar(aberta)}
           onCancelar={() => handleCancelar(aberta)}
           onFechar={fecharJanela}
         />

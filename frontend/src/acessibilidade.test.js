@@ -418,7 +418,7 @@ test('na Agenda, Compareceu, Faltou e Cancelar usam aria-disabled enquanto o ped
   const botoes = todasAsTags().filter(t => arquivos.includes(t.arquivo) && t.tag === 'button')
   const comDisabled = botoes.filter(t => /(^|\s)disabled=\{/.test(t.atributos)).map(t => `${t.arquivo}:${t.linha} <button>`)
   assert.deepEqual(comDisabled, [], 'Botão disabled perde o foco do teclado. Use aria-disabled={ocupado}.')
-  assert.equal(botoes.filter(t => /\baria-disabled=\{ocupado\}/.test(t.atributos)).length, 6)
+  assert.equal(botoes.filter(t => /\baria-disabled=\{ocupado\}/.test(t.atributos)).length, 8) // com Confirmar, desde 22/12
 })
 
 test('falha do servidor não parece lista vazia, e a recuperação de senha não finge funcionar (22/12)', () => {
