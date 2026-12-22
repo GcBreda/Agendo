@@ -7,31 +7,15 @@
 // Se o arquivo já tiver uma PRONTUARIO_KEY preenchida, nada é alterado:
 // trocar a chave tornaria ilegíveis os prontuários já cifrados.
 
-const fs     = require('fs')
-const path   = require('path')
-const crypto = require('crypto')
+const path = require('node:path')
+const { gravarChave } = require('./lib/chave')
 
 const arquivo = process.argv[2] || path.join(__dirname, '..', '.env')
-const nome    = path.basename(arquivo)
+const nome = path.basename(arquivo)
 
-const atual = fs.existsSync(arquivo) ? fs.readFileSync(arquivo, 'utf8') : ''
-
-if (/^\s*PRONTUARIO_KEY\s*=\s*["']?[^"'\s]+/m.test(atual)) {
-  console.log(`Já existe uma PRONTUARIO_KEY em ${nome}; nada foi alterado.`)
-  process.exit(0)
-}
-
-const chave = crypto.randomBytes(32).toString('base64')
-const linha = `PRONTUARIO_KEY="${chave}"`
-const vazia = /^\s*PRONTUARIO_KEY\s*=\s*(""|'')?\s*$/m
-
-if (vazia.test(atual)) {
-  // Linha vazia copiada do .env.example: preenche no lugar, sem duplicar
-  fs.writeFileSync(arquivo, atual.replace(vazia, linha), 'utf8')
+if (gravarChave(arquivo, 'PRONTUARIO_KEY')) {
+  console.log(`Chave criada em ${nome} (valor não exibido).`)
+  console.log('Guarde uma cópia num gerenciador de senhas: sem ela, os prontuários cifrados não podem ser lidos.')
 } else {
-  const prefixo = atual.length > 0 && !atual.endsWith('\n') ? '\n' : ''
-  fs.appendFileSync(arquivo, `${prefixo}${linha}\n`, 'utf8')
+  console.log(`Já existe uma PRONTUARIO_KEY em ${nome}; nada foi alterado.`)
 }
-
-console.log(`Chave criada em ${nome} (valor não exibido).`)
-console.log('Guarde uma cópia num gerenciador de senhas: sem ela, os prontuários cifrados não podem ser lidos.')

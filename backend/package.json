@@ -11,6 +11,9 @@
     "db:migrate:aplicar": "prisma migrate deploy && prisma generate",
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
+    "backup": "node scripts/backup.js",
+    "backup:testar": "node scripts/testar-backup.js",
+    "backup:restaurar": "node scripts/restaurar-backup.js",
     "db:seed": "node src/prisma/seed.js"
   },
   "dependencies": {

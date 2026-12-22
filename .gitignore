@@ -3,3 +3,6 @@ dist
 .env
 .env.*
 !.env.example
+# Backups do banco: nunca no Git, nem cifrados
+*.bak
+*.bak.parcial
