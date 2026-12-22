@@ -29,6 +29,7 @@ const PERFIL_DO_PROFISSIONAL = {
   enderecoBairro: true,
   enderecoCidade: true,
   enderecoUf: true,
+  situacao: true, // só leitura: a tela avisa "cadastro em análise"
   usuario: { select: { telefone: true } }
 }
 

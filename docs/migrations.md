@@ -52,6 +52,16 @@ A condição do índice precisa ser igual às situações em aberto do código, 
 - **Como foram conferidas:** aplicadas pelo `psql` num banco de teste descartável e testadas no PostgreSQL de verdade (`test/perfil-banco.test.js` e `test/observacoes-banco.test.js`). Falta aplicar no Windows do grupo.
 - **Numa migration futura:** se o Prisma gerar mudanças nessas colunas ou nessa tabela sem você ter mexido nelas no schema, leia o SQL antes de aplicar. Pode ser diferença de formato do SQL escrito à mão.
 
+## Migrations de 22/12/2026 (administrador e prontuário)
+
+| Migration | O que faz | Cuidado |
+|---|---|---|
+| `20261222150000_perfil_admin` | Acrescenta `ADMIN` ao tipo `Perfil` e um motivo ao log de acesso. | O PostgreSQL não tira com facilidade um valor de um tipo: só anda para a frente. |
+| `20261222150500_aprovacao_do_profissional` | Cria a situação do cadastro do profissional, com quem avaliou e quando. | Quem estava ativo fica aprovado; os outros ficam em análise. |
+| `20261222160000_vinculo_unico` | Cria o índice `vinculos_em_aberto_key` e o vínculo das consultas já realizadas. | O Prisma 5 não descreve este índice: apague um `DROP INDEX` dele se aparecer. O `padroes-seguros.test.js` confere. |
+
+Aplicar como as de 19/12: `npm run db:migrate:aplicar` em `backend`, no `agendo_db` (com a aprovação do P.O.) e no banco de teste. Também foram escritas à mão e conferidas pelo `psql` num banco de teste.
+
 ## Se uma migration falhar
 
 Exemplo: a migration da trava falha com `could not create unique index "agendamentos_horario_em_aberto_key"` quando o banco já tem duas consultas em aberto no mesmo horário do mesmo profissional, de antes da trava.

@@ -4,12 +4,7 @@
 // As regras de verdade ficam no servidor (express-validator): aqui só se prepara o que vai e se
 // mostra o que voltou.
 
-// Nome do perfil para mostrar embaixo do nome da pessoa
-export function nomeDoPerfil(perfil) {
-  if (perfil === 'PACIENTE') return 'Paciente'
-  if (perfil === 'PROFISSIONAL') return 'Profissional'
-  return ''
-}
+export { nomeDoPerfil } from './perfis.js'
 
 // Campo vazio aparece como "Não informado", e não como um exemplo que parece dado de verdade
 export function mostrarValor(valor) {

@@ -59,7 +59,10 @@ async function cadastro(req, res, next) {
             create: {
               crp,
               especialidade: especialidade.toUpperCase(),
-              valorSessao: 180
+              valorSessao: 180,
+              // Só aparece para os pacientes depois que o administrador confere o CRP e aprova (22/12)
+              ativo: false,
+              situacao: 'EM_ANALISE'
             }
           }
         })

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
 import BotaoFechar from '../../components/BotaoFechar'
 import { dataPorExtenso } from '../../utils/formato'
 import { situacao } from '../../utils/situacao'
@@ -55,23 +56,6 @@ function ModalSessao({ agendamento, onClose }) {
               </span>
             </div>
           </div>
-
-          {agendamento.prontuario && (
-            <div>
-              <p className="text-xs font-medium text-gray-500 mb-2">Nota da sessão</p>
-              <div className="bg-indigo-50 rounded-xl p-4">
-                <p className="text-sm text-gray-700 max-w-prose leading-relaxed">
-                  {agendamento.prontuario.anotacoes}
-                </p>
-                {agendamento.prontuario.lembretes && (
-                  <div className="flex items-center gap-2 mt-3 pt-3 border-t border-indigo-100">
-                    <span>🔔</span>
-                    <p className="text-xs text-indigo-700">{agendamento.prontuario.lembretes}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="px-6 pb-6">
@@ -87,7 +71,8 @@ function ModalSessao({ agendamento, onClose }) {
 
 // ── Página principal ─────────────────────────────────────────
 export default function HistoricoPage() {
-  const { data: agendamentos = [], isLoading } = useAgendamentos()
+  const consultas = useAgendamentos()
+  const { data: agendamentos = [], isLoading } = consultas
   const [sessaoModal,    setSessaoModal]    = useState(null)
   const [filtroStatus,   setFiltroStatus]   = useState('todos')
   const [busca,          setBusca]          = useState('')
@@ -115,8 +100,14 @@ export default function HistoricoPage() {
     return acc
   }, {})
 
+  // Sem dados do servidor, nada de "0 consultas": só o aviso
+  if (semDados(consultas)) {
+    return <DashboardLayout titulo="Histórico"><FalhaAoCarregar consulta={consultas} oQue="as consultas"/></DashboardLayout>
+  }
+
   return (
     <DashboardLayout titulo="Histórico">
+      <FalhaAoCarregar consulta={consultas} oQue="as consultas"/>
 
       {sessaoModal && (
         <ModalSessao agendamento={sessaoModal} onClose={() => setSessaoModal(null)}/>

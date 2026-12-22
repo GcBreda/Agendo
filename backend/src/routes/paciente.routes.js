@@ -1,6 +1,8 @@
 const { Router } = require('express')
 const { authMiddleware, requireRole } = require('../middleware/auth.middleware')
 const { validate, textoOpcionalAparado, telefoneOpcional } = require('../middleware/validate.middleware')
+const { body } = require('express-validator')
+const { lerConsentimento, aceitar, revogar } = require('../controllers/consentimento.controller')
 const { meuCadastroPaciente, salvarPerfilPaciente } = require('../controllers/perfil.controller')
 
 const router = Router()
@@ -21,5 +23,14 @@ router.patch('/me',
   validate,
   salvarPerfilPaciente
 )
+
+// Termo do prontuário (22/12): ler, aceitar e revogar o próprio consentimento
+router.get('/me/consentimento', lerConsentimento)
+router.post('/me/consentimento',
+  body('versaoTermo').isString().withMessage('Informe a versão do termo.').bail().isLength({ min: 1, max: 20 }).withMessage('Informe a versão do termo.'),
+  validate,
+  aceitar
+)
+router.post('/me/consentimento/revogar', revogar)
 
 module.exports = router

@@ -2,6 +2,7 @@
 // Instância Axios configurada com interceptors de autenticação
 
 import axios from 'axios'
+import { deveRenovar, sessaoAcabou, limparSessao, guardarSessao, avisarSessaoEncerrada } from '../utils/sessao'
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3001/api',
@@ -15,62 +16,48 @@ api.interceptors.request.use(config => {
   return config
 })
 
-// ── Interceptor de RESPONSE: trata token expirado ───────────
-let isRefreshing = false
-let failedQueue  = []
+// ── Interceptor de RESPONSE: renova a sessão quando o token de acesso vence ──
+// O token de renovação vale uma vez só. Dois pedidos renovando juntos (na mesma aba ou em abas
+// diferentes) fariam o segundo ser recusado, e a pessoa sairia da conta. Por isso a trava: um por vez
+// (navigator.locks vale para todas as abas), e quem esperou aproveita o token que o outro já trouxe.
+let fila = Promise.resolve()
+function umPorVez(funcao) {
+  if (globalThis.navigator?.locks) return navigator.locks.request('agendo_renovar_sessao', funcao)
+  const vez = fila.then(funcao, funcao) // navegador sem locks: um por vez só nesta aba
+  fila = vez.catch(() => {})
+  return vez
+}
 
-function processQueue(error, token = null) {
-  failedQueue.forEach(({ resolve, reject }) =>
-    error ? reject(error) : resolve(token)
-  )
-  failedQueue = []
+function renovarSessao(tokenRecusado) {
+  return umPorVez(async () => {
+    const atual = localStorage.getItem('agendo_access_token')
+    if (atual && `Bearer ${atual}` !== tokenRecusado) return atual // outro pedido já renovou
+    const refreshToken = localStorage.getItem('agendo_refresh_token')
+    // axios, e não api: este pedido não passa pelos interceptors
+    const { data } = await axios.post(`${api.defaults.baseURL}/auth/refresh`, { refreshToken })
+    guardarSessao(localStorage, data)
+    return data.accessToken
+  })
 }
 
 api.interceptors.response.use(
   response => response,
   async error => {
-    const originalRequest = error.config
-
-    // Se for 401 e ainda não tentou renovar o token
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      if (isRefreshing) {
-        // Coloca na fila se já está renovando
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject })
-        }).then(token => {
-          originalRequest.headers.Authorization = `Bearer ${token}`
-          return api(originalRequest)
-        })
+    if (!deveRenovar(error)) return Promise.reject(error)
+    const pedido = error.config
+    pedido._retry = true
+    let token
+    try {
+      token = await renovarSessao(pedido.headers.Authorization)
+    } catch (erroDaRenovacao) {
+      if (sessaoAcabou(erroDaRenovacao)) {
+        limparSessao(localStorage)
+        avisarSessaoEncerrada() // o AuthContext leva ao login
       }
-
-      originalRequest._retry = true
-      isRefreshing = true
-
-      try {
-        const refreshToken = localStorage.getItem('agendo_refresh_token')
-        const { data } = await axios.post(
-          `${api.defaults.baseURL}/auth/refresh`,
-          { refreshToken }
-        )
-
-        localStorage.setItem('agendo_access_token',  data.accessToken)
-        localStorage.setItem('agendo_refresh_token', data.refreshToken)
-
-        api.defaults.headers.common.Authorization = `Bearer ${data.accessToken}`
-        originalRequest.headers.Authorization     = `Bearer ${data.accessToken}`
-
-        processQueue(null, data.accessToken)
-        return api(originalRequest)
-} catch (refreshError) {
-        processQueue(refreshError, null)
-        localStorage.clear()
-        return Promise.reject(refreshError)
-      } finally {
-        isRefreshing = false
-      }
+      return Promise.reject(erroDaRenovacao)
     }
-
-    return Promise.reject(error)
+    pedido.headers.Authorization = `Bearer ${token}`
+    return api(pedido)
   }
 )
 
@@ -78,14 +65,15 @@ api.interceptors.response.use(
 export const authService = {
   login:      (dados) => api.post('/auth/login', dados),
   cadastro:   (dados) => api.post('/auth/cadastro', dados),
-  logout:     (refreshToken) => api.post('/auth/logout', { refreshToken }),
-  recuperar:  (email) => api.post('/auth/recuperar-senha', { email })
+  logout:     (refreshToken) => api.post('/auth/logout', { refreshToken })
+  // recuperar saiu em 22/12: a tela não simula mais a recuperação de senha
 }
 
 export const agendamentoService = {
   listar:               ()       => api.get('/agendamentos'),
   disponiveis:          (params) => api.get('/agendamentos/disponiveis', { params }),
   criar:                (dados)  => api.post('/agendamentos', dados),
+  confirmar:            (id)     => api.patch(`/agendamentos/${id}/confirmar`),
   cancelar:             (id)     => api.patch(`/agendamentos/${id}/cancelar`),
   realizar:             (id)     => api.patch(`/agendamentos/${id}/realizar`),
   registrarFalta:       (id)     => api.patch(`/agendamentos/${id}/falta`)
@@ -94,7 +82,8 @@ export const agendamentoService = {
 export const prontuarioService = {
   listarPorPaciente: (pacienteId) => api.get(`/prontuarios/paciente/${pacienteId}`),
   criar:             (dados)      => api.post('/prontuarios', dados),
-  atualizar:         (id, dados)  => api.put(`/prontuarios/${id}`, dados)
+  atualizar:         (id, dados)  => api.put(`/prontuarios/${id}`, dados),
+  versoes:           (id)         => api.get(`/prontuarios/${id}/versoes`)
 }
 
 export const profissionalService = {
@@ -111,7 +100,17 @@ export const profissionalService = {
 export const pacienteService = {
   // Cadastro do paciente logado: telefone e plano de saúde (o servidor sabe quem é pelo token)
   meuCadastro:       ()      => api.get('/pacientes/me'),
-  salvarMeuCadastro: (dados) => api.patch('/pacientes/me', dados)
+  salvarMeuCadastro: (dados) => api.patch('/pacientes/me', dados),
+  // Termo do prontuário: ler, aceitar a versão lida e revogar
+  consentimento:        ()       => api.get('/pacientes/me/consentimento'),
+  aceitarConsentimento: (versao) => api.post('/pacientes/me/consentimento', { versaoTermo: versao }),
+  revogarConsentimento: ()       => api.post('/pacientes/me/consentimento/revogar')
+}
+
+export const adminService = {
+  // Só para o administrador: conferir o CRP e aprovar ou recusar o cadastro
+  profissionais: ()             => api.get('/admin/profissionais'),
+  avaliar:       (id, situacao) => api.patch(`/admin/profissionais/${id}`, { situacao })
 }
 
 export const financeiroService = {

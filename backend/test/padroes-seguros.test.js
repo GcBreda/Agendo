@@ -117,9 +117,9 @@ const migrations = () => fs.readdirSync(PASTA_MIGRATIONS, { withFileTypes: true 
 const semComentarios = sql => sql.split('\n').filter(linha => !linha.trim().startsWith('--')).join('\n')
 
 // O que cada comando de uma migration faz com o índice da trava, na ordem em que aparece
-function passosDaTrava(sql) {
-  const apaga = new RegExp(`\\bDROP\\s+INDEX\\b[^;]*\\b${INDICE_DA_TRAVA}\\b`, 'i')
-  const cria = new RegExp(`\\bCREATE\\s+UNIQUE\\s+INDEX\\s+(IF\\s+NOT\\s+EXISTS\\s+)?"?${INDICE_DA_TRAVA}"?`, 'i')
+function passosDaTrava(sql, indice) {
+  const apaga = new RegExp(`\\bDROP\\s+INDEX\\b[^;]*\\b${indice}\\b`, 'i')
+  const cria = new RegExp(`\\bCREATE\\s+UNIQUE\\s+INDEX\\s+(IF\\s+NOT\\s+EXISTS\\s+)?"?${indice}"?`, 'i')
   return semComentarios(sql).split(';').flatMap(comando => {
     if (apaga.test(comando)) return ['apaga']
     if (cria.test(comando)) return [/\bWHERE\b/i.test(comando) ? 'cria' : 'cria-sem-condicao']
@@ -128,11 +128,11 @@ function passosDaTrava(sql) {
 }
 
 // Passa pelas migrations em ordem e devolve os problemas (lista vazia: a trava está certa)
-function problemasDaTrava(lista) {
+function problemasDaTrava(lista, indice = INDICE_DA_TRAVA) {
   const problemas = []
   let criada = false
   for (const { nome, sql } of lista) {
-    const passos = passosDaTrava(sql)
+    const passos = passosDaTrava(sql, indice)
     for (const passo of passos) {
       if (passo === 'cria-sem-condicao') problemas.push(`${nome}: cria o índice sem a condição WHERE`)
       criada = passo === 'cria'
@@ -148,6 +148,10 @@ function problemasDaTrava(lista) {
 
 test('a trava contra marcação dupla continua criada, e nenhuma migration a apaga sem recriar', () => {
   assert.deepEqual(problemasDaTrava(migrations()), [])
+})
+
+test('o índice de um só vínculo em aberto por par segue a mesma regra (22/12)', () => {
+  assert.deepEqual(problemasDaTrava(migrations(), 'vinculos_em_aberto_key'), [])
 })
 
 // O guarda testado com exemplos (SQL fictício, nada é aplicado)

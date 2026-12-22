@@ -3,7 +3,7 @@ const { body, query, param } = require('express-validator')
 const { authMiddleware, requireRole } = require('../middleware/auth.middleware')
 const { validate, textoOpcionalAparado } = require('../middleware/validate.middleware')
 const {
-  horariosDisponiveis, criar, listar, cancelar, realizar, registrarFalta
+  horariosDisponiveis, criar, listar, cancelar, confirmar, realizar, registrarFalta
 } = require('../controllers/agendamento.controller')
 const { lerObservacao, salvarObservacao } = require('../controllers/observacao.controller')
 
@@ -22,7 +22,8 @@ router.get('/disponiveis',
   horariosDisponiveis
 )
 
-router.get('/', listar)
+// O administrador não vê consultas: ele só cuida do cadastro dos profissionais
+router.get('/', requireRole('PACIENTE', 'PROFISSIONAL'), listar)
 
 router.post('/',
   requireRole('PACIENTE'),
@@ -42,6 +43,9 @@ const idDaConsulta = [param('id').isUUID().withMessage('Consulta inválida.')]
 
 // Antes do horário: paciente ou profissional da consulta cancelam
 router.patch('/:id/cancelar', idDaConsulta, validate, cancelar)
+
+// Antes do horário: o profissional confirma, e nasce o vínculo com o paciente (22/12)
+router.patch('/:id/confirmar', requireRole('PROFISSIONAL'), idDaConsulta, validate, confirmar)
 
 // Depois do horário: o profissional registra se o paciente compareceu ou faltou
 router.patch('/:id/realizar', requireRole('PROFISSIONAL'), idDaConsulta, validate, realizar)

@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import TemaSwitch from '../TemaSwitch'
 import TamanhoLetraControle from '../TamanhoLetraControle'
 import TutorialComoUsar, { IconeAjuda } from '../TutorialComoUsar'
+import { nomeDoPerfil } from '../../utils/perfis'
 import { ROTA_MATERIAL, MATERIAIS } from '../../pages/profissional/materialApoio'
 
 const navPaciente = [
@@ -25,11 +26,15 @@ const navProfissional = [
   { path: ROTA_MATERIAL, label: 'Material de apoio', icon: BookIcon, inclui: MATERIAIS.map(m => m.rota) }
 ]
 
+// Administrador (22/12): só confere e aprova o cadastro dos profissionais
+const navAdmin = [{ path: '/admin', label: 'Profissionais', icon: UsersIcon }]
+
 export default function DashboardLayout({ children, titulo }) {
   const { usuario, logout, isPaciente } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
-  const nav = isPaciente ? navPaciente : navProfissional
+  const ehAdmin = usuario?.perfil === 'ADMIN'
+  const nav = ehAdmin ? navAdmin : isPaciente ? navPaciente : navProfissional
 
   // Gaveta do menu em telas menores que lg (1024 px). A partir de lg a barra fica sempre visível.
   const [menuAberto, setMenuAberto] = useState(false)
@@ -57,7 +62,7 @@ export default function DashboardLayout({ children, titulo }) {
   // A marca de "já viu" é por perfil (paciente ou profissional), e não por pessoa: assim o navegador
   // não guarda a lista de quem já entrou nele (importa em computador compartilhado).
   const chaveGuia = isPaciente ? 'agendo_tutorial_visto_paciente' : 'agendo_tutorial_visto_profissional'
-  const [guiaAberto, setGuiaAberto] = useState(() => !jaViuGuia(chaveGuia))
+  const [guiaAberto, setGuiaAberto] = useState(() => !ehAdmin && !jaViuGuia(chaveGuia)) // o guia é do paciente e do profissional
   const botaoAjudaRef = useRef(null)
 
   function fecharGuia() {
@@ -148,7 +153,7 @@ export default function DashboardLayout({ children, titulo }) {
             </div>
             <div className="min-w-0">
               <p className="text-xs font-medium text-gray-900 truncate">{usuario?.nome}</p>
-              <p className="text-xs text-gray-400 truncate">{isPaciente ? 'Paciente' : 'Profissional'}</p>
+              <p className="text-xs text-gray-400 truncate">{nomeDoPerfil(usuario?.perfil)}</p>
             </div>
           </div>
           <div className="flex gap-1">
@@ -192,7 +197,7 @@ export default function DashboardLayout({ children, titulo }) {
             </p>
             <div className="hidden mouse:block"><TamanhoLetraControle /></div>
             <div className="hidden mouse:block"><TemaSwitch /></div>
-            <button
+            {!ehAdmin && <button
               ref={botaoAjudaRef}
               type="button"
               onClick={() => setGuiaAberto(true)}
@@ -202,7 +207,7 @@ export default function DashboardLayout({ children, titulo }) {
               className="w-11 h-11 -mr-3 mouse:mr-0 mouse:w-8 mouse:h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
             >
               <IconeAjuda className="w-[1.125rem] h-[1.125rem]" />
-            </button>
+            </button>}
           </div>
         </header>
         {/* [&>*]:shrink-0: nenhum filho direto encolhe. O <main> é uma coluna flex de altura fixa, e um cartão

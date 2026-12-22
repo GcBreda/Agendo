@@ -2,7 +2,9 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useAgendamentos, useCancelarAgendamento } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
 import LocalDaConsulta from '../../components/LocalDaConsulta'
+import { mensagemDoErro } from '../../utils/sessao'
 import { dataPorExtenso } from '../../utils/formato'
 import { situacao, podeCancelar, podeRegistrarPresenca } from '../../utils/situacao'
 
@@ -17,7 +19,8 @@ const TIPO_LABEL = {
 }
 
 export default function ConsultasPage() {
-  const { data: agendamentos = [], isLoading } = useAgendamentos()
+  const consultas = useAgendamentos()
+  const { data: agendamentos = [], isLoading } = consultas
   const { mutateAsync: cancelar, isPending: cancelando } = useCancelarAgendamento()
 
   const agora     = new Date()
@@ -34,7 +37,7 @@ export default function ConsultasPage() {
       await cancelar(id)
     } catch (err) {
       // a mensagem do servidor é genérica, como "Esta consulta não pode mais ser cancelada."
-      alert(err.response?.data?.error || 'Erro ao cancelar. Tente novamente.')
+      alert(mensagemDoErro(err, 'Erro ao cancelar. Tente novamente.'))
     }
   }
 
@@ -52,8 +55,14 @@ export default function ConsultasPage() {
     )
   }
 
+  // Sem dados do servidor, nada de "0 consultas": só o aviso
+  if (semDados(consultas)) {
+    return <DashboardLayout titulo="Minhas consultas"><FalhaAoCarregar consulta={consultas} oQue="as consultas"/></DashboardLayout>
+  }
+
   return (
     <DashboardLayout titulo="Minhas consultas">
+      <FalhaAoCarregar consulta={consultas} oQue="as consultas"/>
 
       {/* Botão agendar */}
       <div className="flex justify-end">

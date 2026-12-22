@@ -79,3 +79,13 @@ test('proximasConsultas: só as que ainda não começaram, da mais perto para a 
     ['2026-12-07T15:00:00-03:00', '2026-12-09T09:40:00-03:00', '2026-12-18T15:30:00-03:00'])
   assert.deepEqual(proximasConsultas(undefined, agora), [])
 })
+
+test('podeConfirmar: só a pendente, e só antes do horário', async () => {
+  const { podeConfirmar } = await import('./situacao.js')
+  const agora = new Date('2026-12-22T15:00:00Z')
+  const c = (status, dataHora) => ({ status, dataHora })
+  assert.equal(podeConfirmar(c('PENDENTE', '2026-12-22T16:00:00Z'), agora), true)
+  assert.equal(podeConfirmar(c('PENDENTE', '2026-12-22T15:00:00Z'), agora), false)
+  assert.equal(podeConfirmar(c('CONFIRMADO', '2026-12-22T16:00:00Z'), agora), false)
+  assert.equal(podeConfirmar(c('PENDENTE', 'x'), agora), false)
+})

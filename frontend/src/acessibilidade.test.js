@@ -17,8 +17,8 @@
 //     Cadastro, Recuperar senha), os botões de letra e tema do canto também têm 44 px no celular.
 //  6. Coisas que passam da tela no celular (Dia 12): os passos do Agendar em 320 px (problema 14),
 //     janela sem altura máxima (problema 16), lista com rolagem própria dentro da página, que já
-//     rola (problema 11), o valor do ano no Financeiro (problema 15), as 6 caixas do código do
-//     Recuperar senha e o topo da página inicial (estes dois em 320 px com letra 125%).
+//     rola (problema 11), o valor do ano no Financeiro (problema 15) e o topo da página inicial (em 320 px
+//     com letra 125%).
 //  7. Telas largas (Dia 13): conteúdo esticado na largura toda (problema 13) e linhas de texto longas
 //     demais, com até 265 letras em 1920 px (problema 12). O confortável é de 60 a 90.
 //  8. Nome de pessoa cortado com "..." (problema 17, Dia 13): nas listas, o nome quebra linha e
@@ -305,13 +305,6 @@ test('nada passa da tela em 320 px nem no celular deitado (Dia 12)', () => {
   assert.match(financeiro, /grid-cols-\[repeat\(auto-fit,minmax\(max\(min\(100%,10rem\)/,
     'FinanceiroPage: os cartões precisam de pelo menos 10rem de largura abaixo de 1024 px (senão, 1 coluna).')
 
-  // Código do Recuperar senha: as 6 caixas encolhem juntas quando a linha não cabe (antes, 6 caixas fixas de 44 px)
-  const caixa = tagsDeAbertura(ler('pages/auth/RecuperarSenhaPage.jsx')).find(t => t.tag === 'input' && /id=\{`otp-/.test(t.atributos))
-  assert.ok(caixa, 'RecuperarSenhaPage: não achei as caixas do código (id otp-...)')
-  for (const classe of ['flex-1', 'min-w-0', 'max-w-[2.75rem]'])
-    assert.ok(caixa.atributos.includes(classe), `RecuperarSenhaPage: as caixas do código precisam de ${classe}`)
-  assert.doesNotMatch(caixa.atributos, /(^|[\s"'`])w-11\b/, 'RecuperarSenhaPage: largura fixa (w-11) nas caixas do código passa da tela em 320 px.')
-
   // Código de Ética: no celular, o número do artigo fica em cima e a prévia ganha a largura toda
   // (ao lado do número sobravam 112 px de texto em 320 px, e palavras longas passavam da caixa)
   assert.match(ler('pages/profissional/CodigoEticaPage.jsx'), /text-indigo-600 w-full sm:w-24/,
@@ -425,5 +418,22 @@ test('na Agenda, Compareceu, Faltou e Cancelar usam aria-disabled enquanto o ped
   const botoes = todasAsTags().filter(t => arquivos.includes(t.arquivo) && t.tag === 'button')
   const comDisabled = botoes.filter(t => /(^|\s)disabled=\{/.test(t.atributos)).map(t => `${t.arquivo}:${t.linha} <button>`)
   assert.deepEqual(comDisabled, [], 'Botão disabled perde o foco do teclado. Use aria-disabled={ocupado}.')
-  assert.equal(botoes.filter(t => /\baria-disabled=\{ocupado\}/.test(t.atributos)).length, 6)
+  assert.equal(botoes.filter(t => /\baria-disabled=\{ocupado\}/.test(t.atributos)).length, 8) // com Confirmar, desde 22/12
+})
+
+test('falha do servidor não parece lista vazia, e a recuperação de senha não finge funcionar (22/12)', () => {
+  // Toda tela que lista as consultas mostra o FalhaAoCarregar: sem ele, a API fora do ar virava "0 consultas hoje"
+  const semAviso = arquivosJsx(PASTA_SRC)
+    .filter(a => /\buseAgendamentos\(\)/.test(readFileSync(a, 'utf8')) && !/<FalhaAoCarregar consulta=/.test(readFileSync(a, 'utf8')))
+    .map(a => relative(PASTA_SRC, a).split(sep).join('/'))
+  assert.deepEqual(semAviso, [], 'Use <FalhaAoCarregar consulta={...}/> nas telas que listam consultas.')
+
+  const recuperar = semComentarios(readFileSync(join(PASTA_SRC, 'pages/auth/RecuperarSenhaPage.jsx'), 'utf8'))
+  assert.match(recuperar, /ainda não está disponível/)
+  assert.doesNotMatch(recuperar, /redefinida/i)
+
+  // localStorage.clear() apaga também o tema e a letra: a sessão sai por limparSessao
+  const comClear = ['services/api.js', 'context/AuthContext.jsx']
+    .filter(a => /localStorage\.clear\(/.test(readFileSync(join(PASTA_SRC, a), 'utf8')))
+  assert.deepEqual(comClear, [])
 })

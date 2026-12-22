@@ -1,6 +1,8 @@
 import React, { useId, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../context/AuthContext'
+import PainelConsentimento from '../components/PainelConsentimento'
 import DashboardLayout from '../components/layout/DashboardLayout'
 import { useMeuCadastro } from '../hooks/useMeuCadastro'
 import { useMeuPerfilProfissional } from '../hooks/useMeuPerfil'
@@ -12,6 +14,7 @@ import {
 
 const MENU = [
   { id: 'perfil',     label: 'Perfil',         icon: '👤' },
+  { id: 'prontuario', label: 'Prontuário',      icon: '📋', so: 'PACIENTE' },
   { id: 'seguranca',  label: 'Segurança',       icon: '🔒' },
   { id: 'notif',      label: 'Notificações',    icon: '🔔' },
   { id: 'pagamento',  label: 'Pagamento',       icon: '💳' },
@@ -29,7 +32,7 @@ function AvisoEmConstrucao() {
     <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
       <p className="text-sm font-medium text-amber-800">Parte desta página ainda está em construção</p>
       <p className="text-xs text-amber-700 mt-0.5 max-w-prose">
-        O Perfil já salva de verdade. O que aparece como “Em breve” ainda não funciona e não muda nada na sua conta.
+        O que aparece como “Em breve” ainda não funciona e não muda nada na sua conta.
       </p>
     </div>
   )
@@ -388,10 +391,14 @@ function PainelPerigo() {
 // ── Página principal ─────────────────────────────────────────
 export default function ConfiguracoesPage() {
   const { usuario } = useAuth()
-  const [aba, setAba] = useState('perfil')
+  // O aviso do Início traz o paciente direto para o termo (state da navegação)
+  const pedida = useLocation().state?.aba
+  const menu = MENU.filter(m => !m.so || m.so === usuario?.perfil)
+  const [aba, setAba] = useState(menu.some(m => m.id === pedida) ? pedida : 'perfil')
 
   const paineis = {
     perfil:    <PainelPerfil usuario={usuario}/>,
+    prontuario: <PainelConsentimento/>,
     seguranca: <PainelSeguranca/>,
     notif:     <PainelNotificacoes usuario={usuario}/>,
     pagamento: <PainelPagamento/>,
@@ -409,7 +416,7 @@ export default function ConfiguracoesPage() {
         {/* Menu lateral */}
         <div className="md:w-48 flex-shrink-0">
           <div className="bg-white border border-gray-200 rounded-xl flex overflow-x-auto md:block md:overflow-hidden">
-            {MENU.map(m => (
+            {menu.map(m => (
               <button key={m.id} onClick={() => setAba(m.id)}
                 className={`flex-shrink-0 whitespace-nowrap md:w-full flex items-center gap-2 md:gap-2.5 px-4 py-3 md:text-left text-sm border-b-2 md:border-b-0 md:border-l-2 transition-colors
                   ${aba === m.id

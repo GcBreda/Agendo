@@ -33,7 +33,7 @@ export const TERMOS = {
         {
           lista: [
             'Pacientes, para marcar e acompanhar as próprias consultas. [A DEFINIR: a idade mínima e como um paciente menor de idade usa o Agendô com o responsável legal].',
-            'Profissionais de psicologia com registro ativo no Conselho Regional de Psicologia (CRP), para organizar a agenda e acompanhar os pacientes.',
+            'Profissionais de psicologia com registro ativo no Conselho Regional de Psicologia (CRP), para organizar a agenda e acompanhar os pacientes. O cadastro só aparece para os pacientes depois de conferido e aprovado.',
           ],
         },
       ],
@@ -70,7 +70,7 @@ export const TERMOS = {
       titulo: 'Prontuário e sigilo',
       blocos: [
         'O prontuário psicológico é registrado pelo profissional, que segue o Código de Ética Profissional do Psicólogo e as normas do Conselho Federal de Psicologia (CFP). O sigilo é dever do profissional, e o Agendô existe para protegê-lo: só o profissional que atende o paciente lê o prontuário dele, e só com o consentimento do paciente registrado no sistema.',
-        'O prontuário ainda está em construção no Agendô.',
+        'O termo de consentimento do prontuário fica em Configurações > Prontuário, onde o paciente aceita ou revoga quando quiser. Quem não aceita continua marcando consultas.',
       ],
     },
     {
@@ -138,12 +138,12 @@ export const PRIVACIDADE = {
       blocos: [
         {
           lista: [
-            'Conta: nome, e-mail, CPF, telefone e o tipo de conta (paciente ou profissional). A senha não é guardada: o Agendô guarda só um código calculado a partir dela (hash), que não permite descobrir a senha.',
+            'Conta: nome, e-mail, CPF, telefone e o tipo de conta (paciente, profissional ou administrador). A senha não é guardada: o Agendô guarda só um código calculado a partir dela (hash), que não permite descobrir a senha.',
             'Paciente: data de nascimento, plano de saúde e número da carteirinha, quando você informa.',
             'Profissional: número do CRP, especialidade, apresentação, valor e duração da sessão, horários e forma de atendimento (presencial, on-line ou os dois) e, para quem atende presencialmente, o endereço do consultório.',
             'Consultas: data, horário, tipo, situação (marcada, realizada, falta ou cancelada) e valor.',
             'Observações práticas da consulta, quando o profissional escreve (por exemplo, "trazer o encaminhamento"): só ele lê, e o texto é guardado cifrado.',
-            'Prontuário psicológico: o que o profissional registra sobre as sessões. É dado de saúde, que a LGPD trata como dado pessoal sensível (art. 5º, II), e é guardado cifrado. O prontuário ainda está em construção no Agendô.',
+            'Prontuário psicológico: o que o profissional registra sobre as sessões. É dado de saúde, que a LGPD trata como dado pessoal sensível (art. 5º, II), e é guardado cifrado.',
             'Consentimento e acessos ao prontuário: a versão do termo aceito, a data e o endereço IP; e quem abriu, criou ou editou cada prontuário, quando e de qual endereço IP.',
             'No seu navegador: os dados da sessão, para você continuar conectado, e as suas preferências de tema, de tamanho da letra e de mostrar ou esconder os valores no Financeiro.',
           ],
@@ -182,6 +182,7 @@ export const PRIVACIDADE = {
             'O profissional que atende você vê os seus dados de cadastro e das suas consultas. O prontuário, só ele lê, e só com o seu consentimento registrado.',
             'Nenhum outro paciente vê os seus dados.',
             'Do profissional, qualquer pessoa vê no Agendar o nome, o CRP, a especialidade, a apresentação, o valor da sessão, a forma de atendimento e o bairro, a cidade e a UF do consultório. A rua, o número, o complemento e o CEP aparecem só para os pacientes com consulta marcada com ele. O telefone do profissional não aparece para ninguém.',
+            'O administrador do Agendô vê o nome, o e-mail, o CRP e a especialidade dos profissionais, para conferir o registro e aprovar o cadastro. Ele não vê pacientes, consultas nem prontuários.',
             'Os serviços que hospedam o Agendô guardam os dados em nome do controlador: [A DEFINIR: depende de o Agendô rodar no computador da clínica ou on-line. Se algum servidor ficar fora do Brasil, isso será informado aqui, com a garantia que a LGPD exige para a transferência internacional (art. 33)].',
             'Autoridades públicas, quando a lei ou uma ordem judicial obrigar.',
           ],
@@ -215,7 +216,7 @@ export const PRIVACIDADE = {
             'a eliminação dos dados tratados com o seu consentimento, menos os que a lei manda guardar, como o prontuário;',
             'a informação sobre com quem os seus dados foram compartilhados;',
             'a informação sobre a possibilidade de não dar o consentimento e sobre o que acontece se você não der;',
-            'a revogação do consentimento.',
+            'a revogação do consentimento (a do prontuário você mesmo faz em Configurações > Prontuário).',
           ],
         },
         'O telefone e o plano de saúde (e, para o profissional, os dados do perfil) você mesmo corrige em Configurações > Perfil. Para os outros pedidos, use o contato do encarregado, no fim desta página. Uma área "Meus dados", para fazer esses pedidos no próprio Agendô, está planejada.',

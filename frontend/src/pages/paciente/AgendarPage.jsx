@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query'
 import { profissionalService } from '../../services/api'
 import { useHorariosDisponiveis, useCriarAgendamento } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
+import { mensagemDoErro } from '../../utils/sessao'
 import { useTamanhoLetra, PADRAO } from '../../context/TamanhoLetraContext'
 import { formatarReais } from '../../utils/formato'
 import { nomeDaModalidade, localPublico } from '../../utils/endereco'
@@ -45,17 +47,19 @@ export default function AgendarPage() {
   const [erro,         setErro]         = useState('')
   const [sucesso,      setSucesso]      = useState(false)
 
-  const { data: profissionais = [], isLoading: loadingProf } = useQuery({
+  const consultaProf = useQuery({
     queryKey: ['profissionais'],
     queryFn: async () => {
       const { data } = await profissionalService.listar()
       return data.profissionais
     }
   })
+  const { data: profissionais = [], isLoading: loadingProf } = consultaProf
 
   const hoje = hojeLocal()
   const dataPassada = dataNoPassado(data, hoje)
-  const { data: horarios = [], isLoading: loadingHorarios } = useHorariosDisponiveis(profissional?.id, dataPassada ? '' : data)
+  const consultaHorarios = useHorariosDisponiveis(profissional?.id, dataPassada ? '' : data)
+  const { data: horarios = [], isLoading: loadingHorarios } = consultaHorarios
   const { mutateAsync: criarAgendamento, isPending } = useCriarAgendamento()
 
   // Quando o passo muda (ou a consulta é marcada), o foco vai para o título do passo novo.
@@ -82,7 +86,7 @@ export default function AgendarPage() {
       await criarAgendamento({ profissionalId: profissional.id, dataHora: `${data}T${horario}:00`, tipoSessao })
       setSucesso(true)
     } catch (err) {
-      setErro(err.response?.data?.error || 'Erro ao criar agendamento.')
+      setErro(mensagemDoErro(err, 'Erro ao criar agendamento.'))
     } finally {
       enviando.current = false
     }
@@ -136,7 +140,9 @@ export default function AgendarPage() {
       {etapa === 1 && (
         <div className="bg-white border border-gray-200 rounded-xl p-5">
           <h2 id="titulo-profissional" ref={tituloRef} tabIndex={-1} className="text-sm font-medium text-gray-900 mb-4 focus:outline-none">Escolha o profissional</h2>
-          {loadingProf ? <p className="text-sm text-gray-400">Carregando...</p> : (
+          {loadingProf ? <p className="text-sm text-gray-500">Carregando...</p> :
+           semDados(consultaProf) ? <FalhaAoCarregar consulta={consultaProf} oQue="os profissionais"/> :
+           profissionais.length === 0 ? <p className="text-sm text-gray-600">Nenhum profissional disponível no momento.</p> : (
             // Cada cartão é um botão: o Tab chega nele, e Enter ou Espaço escolhem.
             // aria-pressed diz ao leitor de tela qual está escolhido. Dentro de um botão vão só texto e
             // elementos de linha, como <span> (um <div> ou <p> ali não é HTML válido): por isso os <span className="block">.
@@ -195,6 +201,7 @@ export default function AgendarPage() {
               <div aria-live="polite">
                 {dataPassada ? <p className="text-xs text-gray-400">Escolha uma data a partir de hoje.</p> :
                  loadingHorarios ? <p className="text-xs text-gray-400">Buscando horários...</p> :
+                 semDados(consultaHorarios) ? <FalhaAoCarregar consulta={consultaHorarios} oQue="os horários"/> :
                  horarios.length === 0 ? <p className="text-xs text-gray-400">Nenhum horário disponível nesta data.</p> :
                  <p className="sr-only">{resumoDosHorarios(horarios)}</p>}
               </div>
