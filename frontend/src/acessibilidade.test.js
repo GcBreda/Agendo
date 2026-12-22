@@ -188,6 +188,18 @@ test('links e botões de texto pequeno têm 44 px de altura no celular e em tela
     'tailwind.config.js: falta a variante mouse: (a partir de 640 px e com mouse).')
 })
 
+test('nenhuma classe max-[...]: o Tailwind não as gera com a tela "raw" da variante mouse: (19/12)', () => {
+  // Desde o Dia 9, o tailwind.config.js tem a tela mouse: { raw: ... }. Com ela, o Tailwind deixa de gerar
+  // as variantes max-*, sem avisar: a classe fica no código e não faz nada. Foi o que aconteceu com os passos
+  // do Agendar em 320 px. Para regras de tela estreita, use @media no index.css.
+  const comMax = todasAsTags()
+    .filter(t => /(^|[\s"'`])max-\[/.test(t.atributos))
+    .map(t => `${t.arquivo}:${t.linha} <${t.tag}>`)
+  assert.deepEqual(comMax, [], 'Troque max-[...]: por uma regra @media no index.css.')
+  const css = readFileSync(join(PASTA_SRC, 'index.css'), 'utf8')
+  assert.match(css, /@media \(max-width: 359\.98px\) \{[\s\S]*\.passo-so-leitor \{/, 'index.css: falta a regra dos passos do Agendar')
+})
+
 test('campos com pelo menos 16 px no celular e em telas de toque (regra do index.css)', () => {
   // 1) A regra existe, com o piso de 16 px para cada tamanho que os campos usam
   const css = readFileSync(join(PASTA_SRC, 'index.css'), 'utf8').replace(/\r\n/g, '\n')
@@ -264,8 +276,9 @@ test('nada passa da tela em 320 px nem no celular deitado (Dia 12)', () => {
   // Passos do Agendar (problema 14): abaixo de 360 px, só o nome do passo atual aparece
   // (os outros continuam lidos pelo leitor de tela). Os três nomes juntos passavam 7 px da tela em 320 px.
   const agendar = ler('pages/paciente/AgendarPage.jsx')
-  assert.match(agendar, /'max-\[359\.98px\]:sr-only'/,
-    'AgendarPage: abaixo de 360 px, esconda (sr-only) o nome dos passos que não são o atual.')
+  // A regra fica no index.css (passo-so-leitor): a classe max-[359.98px]:sr-only, de antes, nunca era gerada
+  assert.match(agendar, /'passo-so-leitor'/,
+    'AgendarPage: abaixo de 360 px, esconda (passo-so-leitor) o nome dos passos que não são o atual.')
 
   const tags = todasAsTags()
   // Janelas (problema 16): o painel logo dentro do fundo escuro (fixed inset-0) tem altura máxima.

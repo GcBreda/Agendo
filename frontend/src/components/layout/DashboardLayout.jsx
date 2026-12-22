@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import TemaSwitch from '../TemaSwitch'
 import TamanhoLetraControle from '../TamanhoLetraControle'
 import TutorialComoUsar, { IconeAjuda } from '../TutorialComoUsar'
+import { ROTA_MATERIAL, MATERIAIS } from '../../pages/profissional/materialApoio'
 
 const navPaciente = [
   { path: '/paciente',           label: 'Início',           icon: GridIcon },
@@ -19,9 +20,9 @@ const navProfissional = [
   { path: '/profissional/pacientes',    label: 'Pacientes',      icon: UsersIcon },
   { path: '/profissional/prontuarios',  label: 'Prontuários',    icon: DocIcon },
   { path: '/profissional/financeiro',   label: 'Financeiro',     icon: CardIcon },
-  { path: '/profissional/codigo-etica', label: 'Código de Ética', icon: BookIcon },
-  { path: '/profissional/dsm5', label: 'DSM-5', icon: BrainIcon },
-  { path: '/profissional/documentos-cfp', label: 'Documentos CFP', icon: FileIcon }
+  // Código de Ética, DSM-5 e Documentos CFP num item só (Dia 22): o menu caiu de 9 para 7 itens.
+  // O item fica marcado também dentro de cada um dos três conteúdos.
+  { path: ROTA_MATERIAL, label: 'Material de apoio', icon: BookIcon, inclui: MATERIAIS.map(m => m.rota) }
 ]
 
 export default function DashboardLayout({ children, titulo }) {
@@ -108,11 +109,11 @@ export default function DashboardLayout({ children, titulo }) {
             para o dedo; a partir de 640 px com mouse (mouse:), voltam ao tamanho de antes. Em tela de toque (celular deitado,
             tablet), continuam com 44 px. Se não couberem, o menu rola. */}
         <nav className="flex-1 overflow-y-auto py-3 px-2">
-          {nav.map(({ path, label, icon: Icon }) => {
-            const active = location.pathname === path
+          {nav.map(({ path, label, icon: Icon, inclui = [] }) => {
+            const active = location.pathname === path || inclui.includes(location.pathname)
             return (
               <Link
-                key={path} to={path}
+                key={path} to={path} aria-current={active ? 'page' : undefined}
                 className={`flex items-center gap-2.5 min-h-[44px] mouse:min-h-0 px-3 py-2 rounded-lg text-xs mb-0.5 transition-colors
                   ${active
                     ? 'bg-indigo-50 text-indigo-700 font-medium border-l-2 border-indigo-600 rounded-l-none'
@@ -298,22 +299,6 @@ function BookIcon({ className }) {
     <svg className={className} viewBox="0 0 16 16" fill="none">
       <rect x="2" y="1" width="12" height="14" rx="1.5" stroke="currentColor" strokeWidth="1.2"/>
       <path d="M5 5h6M5 8h6M5 11h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-    </svg>
-  )
-}
-function BrainIcon({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 16 16" fill="none">
-      <path d="M8 2C5.8 2 4 3.8 4 6c0 1.1.4 2 1.1 2.7C4.4 9.2 4 10.1 4 11c0 1.7 1.3 3 3 3h2c1.7 0 3-1.3 3-3 0-.9-.4-1.8-1.1-2.3C11.6 8 12 7.1 12 6c0-2.2-1.8-4-4-4z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-      <path d="M8 2v12M5 7h6M5 10h6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-    </svg>
-  )
-}
-function FileIcon({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 16 16" fill="none">
-      <path d="M9 1H4a1 1 0 00-1 1v12a1 1 0 001 1h8a1 1 0 001-1V5L9 1z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="M9 1v4h4M5 8h6M5 11h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
     </svg>
   )
 }

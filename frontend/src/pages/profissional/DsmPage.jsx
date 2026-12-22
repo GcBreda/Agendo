@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import VoltarAoMaterial from './VoltarAoMaterial'
+import { SITES_OFICIAIS } from './materialApoio'
 
 const SECOES = [
   {
@@ -165,6 +167,7 @@ function DsmPage() {
 
   return (
     <DashboardLayout titulo="DSM-5 — Manual Diagnóstico">
+      <VoltarAoMaterial />
 
       <div className="bg-indigo-600 rounded-xl px-6 py-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
@@ -194,8 +197,10 @@ function DsmPage() {
             <p className="text-xs text-white font-medium">DSM-5-TR</p>
             <p className="text-xs text-indigo-200">2022</p>
           </div>
-          <a href="https://membros.analysispsicologia.com.br/wp-content/uploads/2024/06/DSM-V.pdf" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center min-h-[44px] mouse:min-h-0 bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 text-center">
-            DSM-5 completo
+          {/* Antes, "DSM-5 completo" abria um PDF do manual guardado num site de terceiros, provavelmente sem
+              autorização da APA. Decisão do P.O. (17/12): levar ao site oficial (Dia 22). */}
+          <a href={SITES_OFICIAIS.dsm} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center min-h-[44px] mouse:min-h-0 bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 text-center">
+            Site oficial da APA (em inglês)<span className="sr-only"> (abre numa aba nova)</span>
           </a>
         </div>
     </div>

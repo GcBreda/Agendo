@@ -54,6 +54,7 @@ const PASSOS = {
       titulo: 'Deixe do seu jeito',
       corpo: <>
         <p><R>A−</R> e <R>A+</R> mudam o tamanho da letra. O tema pode ser claro, escuro ou automático, que segue o do seu aparelho. No celular, o tamanho da letra e o tema ficam dentro do menu.</p>
+        <p>Em <R>Configurações</R>, no Perfil, você atualiza o seu telefone e o plano de saúde.</p>
         <p>Em computador compartilhado, toque em <R>Sair</R> ao terminar.</p>
         <p>Experimente aqui:</p>
       </>,
@@ -92,14 +93,15 @@ const PASSOS = {
     {
       titulo: 'Financeiro e material de apoio',
       corpo: <>
-        <p>O <R>Financeiro</R> mostra a receita do mês e as sessões dos últimos 6 meses.</p>
-        <p><R>Código de Ética</R>, <R>DSM-5</R> e <R>Documentos CFP</R> são consultas rápidas, com busca. Em Documentos CFP, cada documento tem um modelo pronto para copiar e preencher.</p>
+        <p>O <R>Financeiro</R> mostra o valor das sessões do mês ou do ano. <R>Esconder valores</R> tira os valores da tela, para quem estiver olhando por perto. O PDF e a planilha do ano, para o contador, saem sempre com os valores.</p>
+        <p>Em <R>Material de apoio</R> ficam o Código de Ética, o DSM-5 e os Documentos CFP: consultas rápidas, com busca. Em Documentos CFP, cada documento tem um modelo pronto para copiar e preencher.</p>
       </>
     },
     {
       titulo: 'Deixe do seu jeito',
       corpo: <>
         <p><R>A−</R> e <R>A+</R> mudam o tamanho da letra. O tema pode ser claro, escuro ou automático, que segue o do seu computador. No celular, o tamanho da letra e o tema ficam dentro do menu.</p>
+        <p>Em <R>Configurações</R>, no Perfil, ficam o valor da sessão, a sua apresentação, a forma de atendimento (presencial ou on-line) e o endereço do consultório.</p>
         <p>Em computador compartilhado, clique em <R>Sair</R> ao terminar: os dados dos pacientes são sigilosos.</p>
         <p>Experimente aqui:</p>
       </>,

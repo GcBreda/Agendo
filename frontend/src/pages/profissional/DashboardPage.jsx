@@ -3,15 +3,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
-import { saudacao, diasAte } from '../../utils/formato'
+import { saudacao, diasAte, diaEHora, horaEmBrasilia, diaEMes, nomeDoTipo } from '../../utils/formato'
 import { situacao, proximasConsultas, podeRegistrarPresenca } from '../../utils/situacao'
-
-const TIPO_LABEL = {
-  AVALIACAO_INICIAL: 'Avaliação inicial',
-  ACOMPANHAMENTO:    'Acompanhamento',
-  TCC:               'TCC',
-  PSICANALISE:       'Psicanálise',
-}
 
 export default function ProfissionalDashboard() {
   const { usuario } = useAuth()
@@ -29,13 +22,12 @@ export default function ProfissionalDashboard() {
   const semRegistro = deHoje.filter(a => podeRegistrarPresenca(a, agora)).length
   const realizadas  = agendamentos.filter(a => a.status === 'REALIZADO').length
   const proximas    = proximasConsultas(agendamentos, agora) // da mais perto para a mais longe
+  // Destaque da próxima (Dia 23, pedido 15): a primeira que ainda não começou. A que já começou e espera
+  // o registro de presença continua no aviso do topo e na Agenda de hoje.
+  const proxima     = proximas[0]
 
   // Pacientes únicos
   const pacientesUnicos = [...new Set(agendamentos.map(a => a.pacienteId))].length
-
-  function formatarHora(iso) {
-    return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-  }
 
   return (
     <DashboardLayout titulo="Visão geral">
@@ -58,6 +50,23 @@ export default function ProfissionalDashboard() {
           Ver agenda →
         </Link>
       </div>
+
+      {/* Próxima consulta em destaque (Dia 23) */}
+      {proxima && (
+        <section aria-labelledby="titulo-proxima"
+          className="bg-white border border-gray-200 rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <div className="min-w-0">
+            <h2 id="titulo-proxima" className="text-xs font-medium text-gray-500">Próxima consulta</h2>
+            <p className="mt-1 text-lg font-semibold text-gray-900">{diaEHora(proxima.dataHora, agora)}</p>
+            <p className="mt-0.5 text-sm text-gray-700 break-words">
+              {proxima.paciente?.usuario?.nome} · {nomeDoTipo(proxima.tipoSessao)} · {proxima.duracaoMin} min
+            </p>
+          </div>
+          <Link to="/profissional/agenda" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs font-medium text-indigo-600 hover:underline">
+            Ver na Agenda
+          </Link>
+        </section>
+      )}
 
       {/* Métricas */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -105,19 +114,19 @@ export default function ProfissionalDashboard() {
                 return (
                   <div key={ag.id} className="px-5 py-3.5 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-2">
                     <span className="text-xs text-gray-400 w-10 text-right flex-shrink-0">
-                      {formatarHora(ag.dataHora)}
+                      {horaEmBrasilia(ag.dataHora)}
                     </span>
                     <div className={`w-1 h-10 rounded-full flex-shrink-0 ${status.barra}`}/>
                     <div className="flex-1 min-w-[10rem] md:min-w-0">
                       <p className="text-sm font-medium text-gray-900 break-words">
                         {ag.paciente?.usuario?.nome}
                       </p>
-                      <p className="text-xs text-gray-400">{TIPO_LABEL[ag.tipoSessao]} · {ag.duracaoMin} min</p>
+                      <p className="text-xs text-gray-400">{nomeDoTipo(ag.tipoSessao)} · {ag.duracaoMin} min</p>
                     </div>
                     {/* Já começou e não tem presença: leva para a Lista da Agenda, onde ficam Compareceu e Faltou */}
                     {podeRegistrarPresenca(ag, agora) ? (
                       <Link to="/profissional/agenda" state={{ visao: 'lista' }}
-                        aria-label={`Registrar presença de ${ag.paciente?.usuario?.nome || 'paciente'}, consulta das ${formatarHora(ag.dataHora)}`}
+                        aria-label={`Registrar presença de ${ag.paciente?.usuario?.nome || 'paciente'}, consulta das ${horaEmBrasilia(ag.dataHora)}`}
                         className="ml-auto inline-flex items-center min-h-[44px] mouse:min-h-[28px] px-3 text-xs font-medium flex-shrink-0 rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:underline">
                         Registrar presença
                       </Link>
@@ -151,7 +160,7 @@ export default function ProfissionalDashboard() {
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium text-gray-900 break-words">{ag.paciente?.usuario?.nome}</p>
                       <p className="text-xs text-gray-400">
-                        {new Date(ag.dataHora).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} · {formatarHora(ag.dataHora)}
+                        {diaEMes(ag.dataHora)} · {horaEmBrasilia(ag.dataHora)}
                       </p>
                     </div>
                   </div>

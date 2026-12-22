@@ -52,21 +52,24 @@ No celular, o menu lateral vira uma gaveta e a agenda abre na visão Dia, com a 
 | Para o paciente | Situação |
 |---|---|
 | Cadastro e login | Pronto |
-| Agendamento: profissional, data, horário e tipo de sessão | Pronto |
-| Minhas consultas, cancelamento antes do horário e histórico com filtros (realizadas, faltas e canceladas) | Pronto |
+| Agendamento: profissional (com a forma de atendimento e o bairro do consultório), data, horário e tipo de sessão | Pronto |
+| Minhas consultas, com onde é a consulta (endereço com Waze e Google Maps, ou on-line), cancelamento antes do horário e histórico com filtros | Pronto |
+| Perfil: telefone e plano de saúde, salvos nas Configurações | Pronto |
 | Lembretes 3 dias, 1 dia e 2 horas antes da consulta | Parcial: a fila agenda os lembretes, mas o envio de e-mail ainda é simulado |
 | Recuperação de senha | Simulado: nenhum código é gerado nem enviado ainda |
 | Pagamento online | Planejado |
 
 | Para o profissional | Situação |
 |---|---|
-| Visão geral do dia e agenda em grade de horários (Dia, Semana e Lista) | Pronto |
+| Visão geral do dia, com a próxima consulta em destaque, e agenda em grade de horários (Dia, Semana e Lista) | Pronto |
 | Registro de presença depois do horário (compareceu ou faltou), com destaque para as consultas que esperam o registro | Pronto |
 | Pacientes: busca, filtros, histórico de sessões e contagem de faltas | Pronto |
 | Prontuário cifrado e versionado | Em construção: o banco está pronto e as rotas estão sendo escritas. A tela avisa isso |
-| Financeiro | Parcial: os números vêm das consultas, mas o valor da sessão ainda é fixo |
-| Material de consulta: Código de Ética, DSM-5 e documentos do CFP | Pronto |
-| Configurações | Parcial: mostra os dados da conta; o que ainda não grava aparece como "Em breve" |
+| Financeiro por mês e ano, com PDF, planilha para o contador e o botão de esconder os valores | Parcial: soma o valor das sessões realizadas; os pagamentos ainda não são registrados |
+| Material de apoio: Código de Ética, DSM-5 e documentos do CFP, com links para os sites oficiais | Pronto |
+| Perfil: telefone, valor da sessão, apresentação, forma de atendimento e endereço do consultório | Pronto |
+| Observações práticas da consulta, só do profissional e cifradas | Parcial: a rota está pronta; a tela vem no Dia 31 |
+| Configurações | Parcial: o Perfil salva; senha, notificações e pagamento aparecem como "Em breve" |
 
 ## Segurança e privacidade
 
@@ -76,6 +79,8 @@ A base de proteção do prontuário já está pronta no banco de dados e no mód
 - **Histórico que não se apaga.** Cada edição do prontuário vira uma versão nova, e a anterior continua guardada.
 - **Regras garantidas pelo PostgreSQL.** Gatilhos (*triggers*) recusam alterar ou apagar o histórico do prontuário, as anotações pessoais e o log de acesso. No consentimento, a única alteração aceita é registrar a revogação, uma única vez. O número da versão do prontuário só avança de um em um.
 - **Log de acesso.** Uma tabela própria guarda cada leitura, criação, edição ou tentativa negada, e só aceita inserção.
+- **Observações cifradas.** As observações práticas de cada consulta, que só o profissional da consulta lê, são guardadas com a mesma cifra do prontuário, presas à consulta pelo AAD.
+- **Endereço do consultório.** Em público, só o bairro, a cidade e a UF; a rua e o número só para quem tem consulta marcada com o profissional.
 - **Consentimento e vínculo.** O consentimento do paciente guarda a versão do termo, a base legal e a revogação. O vínculo entre profissional e paciente vai definir quem pode abrir cada prontuário.
 
 No restante do sistema:
@@ -262,6 +267,8 @@ Agendo/
 - [x] Marcar consulta só com o teclado, também com leitor de tela
 - [x] Telas conferidas em 8 tamanhos, de 320 a 1920 px, com alvos de 44 px e campos de 16 px no celular
 - [x] Termos de Uso e Política de Privacidade em rascunho, abertos pelo Cadastro e pela página inicial
+- [x] Perfil salvo nas Configurações, com o endereço do consultório e os botões do Waze e do Google Maps
+- [x] Observações práticas da consulta, cifradas e só do profissional (falta a tela)
 - [ ] Termos e Política revisados, com as decisões do grupo e revisão jurídica
 - [ ] Rotas do prontuário: leitura, criação e edição, com registro de cada acesso
 - [ ] Tela de consentimento no cadastro do paciente
@@ -277,7 +284,7 @@ O plano detalhado está em [`docs/plano-melhorias.md`](docs/plano-melhorias.md).
 ## Documentação
 
 - [`CHANGELOG.md`](CHANGELOG.md): o que mudou em cada semana, em poucas linhas.
-- [`docs/semanas`](docs/semanas): o relatório de cada semana, com antes e depois, como testar e o que falta. O mais recente é o da [semana de 11 a 17 de dezembro de 2026](docs/semanas/2026-12-14.md).
+- [`docs/semanas`](docs/semanas): o relatório de cada semana, com antes e depois, como testar e o que falta. O mais recente é o da [etapa 4, Dias 22 a 30](docs/semanas/2026-12-18.md).
 - [`docs/decisoes.md`](docs/decisoes.md): as decisões do P.O. e de técnica, com data e motivo.
 - [`docs/README.md`](docs/README.md): o índice de todos os documentos.
 

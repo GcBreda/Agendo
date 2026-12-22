@@ -2,6 +2,55 @@
 
 Mudanças do Agendô por semana, da mais recente para a mais antiga. Cada semana separa o que foi adicionado, alterado e corrigido, e o que mexe em segurança ou no banco de dados. O relatório completo de cada semana fica em [`docs/semanas`](docs/semanas), com imagens, explicações e o roteiro para testar.
 
+## Etapa 4: Dias 22 a 30 (17 a 19 de dezembro de 2026)
+
+Branch `etapa-4/ajustes-dos-usuarios`, criada a partir da `semana/2026-12-07` depois do Dia 21, com pull request próprio (ainda não enviado). Os Dias 22 a 25 mudam só o site; os Dias 26 a 30 mexem também no servidor e no banco, com duas migrations novas.
+
+Relatório completo: [`docs/semanas/2026-12-18.md`](docs/semanas/2026-12-18.md).
+
+### Adicionado
+
+- Configurações > Perfil salvando de verdade: telefone e plano de saúde do paciente; telefone, valor da sessão, apresentação, forma de atendimento e endereço do consultório do profissional. "Alterações salvas." só depois que o servidor confirma, e o erro aparece ao lado do campo (`b4ad78a`).
+- Rotas `GET` e `PATCH /api/profissionais/me` e `PATCH /api/pacientes/me`, do próprio usuário, só com os campos validados (`1f18cd5`, `3098ebe`).
+- Onde é a consulta, em Minhas consultas e no Início do paciente: o endereço com "Abrir no Waze" e "Abrir no Google Maps", ou "On-line" (`f8e6865`).
+- No Agendar, o cartão de cada profissional mostra a forma de atendimento, o bairro e a cidade, e a apresentação embaixo (`f8e6865`).
+- Observações práticas da consulta, só do profissional e cifradas: rotas `GET` e `PUT /api/agendamentos/:id/observacoes`; a tela vem no Dia 31 (`a9de325`).
+- Testes: perfil do profissional e do paciente (autorização, campos a mais ignorados, validação), lista exata de campos nas consultas e na lista pública, links dos mapas, observações cifradas, e 7 testes no PostgreSQL de verdade (`1f18cd5`, `3098ebe`, `b4ad78a`, `f8e6865`, `a9de325`).
+
+- Item "Material de apoio" no menu do profissional, com o Código de Ética, o DSM-5 e os Documentos CFP em cartões. Cada um ganhou o "← Material de apoio" (`42320de`).
+- Cartão "Próxima consulta" na Visão geral, com o dia e a hora de Brasília, o paciente, o tipo e a duração (`82e55cc`).
+- Botão "Esconder valores" no Financeiro: os valores em reais viram "R$ •••", e o navegador lembra a escolha (`1d5b0b3`).
+- Botão "Planilha de <ano>" no Financeiro: um .csv para o contador, com os 12 meses e o total, que o Excel em português abre direto (`935e3b2`).
+- Testes: links externos só para sites oficiais, o menu com o Material de apoio, as datas e horas de Brasília, a escolha de esconder os valores e a planilha (`42320de`, `82e55cc`, `1d5b0b3`, `935e3b2`).
+
+### Alterado
+
+- O menu do profissional caiu de 9 para 7 itens (`42320de`).
+- O botão do DSM-5 leva à página oficial do DSM-5-TR, na American Psychiatric Association, e não mais a um PDF do manual guardado num site de terceiros (`42320de`).
+- Na Visão geral, a Agenda de hoje e as Próximas consultas mostram a hora de Brasília, e não a do computador (`82e55cc`).
+- Nas consultas, do profissional vão só o id e o nome (`select` no lugar do `include`), e, para o paciente, também onde é a consulta; o endereço completo só nas consultas em aberto (`3098ebe`, `f8e6865`).
+- Lista pública de profissionais: forma de atendimento, bairro, cidade e UF; nunca a rua, o número, o CEP ou o telefone (`3098ebe`).
+- `GET /api/pacientes/me` exige perfil de paciente e devolve só o que a tela usa (`3098ebe`).
+- Marcar consulta ignora o campo `observacoes` (`a9de325`).
+- Política de Privacidade: dados do perfil do profissional, o que é público, a correção pelo Perfil e as observações cifradas (`b4ad78a`, `a9de325`).
+
+### Corrigido
+
+- O botão do Código de Ética levava a um PDF do CFP que trocou de endereço. Agora leva à página do CFP com o código atualizado. O topo dizia "Aprovado em 27 de agosto de 2005", data em que a resolução passou a valer (`42320de`).
+- Passos do Agendar em 320 px: a classe `max-[359.98px]:sr-only` nunca era gerada (o Tailwind não gera `max-*` com a variante `mouse:`), e a página passava 7 px da tela. A regra foi para o `index.css` (`c699b72`).
+- Configurações em 768 e 1024 px com a letra em 125%: o e-mail e o CEP ficavam cortados dentro do campo. As duas colunas começam em 1280 px (`12ddb6d`).
+
+### Segurança
+
+- Perfil: o id sai da sessão (`/me`), nunca do pedido; campos que não são do perfil são ignorados (atribuição em massa); o telefone e o resto gravam numa transação (`1f18cd5`, `3098ebe`).
+- Observações: AES-256-GCM com AAD ligado à consulta, sem texto aberto no banco nem no log; sem a chave, 503 (`a9de325`).
+- Endereço do consultório: em público, só até o bairro; a rua e o número só para quem tem consulta em aberto (LGPD, art. 6º, III) (`3098ebe`, `f8e6865`).
+
+### Banco de dados
+
+- `20261219140000_perfil_do_profissional`: tipo `ModalidadeAtendimento` e 8 colunas opcionais em `profissionais`. Só acrescenta (`1f18cd5`).
+- `20261219160000_observacoes_cifradas`: tabela `observacoes_consulta`, cifrada, e a coluna `agendamentos.observacoes`, de texto aberto, fora. **Apaga o que houver nessa coluna** (`a9de325`).
+
 ## Semana de 11 a 17 de dezembro de 2026
 
 Mesma branch `semana/2026-12-07`, no [pull request #3](https://github.com/GcBreda/Agendo/pull/3). Ainda não está na `main`. Telas nos Dias 9 a 14, e segurança e LGPD nos Dias 16 a 21. O banco de dados não mudou: nenhuma migration nova.

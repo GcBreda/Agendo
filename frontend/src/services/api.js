@@ -102,12 +102,16 @@ export const profissionalService = {
   // buscarPorId saiu no Dia 18, com a rota GET /profissionais/:id: nenhuma tela usava
   // "Meus horários" do profissional logado (o servidor sabe quem é pelo token)
   meusHorarios:       ()      => api.get('/profissionais/me/horarios'),
-  salvarMeusHorarios: (dados) => api.put('/profissionais/me/horarios', dados)
+  salvarMeusHorarios: (dados) => api.put('/profissionais/me/horarios', dados),
+  // Perfil do profissional logado (Dia 27): telefone, valor, apresentação, forma de atendimento e endereço
+  meuPerfil:          ()      => api.get('/profissionais/me'),
+  salvarMeuPerfil:    (dados) => api.patch('/profissionais/me', dados)
 }
 
 export const pacienteService = {
   // Cadastro do paciente logado: telefone e plano de saúde (o servidor sabe quem é pelo token)
-  meuCadastro: () => api.get('/pacientes/me')
+  meuCadastro:       ()      => api.get('/pacientes/me'),
+  salvarMeuCadastro: (dados) => api.patch('/pacientes/me', dados)
 }
 
 export const financeiroService = {

@@ -1,10 +1,11 @@
 const { Router } = require('express')
 const { body, query, param } = require('express-validator')
 const { authMiddleware, requireRole } = require('../middleware/auth.middleware')
-const { validate, textoOpcional } = require('../middleware/validate.middleware')
+const { validate, textoOpcionalAparado } = require('../middleware/validate.middleware')
 const {
   horariosDisponiveis, criar, listar, cancelar, realizar, registrarFalta
 } = require('../controllers/agendamento.controller')
+const { lerObservacao, salvarObservacao } = require('../controllers/observacao.controller')
 
 const router = Router()
 
@@ -28,10 +29,9 @@ router.post('/',
   [
     body('profissionalId').isString().bail().isUUID(),
     body('dataHora').isString().bail().isISO8601(),
-    body('tipoSessao').isString().bail().isIn(['AVALIACAO_INICIAL','ACOMPANHAMENTO','TCC','PSICANALISE']),
-    // Opcional: em branco vira null; se vier, texto de até 1000 letras (objeto, false e 0 davam erro 500)
-    textoOpcional('observacoes', 'Observações inválidas')
-      .isLength({ max: 1000 }).withMessage('Observações com mais de 1000 letras')
+    body('tipoSessao').isString().bail().isIn(['AVALIACAO_INICIAL','ACOMPANHAMENTO','TCC','PSICANALISE'])
+    // "observacoes" saiu no Dia 30: se vier no pedido, é ignorada. As observações práticas da consulta
+    // são do profissional e ficam cifradas (rotas /:id/observacoes, abaixo).
   ],
   validate,
   criar
@@ -46,5 +46,17 @@ router.patch('/:id/cancelar', idDaConsulta, validate, cancelar)
 // Depois do horário: o profissional registra se o paciente compareceu ou faltou
 router.patch('/:id/realizar', requireRole('PROFISSIONAL'), idDaConsulta, validate, realizar)
 router.patch('/:id/falta',    requireRole('PROFISSIONAL'), idDaConsulta, validate, registrarFalta)
+
+// ── Observações práticas da consulta (Dia 30) ───────────────
+// Só o profissional da consulta lê e escreve (o controller confere o dono da consulta); o texto fica
+// cifrado no banco. Até 300 caracteres: são lembretes práticos, e o que é clínico vai no prontuário.
+// PUT com texto em branco ("" ou null) apaga. Sem o campo "texto", 422.
+const regrasDaObservacao = [
+  body('texto').custom(valor => valor !== undefined).withMessage('Envie o texto das observações (em branco para apagar).'),
+  textoOpcionalAparado('texto', 'Observações inválidas.')
+    .isLength({ max: 300 }).withMessage('Observações: até 300 caracteres.')
+]
+router.get('/:id/observacoes', requireRole('PROFISSIONAL'), idDaConsulta, validate, lerObservacao)
+router.put('/:id/observacoes', requireRole('PROFISSIONAL'), idDaConsulta, regrasDaObservacao, validate, salvarObservacao)
 
 module.exports = router

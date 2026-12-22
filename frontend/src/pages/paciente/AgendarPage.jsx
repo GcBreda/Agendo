@@ -7,6 +7,7 @@ import { useHorariosDisponiveis, useCriarAgendamento } from '../../hooks/useAgen
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import { useTamanhoLetra, PADRAO } from '../../context/TamanhoLetraContext'
 import { formatarReais } from '../../utils/formato'
+import { nomeDaModalidade, localPublico } from '../../utils/endereco'
 import { descreverDia } from '../../utils/agendaGrade'
 import { dataNoPassado, resumoDosHorarios } from '../../utils/agendar'
 
@@ -113,17 +114,18 @@ export default function AgendarPage() {
       {/* Passos do agendamento. aria-current diz ao leitor de tela em qual passo a pessoa está;
           o círculo (número ou ✓) é só visual, e o leitor de tela lê os nomes.
           Com a letra maior que o padrão no celular, ou numa tela com menos de 360 px (como 320 px), os três
-          nomes não cabem na linha: aparece só o do passo atual (os outros continuam lidos pelo leitor de tela). */}
+          nomes não cabem na linha: aparece só o do passo atual (os outros continuam lidos pelo leitor de tela).
+          A regra da tela estreita está no index.css (passo-flexivel e passo-so-leitor). */}
       <ol aria-label="Passos do agendamento" className="flex items-center gap-2">
         {[1,2,3].map(n => (
           <li key={n} aria-current={n === etapa ? 'step' : undefined}
-            className={`flex items-center gap-2 ${passosCompactos ? 'flex-auto sm:flex-1' : 'flex-1 max-[359.98px]:flex-auto'}`}>
+            className={`relative flex items-center gap-2 ${passosCompactos ? 'flex-auto sm:flex-1' : 'flex-1 passo-flexivel'}`}>
             <div aria-hidden="true" className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0
               ${n <= etapa ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-400'}`}>
               {n < etapa ? '✓' : n}
             </div>
             <span className={`text-xs ${n === etapa ? 'text-indigo-600 font-medium' : 'text-gray-400'}
-              ${n === etapa ? '' : passosCompactos ? 'sr-only sm:not-sr-only' : 'max-[359.98px]:sr-only'}`}>
+              ${n === etapa ? '' : passosCompactos ? 'sr-only sm:not-sr-only' : 'passo-so-leitor'}`}>
               {n === 1 ? 'Profissional' : n === 2 ? 'Horário' : 'Confirmação'}
             </span>
             {n < 3 && <div aria-hidden="true" className={`flex-1 h-px ${n < etapa ? 'bg-indigo-300' : 'bg-gray-200'}`}/>}
@@ -138,24 +140,33 @@ export default function AgendarPage() {
             // Cada cartão é um botão: o Tab chega nele, e Enter ou Espaço escolhem.
             // aria-pressed diz ao leitor de tela qual está escolhido. Dentro de um botão vão só texto e
             // elementos de linha, como <span> (um <div> ou <p> ali não é HTML válido): por isso os <span className="block">.
+            // Dia 29: o cartão mostra também a forma de atendimento e o bairro e a cidade do consultório.
+            // A apresentação fica embaixo, fora do botão: dentro dele, viraria parte do nome que o leitor de
+            // tela lê em cada cartão (até 500 caracteres).
             <div role="group" aria-labelledby="titulo-profissional" className="flex flex-col gap-3">
               {profissionais.map(p => {
                 const escolhido = profissional?.id === p.id
+                const onde = [nomeDaModalidade(p.modalidade), localPublico(p)].filter(Boolean).join(' · ')
                 return (
-                  <button key={p.id} type="button" aria-pressed={escolhido} onClick={() => setProfissional(p)}
-                    className={`w-full text-left border rounded-xl p-4 transition-all ${ANEL_DE_FOCO}
+                  <div key={p.id} className={`border rounded-xl transition-all
                       ${escolhido ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500' : 'border-gray-200 hover:border-gray-300'}`}>
-                    <span className="flex flex-wrap md:flex-nowrap items-center gap-3">
-                      <span aria-hidden="true" className="w-10 h-10 rounded-full bg-green-100 text-green-700 text-sm font-medium flex items-center justify-center flex-shrink-0">
-                        {p.usuario?.nome?.split(' ').slice(0,2).map(n=>n[0]).join('')}
+                    {/* Anel de foco por dentro (ring-inset): por fora, ele cobriria a apresentação logo abaixo */}
+                    <button type="button" aria-pressed={escolhido} onClick={() => setProfissional(p)}
+                      className="w-full text-left rounded-xl p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500">
+                      <span className="flex flex-wrap md:flex-nowrap items-center gap-3">
+                        <span aria-hidden="true" className="w-10 h-10 rounded-full bg-green-100 text-green-700 text-sm font-medium flex items-center justify-center flex-shrink-0">
+                          {p.usuario?.nome?.split(' ').slice(0,2).map(n=>n[0]).join('')}
+                        </span>
+                        <span className="flex-1 min-w-[10rem]">
+                          <span className="block text-sm font-medium text-gray-900">{p.usuario?.nome}</span>
+                          <span className="block text-xs text-gray-400">{p.especialidade?.replace(/_/g,' ')} · CRP {p.crp}</span>
+                          {onde && <span className="block text-xs text-gray-500 mt-0.5 break-words">{onde}</span>}
+                        </span>
+                        <span className="ml-auto whitespace-nowrap text-sm font-medium text-indigo-600">{formatarReais(p.valorSessao)}/sessão</span>
                       </span>
-                      <span className="flex-1 min-w-[10rem]">
-                        <span className="block text-sm font-medium text-gray-900">{p.usuario?.nome}</span>
-                        <span className="block text-xs text-gray-400">{p.especialidade?.replace(/_/g,' ')} · CRP {p.crp}</span>
-                      </span>
-                      <span className="ml-auto whitespace-nowrap text-sm font-medium text-indigo-600">{formatarReais(p.valorSessao)}/sessão</span>
-                    </span>
-                  </button>
+                    </button>
+                    {p.bio && <p className="px-4 pb-4 text-xs text-gray-600 max-w-prose break-words whitespace-pre-line">{p.bio}</p>}
+                  </div>
                 )
               })}
             </div>

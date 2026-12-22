@@ -40,6 +40,18 @@ O teste-guarda aceita esse caso: apagar e recriar, com `WHERE`, no mesmo arquivo
 
 A condição do índice precisa ser igual às situações em aberto do código, `STATUS_QUE_OCUPAM` e `SITUACOES_EM_ABERTO` em `src/controllers/agendamento.controller.js`. Acrescentar um valor novo à lista (`ALTER TYPE ... ADD VALUE`) não mexe no índice.
 
+## Migrations de 19/12/2026 (Dias 27 e 30)
+
+| Migration | O que faz | Cuidado |
+|---|---|---|
+| `20261219140000_perfil_do_profissional` | Cria o tipo `ModalidadeAtendimento` e 8 colunas opcionais em `profissionais`: a forma de atendimento e o endereço do consultório. | Só acrescenta: nada é apagado, e quem já existe fica com "não informado". |
+| `20261219160000_observacoes_cifradas` | Cria a tabela `observacoes_consulta`, com o texto das observações cifrado, e apaga a coluna `agendamentos.observacoes`, que era de texto aberto. | **Apaga o que houver na coluna antiga.** Nenhuma tela gravava nela, e no projeto só há dados fictícios. Se alguém fez testes pela API e quer guardar algo, copie antes. |
+
+- **Como foram escritas:** à mão, no formato que o Prisma gera, porque os motores do Prisma não baixam no ambiente onde foram feitas. Nenhuma tem `DROP INDEX` da trava, e o `padroes-seguros.test.js` confere.
+- **Como aplicar:** dentro de `backend`, `npm run db:migrate:aplicar`, no `agendo_db` (com a aprovação do P.O.) e no banco de teste. A observação cifrada usa a chave `PRONTUARIO_KEY` do `.env`: sem ela, as rotas das observações respondem 503.
+- **Como foram conferidas:** aplicadas pelo `psql` num banco de teste descartável e testadas no PostgreSQL de verdade (`test/perfil-banco.test.js` e `test/observacoes-banco.test.js`). Falta aplicar no Windows do grupo.
+- **Numa migration futura:** se o Prisma gerar mudanças nessas colunas ou nessa tabela sem você ter mexido nelas no schema, leia o SQL antes de aplicar. Pode ser diferença de formato do SQL escrito à mão.
+
 ## Se uma migration falhar
 
 Exemplo: a migration da trava falha com `could not create unique index "agendamentos_horario_em_aberto_key"` quando o banco já tem duas consultas em aberto no mesmo horário do mesmo profissional, de antes da trava.

@@ -109,6 +109,13 @@ enum BaseLegal {
   TUTELA_SAUDE
 }
 
+// Como o profissional atende: no consultório, on-line ou dos dois jeitos (Dia 27)
+enum ModalidadeAtendimento {
+  PRESENCIAL
+  ONLINE
+  PRESENCIAL_E_ONLINE
+}
+
 // ─────────────────────────────────────────
 // Entidades principais
 // ─────────────────────────────────────────
@@ -179,6 +186,19 @@ model Profissional {
   ativo           Boolean       @default(true)
   criadoEm        DateTime      @default(now()) @map("criado_em")
 
+  // Forma de atendimento e endereço do consultório, salvos pelo próprio profissional (Dia 27).
+  // Vazios = "não informado". Bairro, cidade e UF são públicos (Agendar); rua, número, complemento
+  // e CEP vão só para o próprio profissional e para os pacientes com consulta em aberto com ele.
+  // Quem atende só on-line fica sem endereço: a gravação apaga as colunas.
+  modalidade          ModalidadeAtendimento?
+  enderecoCep         String?                @map("endereco_cep")
+  enderecoRua         String?                @map("endereco_rua")
+  enderecoNumero      String?                @map("endereco_numero")
+  enderecoComplemento String?                @map("endereco_complemento")
+  enderecoBairro      String?                @map("endereco_bairro")
+  enderecoCidade      String?                @map("endereco_cidade")
+  enderecoUf          String?                @map("endereco_uf")
+
   usuario           Usuario            @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   disponibilidades  Disponibilidade[]
   agendamentos      Agendamento[]
@@ -214,7 +234,6 @@ model Agendamento {
   valor           Decimal           @db.Decimal(10, 2) // preço da consulta no dia em que foi marcada
   status          StatusAgendamento @default(PENDENTE)
   tipoSessao      TipoSessao        @map("tipo_sessao")
-  observacoes     String?
   criadoEm        DateTime          @default(now()) @map("criado_em")
   atualizadoEm    DateTime          @updatedAt @map("atualizado_em")
 
@@ -224,12 +243,32 @@ model Agendamento {
   prontuario    Prontuario?
   notificacoes  Notificacao[]
   avaliacao     Avaliacao?
+  observacao    ObservacaoConsulta? // observações práticas do profissional, cifradas (Dia 30)
 
   // Trava contra marcação dupla: índice único parcial "agendamentos_horario_em_aberto_key"
   // (profissional_id, data_hora) WHERE status IN ('PENDENTE', 'CONFIRMADO'), da migration
   // 20261209003000_trava_marcacao_dupla. O Prisma 5 não descreve índice com WHERE aqui: numa migration
   // nova, apague um DROP INDEX dele se aparecer (o teste padroes-seguros.test.js confere).
   @@map("agendamentos")
+}
+
+// Observações práticas da consulta (Dia 30), como "trazer o encaminhamento" ou "sala 2": só o
+// profissional da consulta escreve e lê. O texto fica cifrado (AES-256-GCM, chave PRONTUARIO_KEY), com
+// o AAD ligado à consulta: nada de texto aberto no banco, mesmo que alguém escreva ali algo clínico por
+// engano. Não é prontuário: pode ser trocado e apagado, sem versões. Substitui a coluna
+// agendamentos.observacoes, que guardava texto aberto e nenhuma tela usava.
+model ObservacaoConsulta {
+  id              String   @id @default(uuid())
+  agendamentoId   String   @unique @map("agendamento_id")
+  conteudoCifrado Bytes    @map("conteudo_cifrado") // JSON { v, texto } cifrado
+  iv              Bytes // 12 bytes, aleatório a cada gravação
+  authTag         Bytes    @map("auth_tag") // 16 bytes
+  chaveId         Int      @default(1) @map("chave_id")
+  atualizadoEm    DateTime @updatedAt @map("atualizado_em")
+
+  agendamento Agendamento @relation(fields: [agendamentoId], references: [id], onDelete: Restrict)
+
+  @@map("observacoes_consulta")
 }
 
 // ─────────────────────────────────────────

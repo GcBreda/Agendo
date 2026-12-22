@@ -76,3 +76,51 @@ export function formatarReais(valor) {
   const numero = Number(valor)
   return Number.isFinite(numero) ? REAIS.format(numero) : ''
 }
+
+// Nome de cada tipo de sessão nas telas. O banco guarda o código (enum TipoSessao).
+// Código desconhecido aparece como veio, para não sumir da tela.
+export const TIPOS_SESSAO = {
+  AVALIACAO_INICIAL: 'Avaliação inicial',
+  ACOMPANHAMENTO:    'Acompanhamento',
+  TCC:               'TCC',
+  PSICANALISE:       'Psicanálise',
+}
+
+export function nomeDoTipo(codigo) {
+  if (codigo == null || codigo === '') return ''
+  return TIPOS_SESSAO[codigo] ?? String(codigo)
+}
+
+const HORA_E_MINUTO = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, hour: '2-digit', minute: '2-digit' })
+const DIA_E_MES = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit' })
+const DIA_DA_SEMANA = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, weekday: 'long', day: '2-digit', month: '2-digit' })
+
+function dataValida(dataHora) {
+  if (dataHora == null) return null
+  const data = new Date(dataHora)
+  return Number.isNaN(data.getTime()) ? null : data
+}
+
+// Data da API → "14:00", no relógio de Brasília (e não no do computador). Data inválida → ""
+export function horaEmBrasilia(dataHora) {
+  const data = dataValida(dataHora)
+  return data ? HORA_E_MINUTO.format(data) : ''
+}
+
+// Data da API → "19/12", no calendário de Brasília. Data inválida → ""
+export function diaEMes(dataHora) {
+  const data = dataValida(dataHora)
+  return data ? DIA_E_MES.format(data) : ''
+}
+
+// "Hoje, às 14:00", "Amanhã, às 09:00" ou "Sábado, 19/12, às 14:00", pelo calendário de Brasília.
+// É o destaque da próxima consulta na Visão geral (Dia 23). Data inválida → ""
+export function diaEHora(dataHora, agora = new Date()) {
+  const data = dataValida(dataHora)
+  if (!data) return ''
+  const dias = diasAte(data, agora)
+  const hora = HORA_E_MINUTO.format(data)
+  if (dias === 0) return `Hoje, às ${hora}`
+  if (dias === 1) return `Amanhã, às ${hora}`
+  return `${primeiraMaiuscula(DIA_DA_SEMANA.format(data))}, às ${hora}`
+}
