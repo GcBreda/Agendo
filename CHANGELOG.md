@@ -2,6 +2,20 @@
 
 Mudanças do Agendô por semana, da mais recente para a mais antiga. Cada semana separa o que foi adicionado, alterado e corrigido, e o que mexe em segurança ou no banco de dados. O relatório completo de cada semana fica em [`docs/semanas`](docs/semanas), com imagens, explicações e o roteiro para testar.
 
+## Dia 31: janela de detalhe da consulta (22 de dezembro de 2026)
+
+Branch `feat/dia-31-janela-da-consulta`, a partir da `feat/backup-cifrado`. Só o site muda; fecha a etapa 4.
+
+### Adicionado
+
+- Em Minhas consultas e na Lista da Agenda, tocar no nome abre o resumo: situação, tipo, dia, horário, duração, local e valor.
+- Observações práticas na janela da Agenda, só para o profissional da consulta, com o aviso "Não escreva nada clínico aqui: use o Prontuário".
+
+### Alterado
+
+- A janela da Agenda não fecha mais com um toque fora, e pergunta antes de sair com observações por salvar.
+- Contraste maior na etiqueta "Cancelada", no botão "Cancelar" e nos textos cinza de Minhas consultas.
+
 ## Backup cifrado (22 de dezembro de 2026)
 
 Branch `feat/backup-cifrado`, a partir da `feat/prontuario-cifrado`. Guia: [`docs/backup.md`](docs/backup.md).
