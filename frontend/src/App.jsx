@@ -31,6 +31,8 @@
 
   import ConfiguracoesPage from './pages/ConfiguracoesPage'
   import NotFoundPage      from './pages/NotFoundPage'
+  import AdminProfissionaisPage from './pages/admin/ProfissionaisPage'
+  import { inicioDoPerfil } from './utils/perfis'
 
   // Aba Testes da página inicial: comparações visuais (só prints) para o grupo ver pelo link do site
   import TestesPage           from './pages/testes/TestesPage'
@@ -55,7 +57,7 @@ function RotaPublica({ children }) {
   const { usuario, loading } = useAuth()
   if (loading) return <div className="flex items-center justify-center h-screen">Carregando...</div>
   if (usuario) {
-    return <Navigate to={usuario.perfil === 'PACIENTE' ? '/paciente' : '/profissional'} replace />
+    return <Navigate to={inicioDoPerfil(usuario.perfil)} replace />
   }
   return children
 }
@@ -65,7 +67,7 @@ function RotaPublica({ children }) {
 function AjustesNasTelasDeEntrada() {
   const { pathname } = useLocation()
   const temTopoProprio = pathname === '/' || pathname.startsWith('/paciente') ||
-    pathname.startsWith('/profissional') || pathname.startsWith('/configuracoes') ||
+    pathname.startsWith('/profissional') || pathname.startsWith('/admin') || pathname.startsWith('/configuracoes') ||
     pathname.startsWith('/testes') // a aba Testes tem o cabeçalho da página inicial, com o tema
   if (temTopoProprio) return null
   // No celular e em telas de toque (até 640 px, ou qualquer largura sem mouse), os botões têm 44 × 44 px, o mínimo confortável para o dedo. Para caberem
@@ -124,6 +126,9 @@ export default function App() {
             <Route path="/profissional/material-de-apoio" element={<RotaProtegida perfil="PROFISSIONAL"><MaterialApoioPage /></RotaProtegida>} />
             <Route path="/profissional/dsm5" element={<RotaProtegida perfil="PROFISSIONAL"><DsmPage /></RotaProtegida>} />
             <Route path="/profissional/documentos-cfp" element={<RotaProtegida perfil="PROFISSIONAL"><DocumentosCfpPage /></RotaProtegida>} />
+
+            {/* Administrador: só o cadastro dos profissionais (22/12) */}
+            <Route path="/admin" element={<RotaProtegida perfil="ADMIN"><AdminProfissionaisPage /></RotaProtegida>} />
 
             <Route path="/configuracoes" element={<RotaProtegida><ConfiguracoesPage /></RotaProtegida>} />
 

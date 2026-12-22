@@ -33,7 +33,7 @@ export const TERMOS = {
         {
           lista: [
             'Pacientes, para marcar e acompanhar as próprias consultas. [A DEFINIR: a idade mínima e como um paciente menor de idade usa o Agendô com o responsável legal].',
-            'Profissionais de psicologia com registro ativo no Conselho Regional de Psicologia (CRP), para organizar a agenda e acompanhar os pacientes.',
+            'Profissionais de psicologia com registro ativo no Conselho Regional de Psicologia (CRP), para organizar a agenda e acompanhar os pacientes. O cadastro só aparece para os pacientes depois de conferido e aprovado.',
           ],
         },
       ],
@@ -138,7 +138,7 @@ export const PRIVACIDADE = {
       blocos: [
         {
           lista: [
-            'Conta: nome, e-mail, CPF, telefone e o tipo de conta (paciente ou profissional). A senha não é guardada: o Agendô guarda só um código calculado a partir dela (hash), que não permite descobrir a senha.',
+            'Conta: nome, e-mail, CPF, telefone e o tipo de conta (paciente, profissional ou administrador). A senha não é guardada: o Agendô guarda só um código calculado a partir dela (hash), que não permite descobrir a senha.',
             'Paciente: data de nascimento, plano de saúde e número da carteirinha, quando você informa.',
             'Profissional: número do CRP, especialidade, apresentação, valor e duração da sessão, horários e forma de atendimento (presencial, on-line ou os dois) e, para quem atende presencialmente, o endereço do consultório.',
             'Consultas: data, horário, tipo, situação (marcada, realizada, falta ou cancelada) e valor.',
@@ -182,6 +182,7 @@ export const PRIVACIDADE = {
             'O profissional que atende você vê os seus dados de cadastro e das suas consultas. O prontuário, só ele lê, e só com o seu consentimento registrado.',
             'Nenhum outro paciente vê os seus dados.',
             'Do profissional, qualquer pessoa vê no Agendar o nome, o CRP, a especialidade, a apresentação, o valor da sessão, a forma de atendimento e o bairro, a cidade e a UF do consultório. A rua, o número, o complemento e o CEP aparecem só para os pacientes com consulta marcada com ele. O telefone do profissional não aparece para ninguém.',
+            'O administrador do Agendô vê o nome, o e-mail, o CRP e a especialidade dos profissionais, para conferir o registro e aprovar o cadastro. Ele não vê pacientes, consultas nem prontuários.',
             'Os serviços que hospedam o Agendô guardam os dados em nome do controlador: [A DEFINIR: depende de o Agendô rodar no computador da clínica ou on-line. Se algum servidor ficar fora do Brasil, isso será informado aqui, com a garantia que a LGPD exige para a transferência internacional (art. 33)].',
             'Autoridades públicas, quando a lei ou uma ordem judicial obrigar.',
           ],

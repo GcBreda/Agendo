@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
+import CadastroEmAnalise from '../../components/CadastroEmAnalise'
 import { saudacao, diasAte, diaEHora, horaEmBrasilia, diaEMes, nomeDoTipo } from '../../utils/formato'
 import { situacao, proximasConsultas, podeRegistrarPresenca } from '../../utils/situacao'
 
@@ -39,6 +40,8 @@ export default function ProfissionalDashboard() {
   return (
     <DashboardLayout titulo="Visão geral">
       <FalhaAoCarregar consulta={consultas} oQue="as consultas"/>
+
+      <CadastroEmAnalise/>
 
       {/* Boas vindas */}
       <div className="bg-indigo-600 rounded-xl px-5 py-4 flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">

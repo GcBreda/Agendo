@@ -21,6 +21,12 @@ const JA_REGISTRADA = 'Esta consulta já foi registrada ou cancelada.'
 // pacientes sem nenhuma linha de código dizer isso. O e-mail já tinha saído no Dia 18.
 const PROFISSIONAL_NA_CONSULTA = { select: { id: true, usuario: { select: { nome: true } } } }
 
+// Do paciente, só o que as telas mostram: o nome e, para o profissional, o plano de saúde (Pacientes).
+// Antes ia o registro inteiro, com a data de nascimento, a carteirinha e as observações, que nenhuma
+// tela usava (falha 6 do diagnóstico de 22/12; LGPD, art. 6º, III: necessidade).
+const PACIENTE_NA_CONSULTA = { select: { id: true, usuario: { select: { nome: true } } } }
+const PACIENTE_PARA_O_PROFISSIONAL = { select: { ...PACIENTE_NA_CONSULTA.select, planoSaude: true } }
+
 // Para o paciente, também onde é a consulta (Dia 29): a forma de atendimento e o endereço do
 // consultório. Rua, número, complemento e CEP só vão nas consultas em aberto: depois que a consulta
 // acontece ou é cancelada, o paciente não precisa mais do endereço (LGPD, art. 6º, III: necessidade).
@@ -180,7 +186,7 @@ async function criar(req, res, next) {
         },
         include: {
           profissional: PROFISSIONAL_NA_CONSULTA,
-          paciente:     { include: { usuario: { select: { nome: true } } } }
+          paciente:     PACIENTE_NA_CONSULTA
         }
       })
       return { agendamento }
@@ -216,9 +222,11 @@ async function listar(req, res, next) {
     let where = {}
     if (usuario.perfil === 'PACIENTE') {
       const paciente = await prisma.paciente.findUnique({ where: { usuarioId: usuario.id } })
+      if (!paciente) return res.status(404).json({ error: 'Cadastro não encontrado.' })
       where = { pacienteId: paciente.id }
     } else {
       const profissional = await prisma.profissional.findUnique({ where: { usuarioId: usuario.id } })
+      if (!profissional) return res.status(404).json({ error: 'Cadastro não encontrado.' })
       where = { profissionalId: profissional.id }
     }
 
@@ -227,7 +235,7 @@ async function listar(req, res, next) {
       where,
       include: {
         profissional: ehPaciente ? PROFISSIONAL_NA_CONSULTA_DO_PACIENTE : PROFISSIONAL_NA_CONSULTA,
-        paciente:     { include: { usuario: { select: { nome: true } } } },
+        paciente:     ehPaciente ? PACIENTE_NA_CONSULTA : PACIENTE_PARA_O_PROFISSIONAL,
         pagamento:    { select: { valor: true, status: true, metodo: true } }
       },
       orderBy: { dataHora: 'desc' }

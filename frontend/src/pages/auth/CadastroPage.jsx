@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { inicioDoPerfil } from '../../utils/perfis'
 import { mensagemDoErro } from '../../utils/sessao'
 
 const ESPECIALIDADES = [
@@ -111,7 +112,7 @@ export default function CadastroPage() {
         crp:            form.crp           || undefined,
         especialidade:  form.especialidade || undefined,
       })
-      navigate(usuario.perfil === 'PACIENTE' ? '/paciente' : '/profissional')
+      navigate(inicioDoPerfil(usuario.perfil))
     } catch (err) {
       setErro(mensagemDoErro(err, 'Erro ao criar conta. Tente novamente.'))
     } finally {

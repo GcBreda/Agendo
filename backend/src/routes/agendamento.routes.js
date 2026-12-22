@@ -22,7 +22,8 @@ router.get('/disponiveis',
   horariosDisponiveis
 )
 
-router.get('/', listar)
+// O administrador não vê consultas: ele só cuida do cadastro dos profissionais
+router.get('/', requireRole('PACIENTE', 'PROFISSIONAL'), listar)
 
 router.post('/',
   requireRole('PACIENTE'),

@@ -2,6 +2,7 @@ import React from 'react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { inicioDoPerfil } from '../../utils/perfis'
 import { mensagemDoErro } from '../../utils/sessao'
 
 export default function LoginPage() {
@@ -23,7 +24,7 @@ export default function LoginPage() {
     setErro('')
     try {
       const usuario = await login(form.email, form.senha)
-      navigate(usuario.perfil === 'PACIENTE' ? '/paciente' : '/profissional')
+      navigate(inicioDoPerfil(usuario.perfil))
     } catch (err) {
       setErro(mensagemDoErro(err, 'E-mail ou senha incorretos.'))
     } finally {

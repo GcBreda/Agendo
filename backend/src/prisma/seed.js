@@ -28,6 +28,8 @@ async function main() {
           especialidade:'TCC',
           valorSessao:  180,
           duracaoPadrao: 50,
+          ativo:        true,
+          situacao:     'APROVADO',
           bio:          'Psicóloga especializada em TCC e transtornos de ansiedade.',
           // Endereço fictício, só para testar a forma de atendimento e as rotas (Dias 27 e 29)
           modalidade:          'PRESENCIAL_E_ONLINE',
@@ -74,11 +76,24 @@ async function main() {
     }
   })
 
+  // ── Administrador (aprova profissionais) ───────────────────
+  // Só no computador de desenvolvimento: a senha é pública, e no site de demonstração (NODE_ENV=production)
+  // qualquer pessoa poderia aprovar cadastros. Lá, use scripts/criar-admin.js.
+  const comAdmin = process.env.NODE_ENV !== 'production'
+  if (comAdmin) {
+    await prisma.usuario.upsert({
+      where: { email: 'admin@agendo.app' },
+      update: {},
+      create: { nome: 'Administração Fictícia', email: 'admin@agendo.app', cpf: '999.999.999-99', senhaHash, perfil: 'ADMIN' }
+    })
+  }
+
   console.log(`Profissional criado: ${usuarioProf.email}`)
   console.log(`Paciente criado:     ${usuarioPac.email}`)
   console.log('\nCredenciais de acesso (senha: senha123):')
   console.log(`  Profissional: ana.melo@agendo.app`)
   console.log(`  Paciente:     fernanda@agendo.app`)
+  if (comAdmin) console.log(`  Administrador: admin@agendo.app`)
 }
 
 main()

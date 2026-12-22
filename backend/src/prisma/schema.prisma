@@ -17,6 +17,14 @@ datasource db {
 enum Perfil {
   PACIENTE
   PROFISSIONAL
+  ADMIN // aprova o cadastro dos profissionais; nasce só pelo scripts/criar-admin.js
+}
+
+// O cadastro do profissional só fica visível para os pacientes depois de aprovado (22/12)
+enum SituacaoCadastro {
+  EM_ANALISE
+  APROVADO
+  RECUSADO
 }
 
 enum Especialidade {
@@ -92,7 +100,8 @@ enum RecursoProntuario {
   ANOTACAO_PESSOAL
 }
 
-// Motivo interno de um acesso NEGADO: fica só no log, nunca vai para o cliente
+// Motivo interno de um acesso NEGADO: fica no log. Para o cliente, só SEM_CONSENTIMENTO aparece, e só
+// para o profissional que já tem vínculo com o paciente
 enum MotivoNegado {
   PERFIL_NAO_PERMITIDO
   ENTRADA_INVALIDA
@@ -101,6 +110,7 @@ enum MotivoNegado {
   NAO_ENCONTRADO
   VERSAO_DESATUALIZADA
   FALHA_INTEGRIDADE
+  PROFISSIONAL_NAO_APROVADO
 }
 
 // Valores a confirmar pelo grupo com o professor (base legal do tratamento)
@@ -183,8 +193,13 @@ model Profissional {
   duracaoPadrao   Int           @default(50) @map("duracao_padrao_min")
   intervaloMin    Int           @default(0) @map("intervalo_min") // minutos livres entre uma consulta e a próxima
   bio             String?
-  ativo           Boolean       @default(true)
+  ativo           Boolean       @default(true) // aparece no Agendar; no Cadastro, nasce false
   criadoEm        DateTime      @default(now()) @map("criado_em")
+
+  // Aprovação do cadastro pelo administrador (22/12). "ativo" acompanha: aprovado = true, recusado = false.
+  situacao    SituacaoCadastro @default(EM_ANALISE)
+  avaliadoEm  DateTime?        @map("avaliado_em")
+  avaliadoPor String?          @map("avaliado_por") // Usuario.id do administrador, sem chave estrangeira
 
   // Forma de atendimento e endereço do consultório, salvos pelo próprio profissional (Dia 27).
   // Vazios = "não informado". Bairro, cidade e UF são públicos (Agendar); rua, número, complemento
@@ -340,7 +355,9 @@ model AnotacaoPessoal {
 }
 
 // Vínculo profissional ↔ paciente. Nasce quando o profissional confirma a primeira consulta.
-// Ativo = inicioEm <= agora e (fimEm nulo ou no futuro).
+// ou registra que o paciente compareceu (22/12). Ativo = inicioEm <= agora e (fimEm nulo ou no futuro).
+// Um só vínculo em aberto por par: índice parcial "vinculos_em_aberto_key", da migration
+// 20261222160000_vinculo_unico (o Prisma 5 não descreve índice com WHERE: apague um DROP INDEX dele).
 model Vinculo {
   id              String    @id @default(uuid())
   profissionalId  String    @map("profissional_id")

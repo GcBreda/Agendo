@@ -101,6 +101,12 @@ export const pacienteService = {
   salvarMeuCadastro: (dados) => api.patch('/pacientes/me', dados)
 }
 
+export const adminService = {
+  // Só para o administrador: conferir o CRP e aprovar ou recusar o cadastro
+  profissionais: ()             => api.get('/admin/profissionais'),
+  avaliar:       (id, situacao) => api.patch(`/admin/profissionais/${id}`, { situacao })
+}
+
 export const financeiroService = {
   // Totais de cada mês do ano, do profissional logado (sem dado de paciente)
   resumo: (ano) => api.get('/financeiro/resumo', { params: { ano } })
