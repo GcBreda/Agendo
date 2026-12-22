@@ -43,5 +43,12 @@ export function enderecoParaMapa(p) {
 // - Waze Deep Links: https://waze.com/ul?q=... (o valor vai codificado na URL)
 //   https://developers.google.com/waze/deeplinks
 // encodeURIComponent codifica espaço, &, # e ?: um endereço não consegue acrescentar parâmetros ao link.
+// O local numa linha só, para o resumo da consulta: "On-line" ou "Presencial: Rua..., 10..."
+export function localEmTexto(p) {
+  const modalidade = nomeDaModalidade(p?.modalidade)
+  if (!modalidade || p.modalidade === 'ONLINE' || !temEnderecoCompleto(p)) return modalidade
+  return `${modalidade}: ${enderecoEmTexto(p)}`
+}
+
 export const linkGoogleMaps = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoParaMapa(p))}`
 export const linkWaze = p => `https://waze.com/ul?q=${encodeURIComponent(enderecoParaMapa(p))}`

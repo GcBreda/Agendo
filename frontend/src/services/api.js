@@ -76,7 +76,10 @@ export const agendamentoService = {
   confirmar:            (id)     => api.patch(`/agendamentos/${id}/confirmar`),
   cancelar:             (id)     => api.patch(`/agendamentos/${id}/cancelar`),
   realizar:             (id)     => api.patch(`/agendamentos/${id}/realizar`),
-  registrarFalta:       (id)     => api.patch(`/agendamentos/${id}/falta`)
+  registrarFalta:       (id)     => api.patch(`/agendamentos/${id}/falta`),
+  // Observações práticas, só do profissional da consulta; texto em branco apaga
+  lerObservacao:        (id)        => api.get(`/agendamentos/${id}/observacoes`),
+  salvarObservacao:     (id, texto) => api.put(`/agendamentos/${id}/observacoes`, { texto })
 }
 
 export const prontuarioService = {

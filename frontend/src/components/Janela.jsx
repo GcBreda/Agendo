@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import BotaoFechar from './BotaoFechar'
 
-// Janela sobre a página (22/12), no jeito da JanelaConsulta: a página de trás fica inerte, o foco entra
+// Janela sobre a página (22/12): a página de trás fica inerte, o foco entra
 // na janela e volta para onde estava, e Esc fecha. Clicar fora NÃO fecha: aqui se escreve prontuário, e um
 // toque sem querer perderia o texto.
 export default function Janela({ titulo, subtitulo, onFechar, children }) {

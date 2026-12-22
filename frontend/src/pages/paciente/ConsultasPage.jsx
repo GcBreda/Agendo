@@ -1,10 +1,13 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAgendamentos, useCancelarAgendamento } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
 import FalhaAoCarregar, { semDados } from '../../components/FalhaAoCarregar'
+import Janela from '../../components/Janela'
 import LocalDaConsulta from '../../components/LocalDaConsulta'
+import ResumoDaConsulta from '../../components/ResumoDaConsulta'
 import { mensagemDoErro } from '../../utils/sessao'
+import { nomeDaModalidade } from '../../utils/endereco'
 import { dataPorExtenso } from '../../utils/formato'
 import { situacao, podeCancelar, podeRegistrarPresenca } from '../../utils/situacao'
 
@@ -18,7 +21,18 @@ const TIPO_LABEL = {
   PSICANALISE:       'Psicanálise',
 }
 
+// O nome abre o resumo da consulta. É um botão: o teclado e o leitor de tela também chegam nele.
+function NomeQueAbre({ consulta, cor, onAbrir }) {
+  return (
+    <button type="button" onClick={() => onAbrir(consulta)}
+      className={`inline-flex items-center min-h-[44px] mouse:min-h-0 text-left text-sm font-medium break-words hover:underline ${cor}`}>
+      {consulta.profissional?.usuario?.nome}<span className="sr-only">, ver detalhes</span>
+    </button>
+  )
+}
+
 export default function ConsultasPage() {
+  const [aberta, setAberta] = useState(null) // consulta aberta na janela de detalhes
   const consultas = useAgendamentos()
   const { data: agendamentos = [], isLoading } = consultas
   const { mutateAsync: cancelar, isPending: cancelando } = useCancelarAgendamento()
@@ -30,6 +44,8 @@ export default function ConsultasPage() {
     .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora))
   const passadas  = agendamentos.filter(a => !podeCancelar(a, agora))
     .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora))
+
+  const statusDe = a => podeRegistrarPresenca(a, agora) ? AGUARDANDO_REGISTRO : situacao(a.status)
 
   async function handleCancelar(id) {
     if (!window.confirm('Deseja cancelar esta consulta?')) return
@@ -49,7 +65,7 @@ export default function ConsultasPage() {
     return (
       <DashboardLayout titulo="Minhas consultas">
         <div className="flex items-center justify-center py-20">
-          <p className="text-sm text-gray-400">Carregando consultas...</p>
+          <p className="text-sm text-gray-500">Carregando consultas...</p>
         </div>
       </DashboardLayout>
     )
@@ -76,7 +92,7 @@ export default function ConsultasPage() {
       <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-100">
           <h2 className="text-sm font-medium text-gray-900">Próximas consultas</h2>
-          <p className="text-xs text-gray-400 mt-0.5">{proximas.length} agendamento{proximas.length !== 1 ? 's' : ''}</p>
+          <p className="text-xs text-gray-500 mt-0.5">{proximas.length} agendamento{proximas.length !== 1 ? 's' : ''}</p>
         </div>
 
         {proximas.length === 0 ? (
@@ -104,7 +120,7 @@ export default function ConsultasPage() {
                     <div className="text-lg font-semibold text-gray-900 leading-none">
                       {new Date(ag.dataHora).getDate()}
                     </div>
-                    <div className="text-xs text-gray-400 mt-0.5">
+                    <div className="text-xs text-gray-500 mt-0.5">
                       {new Date(ag.dataHora).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}
                     </div>
                   </div>
@@ -114,13 +130,11 @@ export default function ConsultasPage() {
 
                   {/* Info */}
                   <div className="flex-1 min-w-[10rem] md:min-w-0">
-                    <p className="text-sm font-medium text-gray-900 break-words">
-                      {ag.profissional?.usuario?.nome}
-                    </p>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <NomeQueAbre consulta={ag} cor="text-gray-900" onAbrir={setAberta}/>
+                    <p className="text-xs text-gray-500 mt-0.5">
                       {TIPO_LABEL[ag.tipoSessao]} · {formatarHora(ag.dataHora)} · {ag.duracaoMin} min
                     </p>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-xs text-gray-500 mt-0.5">
                       {dataPorExtenso(ag.dataHora)}
                     </p>
                     {/* Onde é a consulta: endereço com Waze e Google Maps, ou on-line (Dia 29) */}
@@ -136,7 +150,7 @@ export default function ConsultasPage() {
                       <button
                         onClick={() => handleCancelar(ag.id)}
                         disabled={cancelando}
-                        className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-red-500 hover:text-red-700 border border-red-200 hover:border-red-400 px-2.5 py-1 rounded-lg transition-colors disabled:opacity-50"
+                        className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-red-600 hover:text-red-700 border border-red-200 hover:border-red-400 px-2.5 py-1 rounded-lg transition-colors disabled:opacity-50"
                       >
                         Cancelar
                       </button>
@@ -155,7 +169,7 @@ export default function ConsultasPage() {
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-medium text-gray-900">Histórico</h2>
-              <p className="text-xs text-gray-400 mt-0.5">{passadas.length} {passadas.length === 1 ? 'sessão' : 'sessões'}</p>
+              <p className="text-xs text-gray-500 mt-0.5">{passadas.length} {passadas.length === 1 ? 'sessão' : 'sessões'}</p>
             </div>
             <Link to="/paciente/historico" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 hover:underline">
               Ver tudo →
@@ -163,23 +177,21 @@ export default function ConsultasPage() {
           </div>
           <div className="divide-y divide-gray-100">
             {passadas.slice(0, 3).map(ag => {
-              const status = podeRegistrarPresenca(ag, agora) ? AGUARDANDO_REGISTRO : situacao(ag.status)
+              const status = statusDe(ag)
               return (
                 <div key={ag.id} className="px-5 py-4 flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-2">
                   <div className="w-12 flex-shrink-0 text-center">
-                    <div className="text-lg font-semibold text-gray-400 leading-none">
+                    <div className="text-lg font-semibold text-gray-500 leading-none">
                       {new Date(ag.dataHora).getDate()}
                     </div>
-                    <div className="text-xs text-gray-300 mt-0.5">
+                    <div className="text-xs text-gray-500 mt-0.5">
                       {new Date(ag.dataHora).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}
                     </div>
                   </div>
                   <div className="w-1 h-12 rounded-full flex-shrink-0 bg-gray-200"/>
                   <div className="flex-1 min-w-[10rem] md:min-w-0">
-                    <p className="text-sm font-medium text-gray-600 break-words">
-                      {ag.profissional?.usuario?.nome}
-                    </p>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <NomeQueAbre consulta={ag} cor="text-gray-600" onAbrir={setAberta}/>
+                    <p className="text-xs text-gray-500 mt-0.5">
                       {TIPO_LABEL[ag.tipoSessao]} · {formatarHora(ag.dataHora)}
                     </p>
                   </div>
@@ -193,6 +205,15 @@ export default function ConsultasPage() {
         </div>
       )}
 
+      {/* O endereço só vem do servidor nas consultas em aberto; nas outras, só a forma de atendimento */}
+      {aberta && (
+        <Janela titulo={aberta.profissional?.usuario?.nome} onFechar={() => setAberta(null)}>
+          <ResumoDaConsulta consulta={aberta} status={statusDe(aberta)}
+            local={aberta.profissional?.modalidade && (podeCancelar(aberta, agora)
+              ? <LocalDaConsulta profissional={aberta.profissional}/>
+              : nomeDaModalidade(aberta.profissional.modalidade))}/>
+        </Janela>
+      )}
     </DashboardLayout>
   )
 }
