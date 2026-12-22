@@ -28,7 +28,7 @@ export default function HorariosPage() {
         <div className="bg-white border border-gray-200 rounded-xl px-5 py-8 text-center">
           <p className="text-sm text-gray-600">Não foi possível carregar seus horários.</p>
           <button type="button" onClick={() => refetch()}
-            className="mt-3 text-xs text-indigo-600 border border-indigo-200 px-3 py-2 rounded-lg hover:bg-indigo-50">
+            className="mt-3 min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 border border-indigo-200 px-3 py-2 rounded-lg hover:bg-indigo-50">
             Tentar de novo
           </button>
         </div>
@@ -104,7 +104,7 @@ function Editor({ salvo }) {
 
   return (
     <>
-      <p className="text-sm text-gray-600 max-w-2xl">
+      <p className="text-sm text-gray-600 max-w-prose">
         Os pacientes só conseguem marcar consulta nos horários definidos aqui.
         Mudar esta agenda não altera as consultas já marcadas.
       </p>
@@ -145,7 +145,7 @@ function Editor({ salvo }) {
         flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
         <p aria-live="polite" className={`mr-auto text-xs ${TOM[status?.tom] || ''}`}>{status?.texto}</p>
         <button type="button" onClick={aoSalvar} disabled={salvando}
-          className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50">
+          className="px-4 py-2 min-h-[44px] mouse:min-h-0 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50">
           {salvando ? 'Salvando...' : 'Salvar horários'}
         </button>
       </div>
@@ -190,7 +190,7 @@ function Dia({ dia, faixas, erros, duracaoMin, intervaloMin, aoMudar, aoCopiar }
                     aoMudar={v => mudarFaixa(i, 'horaFim', v)} />
                   <button type="button" onClick={() => aoMudar(faixas.filter((_, j) => j !== i))}
                     aria-label={`Remover a ${qual}`} title="Remover faixa"
-                    className="w-9 h-9 flex items-center justify-center rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-600">
+                    className="w-11 h-11 mouse:w-9 mouse:h-9 flex items-center justify-center rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-600">
                     <IconeRemover className="w-4 h-4" />
                   </button>
                 </React.Fragment>
@@ -209,13 +209,13 @@ function Dia({ dia, faixas, erros, duracaoMin, intervaloMin, aoMudar, aoCopiar }
           <div className="flex flex-wrap gap-2">
             {podeAdicionar && (
               <button type="button" onClick={() => aoMudar([...faixas, novaFaixa(faixas)])}
-                className="text-xs text-indigo-600 border border-indigo-200 px-3 py-2 rounded-lg hover:bg-indigo-50">
+                className="min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 border border-indigo-200 px-3 py-2 rounded-lg hover:bg-indigo-50">
                 + Adicionar faixa de horário
               </button>
             )}
             {podeCopiar && (
               <button type="button" onClick={aoCopiar}
-                className="text-xs text-gray-600 border border-gray-200 px-3 py-2 rounded-lg hover:bg-gray-50">
+                className="min-h-[44px] mouse:min-h-0 text-xs text-gray-600 border border-gray-200 px-3 py-2 rounded-lg hover:bg-gray-50">
                 Copiar para terça a sexta
               </button>
             )}

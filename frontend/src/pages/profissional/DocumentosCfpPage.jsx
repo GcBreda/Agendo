@@ -186,7 +186,7 @@ function DocumentosCfpPage() {
           <h2 className="text-base font-medium text-white mb-1">
             Documentos Psicológicos — Como Elaborar
           </h2>
-          <p className="text-xs text-indigo-200 leading-relaxed mb-3">
+          <p className="text-xs text-indigo-200 max-w-prose leading-relaxed mb-3">
             Guia prático baseado na Resolução CFP 006/2019 e demais normativas do CFP.
           </p>
           <div className="flex gap-6">
@@ -196,7 +196,7 @@ function DocumentosCfpPage() {
             </div>
           </div>
         </div>
-        <a href="https://site.cfp.org.br/wp-content/uploads/2019/09/Resolu%C3%A7%C3%A3o-CFP-n%C3%BA-006-19.pdf" target="_blank" rel="noreferrer" className="bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 flex-shrink-0">
+        <a href="https://site.cfp.org.br/wp-content/uploads/2019/09/Resolu%C3%A7%C3%A3o-CFP-n%C3%BA-006-19.pdf" target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] mouse:min-h-0 bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 flex-shrink-0">
           Resolução CFP 006/2019
         </a>
       </div>
@@ -206,7 +206,7 @@ function DocumentosCfpPage() {
         {DOCUMENTOS.map(function(d) {
           const c = COR[d.cor]
           return (
-            <button key={d.id} onClick={function() { toggleDoc(d.id) }}
+            <button key={d.id} onClick={function() { toggleDoc(d.id) }} aria-expanded={docAberto === d.id}
               className={'border rounded-xl p-3 text-left transition-all hover:shadow-sm ' + c.bg + ' ' + c.border + (docAberto === d.id ? ' ring-2 ring-indigo-400' : '')}>
               <div className="text-xl mb-2">{d.icone}</div>
               <p className={'text-xs font-medium ' + c.text}>{d.nome}</p>
@@ -246,7 +246,7 @@ function DocumentosCfpPage() {
           return (
             <div key={doc.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
 
-              <button onClick={function() { toggleDoc(doc.id) }}
+              <button onClick={function() { toggleDoc(doc.id) }} aria-expanded={aberto}
                 className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50">
                 <div className="flex items-center gap-3">
                   <div className={'w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ' + c.bg}>
@@ -257,7 +257,7 @@ function DocumentosCfpPage() {
                     <p className="text-xs text-gray-400 mt-0.5">{doc.resolucao}</p>
                   </div>
                 </div>
-                <span className="text-gray-400">{aberto ? '▲' : '▼'}</span>
+                <span aria-hidden="true" className="text-gray-400">{aberto ? '▲' : '▼'}</span>
               </button>
 
               {aberto && (
@@ -266,8 +266,8 @@ function DocumentosCfpPage() {
                   <div className="flex border-b border-gray-100 overflow-x-auto">
                     {abas.map(function(tab) {
                       return (
-                        <button key={tab.id} onClick={function() { setAba(doc.id, tab.id) }}
-                          className={'px-4 py-2.5 text-xs font-medium transition-colors border-b-2 flex-shrink-0 ' + (aba === tab.id ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700')}>
+                        <button key={tab.id} onClick={function() { setAba(doc.id, tab.id) }} aria-pressed={aba === tab.id}
+                          className={'min-h-[44px] mouse:min-h-0 px-4 py-2.5 text-xs font-medium transition-colors border-b-2 flex-shrink-0 ' + (aba === tab.id ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700')}>
                           {tab.label}
                         </button>
                       )
@@ -280,11 +280,11 @@ function DocumentosCfpPage() {
                       <div className="flex flex-col gap-4">
                         <div>
                           <p className="text-xs font-medium text-gray-500 mb-2">O que é</p>
-                          <p className="text-sm text-gray-700 leading-relaxed">{doc.descricao}</p>
+                          <p className="text-sm text-gray-700 max-w-prose leading-relaxed">{doc.descricao}</p>
                         </div>
                         <div className={'border rounded-xl p-4 ' + c.bg + ' ' + c.border}>
                           <p className="text-xs font-medium text-gray-500 mb-1">Quando emitir</p>
-                          <p className="text-sm text-gray-700 leading-relaxed">{doc.quando}</p>
+                          <p className="text-sm text-gray-700 max-w-prose leading-relaxed">{doc.quando}</p>
                         </div>
                       </div>
                     )}
@@ -299,7 +299,7 @@ function DocumentosCfpPage() {
                                 <div className={'w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 ' + c.bg}>
                                   <span className={'text-xs font-medium ' + c.text}>{ci + 1}</span>
                                 </div>
-                                <p className="text-sm text-gray-700">{campo}</p>
+                                <p className="text-sm text-gray-700 max-w-prose">{campo}</p>
                               </div>
                             )
                           })}
@@ -315,7 +315,7 @@ function DocumentosCfpPage() {
                             return (
                               <div key={ii} className="flex items-start gap-3 bg-red-50 border border-red-100 rounded-lg p-3">
                                 <span className="text-red-500 flex-shrink-0">X</span>
-                                <p className="text-sm text-red-700">{item}</p>
+                                <p className="text-sm text-red-700 max-w-prose">{item}</p>
                               </div>
                             )
                           })}
@@ -328,12 +328,12 @@ function DocumentosCfpPage() {
                         <div className="flex items-center justify-between mb-3">
                           <p className="text-xs font-medium text-gray-500">Modelo de documento</p>
                           <button onClick={function() { copiarModelo(doc.modelo, doc.id) }}
-                            className={'text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ' + (copiado === doc.id ? 'bg-green-100 text-green-700' : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100')}>
+                            className={'min-h-[44px] mouse:min-h-0 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ' + (copiado === doc.id ? 'bg-green-100 text-green-700' : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100')}>
                             {copiado === doc.id ? 'Copiado!' : 'Copiar modelo'}
                           </button>
                         </div>
                         <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-                          <pre className="text-xs text-gray-700 whitespace-pre-wrap font-mono leading-relaxed">{doc.modelo}</pre>
+                          <pre className="text-xs text-gray-700 max-w-prose whitespace-pre-wrap font-mono leading-relaxed">{doc.modelo}</pre>
                         </div>
                         <p className="text-xs text-gray-400 mt-2">Os campos entre colchetes devem ser preenchidos com os dados reais.</p>
                       </div>
@@ -347,7 +347,7 @@ function DocumentosCfpPage() {
                             return (
                               <div key={si} className={'border rounded-lg p-3 flex gap-3 ' + c.bg + ' ' + c.border}>
                                 <span className={'text-xs font-medium flex-shrink-0 ' + c.text}>{s.secao}</span>
-                                <p className="text-xs text-gray-600">{s.descricao}</p>
+                                <p className="text-xs text-gray-600 max-w-prose">{s.descricao}</p>
                               </div>
                             )
                           })}
@@ -379,7 +379,7 @@ function DocumentosCfpPage() {
                             return (
                               <div key={ii} className="flex items-start gap-3 bg-amber-50 border border-amber-100 rounded-lg p-3">
                                 <span className="text-amber-500 flex-shrink-0">!</span>
-                                <p className="text-sm text-amber-800">{item}</p>
+                                <p className="text-sm text-amber-800 max-w-prose">{item}</p>
                               </div>
                             )
                           })}
@@ -399,11 +399,11 @@ function DocumentosCfpPage() {
         <span className="text-indigo-500 flex-shrink-0 text-lg">i</span>
         <div>
           <p className="text-xs font-medium text-indigo-800 mb-1">Base legal</p>
-          <p className="text-xs text-indigo-700 leading-relaxed">
+          <p className="text-xs text-indigo-700 max-w-prose leading-relaxed">
             Todos os documentos psicológicos devem seguir a Resolução CFP 006/2019.
             Em caso de dúvida, consulte o Conselho Regional de Psicologia da sua região.
           </p>
-          <a href="https://site.cfp.org.br" target="_blank" rel="noreferrer" className="text-xs text-indigo-600 font-medium hover:underline mt-1 inline-block">
+          <a href="https://site.cfp.org.br" target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 font-medium hover:underline mt-1">
             Acessar site.cfp.org.br
           </a>
         </div>

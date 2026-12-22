@@ -3,6 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import { prontuarioService } from '../../services/api'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import BotaoFechar from '../../components/BotaoFechar'
+import { sessoesRealizadas } from '../../utils/situacao'
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -50,7 +52,7 @@ function ModalAnotacao({ agendamento, onClose, onSalvar }) {
               {agendamento.paciente?.usuario?.nome} · {formatarData(agendamento.dataHora)} · {formatarHora(agendamento.dataHora)}
             </p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-lg">✕</button>
+          <BotaoFechar onClick={onClose} className="-mr-3 -my-1" />
         </div>
 
         {erro && (
@@ -92,11 +94,11 @@ function ModalAnotacao({ agendamento, onClose, onSalvar }) {
 
         <div className="flex justify-end gap-2 mt-5">
           <button onClick={onClose}
-            className="px-4 py-2 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+            className="px-4 py-2 min-h-[44px] mouse:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
             Cancelar
           </button>
           <button onClick={handleSalvar} disabled={salvando}
-            className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50">
+            className="px-4 py-2 min-h-[44px] mouse:min-h-0 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50">
             {salvando ? 'Salvando...' : 'Salvar anotação'}
           </button>
         </div>
@@ -114,40 +116,51 @@ export default function ProntuariosPage() {
   const [agendamentoModal,    setAgendamentoModal]    = useState(null)
   const [busca,               setBusca]               = useState('')
 
-  // Lista de pacientes únicos extraída dos agendamentos
-  const pacientes = Object.values(
-    agendamentos.reduce((acc, ag) => {
-      const id = ag.pacienteId
-      if (!acc[id]) {
-        acc[id] = {
-          id,
-          nome:      ag.paciente?.usuario?.nome || 'Paciente',
-          email:     ag.paciente?.usuario?.email || '',
-          sessoes:   0,
-          ultimaSessao: null,
-        }
-      }
-      acc[id].sessoes++
-      const data = new Date(ag.dataHora)
-      if (!acc[id].ultimaSessao || data > acc[id].ultimaSessao) {
-        acc[id].ultimaSessao = data
-      }
-      return acc
-    }, {})
-  ).filter(p => p.nome.toLowerCase().includes(busca.toLowerCase()))
+  // Pacientes únicos, tirados das consultas. "Sessões" conta só as realizadas:
+  // consulta futura, cancelada ou com falta não é sessão (utils/situacao.js).
+  const agora = new Date()
+  const porPaciente = agendamentos.reduce((acc, ag) => {
+    const id = ag.pacienteId
+    if (!acc[id]) {
+      acc[id] = { id, nome: ag.paciente?.usuario?.nome || 'Paciente', consultas: [] }
+    }
+    acc[id].consultas.push(ag)
+    return acc
+  }, {})
+  const pacientes = Object.values(porPaciente)
+    .map(({ consultas, ...p }) => {
+      const { quantidade, ultima } = sessoesRealizadas(consultas, agora)
+      return { ...p, sessoes: quantidade, ultimaSessao: ultima }
+    })
+    .filter(p => p.nome.toLowerCase().includes(busca.toLowerCase()))
 
-  // Prontuários do paciente selecionado
-  const { data: prontuarios = [], isLoading: loadingPront } = useQuery({
+  // Anotações do paciente escolhido.
+  // Hoje a API do prontuário responde 503 de propósito: as rotas novas (conteúdo cifrado, histórico de
+  // versões e registro de acesso) ainda vão ser feitas. Por isso um 503 não é pedido de novo; outro erro,
+  // uma vez só (o padrão do App.jsx).
+  const {
+    data: prontuarios = [],
+    isLoading: loadingPront,
+    isError: erroPront,
+    error: motivoDoErro,
+    refetch: tentarDeNovo,
+  } = useQuery({
     queryKey: ['prontuarios', pacienteSelecionado?.id],
     queryFn: async () => {
       const { data } = await prontuarioService.listarPorPaciente(pacienteSelecionado.id)
       return data.prontuarios
     },
-    enabled: !!pacienteSelecionado
+    enabled: !!pacienteSelecionado,
+    retry: (falhas, erro) => erro?.response?.status !== 503 && falhas < 1,
   })
+  const emConstrucao = erroPront && motivoDoErro?.response?.status === 503
 
-  // Agendamentos realizados sem prontuário do paciente selecionado
-  const semProntuario = pacienteSelecionado
+  // Só dá para anotar depois que as anotações carregaram: sem a lista, não se sabe
+  // quais sessões já têm anotação (e o botão levaria a um erro).
+  const anotacoesCarregadas = !!pacienteSelecionado && !loadingPront && !erroPront
+
+  // Sessões realizadas do paciente escolhido que ainda não têm anotação
+  const semProntuario = anotacoesCarregadas
     ? agendamentos.filter(ag =>
         ag.pacienteId === pacienteSelecionado.id &&
         ag.status === 'REALIZADO' &&
@@ -188,7 +201,7 @@ export default function ProntuariosPage() {
                 value={busca}
                 onChange={e => setBusca(e.target.value)}
                 placeholder="Buscar..."
-                className="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:border-indigo-500"
+                className="min-h-[44px] mouse:min-h-0 w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:border-indigo-500"
               />
             </div>
 
@@ -197,7 +210,10 @@ export default function ProntuariosPage() {
             ) : pacientes.length === 0 ? (
               <p className="text-xs text-gray-400 px-4 py-4">Nenhum paciente encontrado</p>
             ) : (
-              <div className="divide-y divide-gray-100 max-h-[500px] overflow-y-auto">
+              // Rolagem própria (500 px) só a partir de 1024 px, com a ficha ao lado. No celular, em pé ou
+              // deitado, a lista cresce e a página rola: antes, a caixa rolava dentro de uma página que
+              // também rolava, e no celular deitado ficava mais alta que a tela.
+              <div className="divide-y divide-gray-100 lg:max-h-[500px] lg:overflow-y-auto">
                 {pacientes.map(p => (
                   <button key={p.id} onClick={() => setPacienteSelecionado(p)}
                     className={`w-full px-4 py-3 flex items-center gap-2.5 text-left transition-colors
@@ -207,10 +223,10 @@ export default function ProntuariosPage() {
                       {iniciais(p.nome)}
                     </div>
                     <div className="min-w-0">
-                      <p className={`text-xs font-medium truncate ${pacienteSelecionado?.id === p.id ? 'text-indigo-700' : 'text-gray-900'}`}>
+                      <p className={`text-xs font-medium break-words ${pacienteSelecionado?.id === p.id ? 'text-indigo-700' : 'text-gray-900'}`}>
                         {p.nome}
                       </p>
-                      <p className="text-xs text-gray-400">{p.sessoes} {p.sessoes === 1 ? 'sessão' : 'sessões'}</p>
+                      <p className="text-xs text-gray-500">{p.sessoes} {p.sessoes === 1 ? 'sessão' : 'sessões'}</p>
                     </div>
                   </button>
                 ))}
@@ -232,7 +248,7 @@ export default function ProntuariosPage() {
               {/* Só no celular: volta para a lista (apenas limpa a seleção; nada é buscado nem gravado) */}
               <button type="button" onClick={() => setPacienteSelecionado(null)}
                 aria-label="Voltar para a lista de pacientes"
-                className="md:hidden -ml-1 mb-2 px-1 py-2.5 text-sm font-medium text-indigo-600 hover:text-indigo-800">
+                className="md:hidden -ml-1 mb-2 px-1 py-2.5 min-h-[44px] mouse:min-h-0 text-sm font-medium text-indigo-600 hover:text-indigo-800">
                 ← Pacientes
               </button>
 
@@ -245,16 +261,17 @@ export default function ProntuariosPage() {
                   {/* base de 10rem: com a letra maior, o bloco da direita desce em vez de espremer o nome */}
                   <div className="min-w-0 flex-[1_1_10rem]">
                     <h2 className="text-sm font-medium text-gray-900 break-words">{pacienteSelecionado.nome}</h2>
-                    <p className="text-xs text-gray-400 mt-0.5">
-                      {pacienteSelecionado.sessoes} {pacienteSelecionado.sessoes === 1 ? 'sessão' : 'sessões'} · última em{' '}
-                      {pacienteSelecionado.ultimaSessao ? formatarData(pacienteSelecionado.ultimaSessao) : '—'}
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      {pacienteSelecionado.sessoes === 0
+                        ? 'Nenhuma sessão realizada ainda'
+                        : `${pacienteSelecionado.sessoes} ${pacienteSelecionado.sessoes === 1 ? 'sessão realizada' : 'sessões realizadas'} · última em ${formatarData(pacienteSelecionado.ultimaSessao)}`}
                     </p>
                   </div>
                   {semProntuario.length > 0 && (
                     <div className="w-full sm:w-auto sm:text-right">
                       <p className="text-xs text-amber-600 mb-1">{semProntuario.length} {semProntuario.length === 1 ? 'sessão' : 'sessões'} sem anotação</p>
                       <button onClick={() => setAgendamentoModal(semProntuario[0])}
-                        className="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700">
+                        className="min-h-[44px] mouse:min-h-0 text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700">
                         + Nova anotação
                       </button>
                     </div>
@@ -266,55 +283,75 @@ export default function ProntuariosPage() {
               <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
                 <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
                   <h2 className="text-sm font-medium text-gray-900">Anotações de sessão</h2>
-                  <span className="text-xs text-gray-400">{prontuarios.length} registro{prontuarios.length !== 1 ? 's' : ''}</span>
+                  {anotacoesCarregadas && (
+                    <span className="text-xs text-gray-500">{prontuarios.length} registro{prontuarios.length !== 1 ? 's' : ''}</span>
+                  )}
                 </div>
 
-                {loadingPront ? (
-                  <div className="px-5 py-8 text-center text-sm text-gray-400">Carregando...</div>
-                ) : prontuarios.length === 0 ? (
-                  <div className="px-5 py-10 text-center">
-                    <p className="text-sm text-gray-400 mb-3">Nenhuma anotação registrada</p>
-                    {semProntuario.length > 0 && (
-                      <button onClick={() => setAgendamentoModal(semProntuario[0])}
-                        className="text-sm text-indigo-600 hover:underline">
-                        Criar primeira anotação →
+                {/* aria-live: o leitor de tela avisa quando "Carregando..." vira a mensagem ou a lista */}
+                <div aria-live="polite">
+                  {loadingPront ? (
+                    <div className="px-5 py-8 text-center text-sm text-gray-500">Carregando...</div>
+                  ) : emConstrucao ? (
+                    <div className="px-5 py-10 text-center">
+                      <p className="text-sm font-medium text-gray-900">O prontuário ainda está em construção</p>
+                      <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
+                        As anotações das sessões vão aparecer aqui quando ele estiver pronto. Por enquanto, nada é lido nem gravado nesta área.
+                      </p>
+                    </div>
+                  ) : erroPront ? (
+                    <div className="px-5 py-10 text-center">
+                      <p className="text-sm text-gray-900 mb-3">Não foi possível carregar as anotações.</p>
+                      <button type="button" onClick={() => tentarDeNovo()}
+                        className="min-h-[44px] px-4 text-sm font-medium text-indigo-600 border border-indigo-200 rounded-lg hover:bg-indigo-50">
+                        Tentar de novo
                       </button>
-                    )}
-                  </div>
-                ) : (
-                  <div className="divide-y divide-gray-100">
-                    {prontuarios.map((pront, i) => (
-                      <div key={pront.id} className="px-5 py-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-medium text-gray-500">
-                              Sessão {prontuarios.length - i} · {formatarData(pront.criadoEm)}
-                            </span>
-                            {pront.cid && (
-                              <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">
-                                CID: {pront.cid}
+                    </div>
+                  ) : prontuarios.length === 0 ? (
+                    <div className="px-5 py-10 text-center">
+                      <p className="text-sm text-gray-400 mb-3">Nenhuma anotação registrada</p>
+                      {semProntuario.length > 0 && (
+                        <button onClick={() => setAgendamentoModal(semProntuario[0])}
+                          className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-sm text-indigo-600 hover:underline">
+                          Criar primeira anotação →
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-gray-100">
+                      {prontuarios.map((pront, i) => (
+                        <div key={pront.id} className="px-5 py-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-xs font-medium text-gray-500">
+                                Sessão {prontuarios.length - i} · {formatarData(pront.criadoEm)}
                               </span>
-                            )}
+                              {pront.cid && (
+                                <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">
+                                  CID: {pront.cid}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-xs bg-green-50 text-green-700 px-2.5 py-1 rounded-full font-medium">
+                              Registrado
+                            </span>
                           </div>
-                          <span className="text-xs bg-green-50 text-green-700 px-2.5 py-1 rounded-full font-medium">
-                            Registrado
-                          </span>
+
+                          <p className="text-sm text-gray-700 max-w-prose leading-relaxed mb-3">
+                            {pront.anotacoes}
+                          </p>
+
+                          {pront.lembretes && (
+                            <div className="flex items-center gap-2 bg-indigo-50 rounded-lg px-3 py-2">
+                              <span className="text-indigo-500">🔔</span>
+                              <p className="text-xs text-indigo-700">{pront.lembretes}</p>
+                            </div>
+                          )}
                         </div>
-
-                        <p className="text-sm text-gray-700 leading-relaxed mb-3">
-                          {pront.anotacoes}
-                        </p>
-
-                        {pront.lembretes && (
-                          <div className="flex items-center gap-2 bg-indigo-50 rounded-lg px-3 py-2">
-                            <span className="text-indigo-500">🔔</span>
-                            <p className="text-xs text-indigo-700">{pront.lembretes}</p>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </>
           )}

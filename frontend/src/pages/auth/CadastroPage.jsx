@@ -186,7 +186,7 @@ export default function CadastroPage() {
               ))}
             </div>
             <button onClick={avancar}
-              className="w-full py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 mt-2">
+              className="w-full py-2.5 min-h-[44px] mouse:min-h-0 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 mt-2">
               Continuar →
             </button>
           </div>
@@ -252,11 +252,11 @@ export default function CadastroPage() {
 
             <div className="flex gap-2 pt-1">
               <button onClick={() => setEtapa(1)}
-                className="flex-1 py-2.5 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+                className="flex-1 py-2.5 min-h-[44px] mouse:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
                 ← Voltar
               </button>
               <button onClick={avancar}
-                className="flex-[2] py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
+                className="flex-[2] py-2.5 min-h-[44px] mouse:min-h-0 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
                 Continuar →
               </button>
             </div>
@@ -285,23 +285,34 @@ export default function CadastroPage() {
                 <p className="text-xs text-green-600 mt-1">✓ Senhas coincidem</p>
               )}
             </div>
-            <div className="flex items-start gap-2.5 py-1">
-              <input type="checkbox" name="termos" id="termos" checked={form.termos} onChange={handle}
-                className="mt-0.5 flex-shrink-0"/>
-              <label htmlFor="termos" className="text-xs text-gray-500 leading-relaxed">
-                Li e concordo com os{' '}
-                <a href="#" className="text-indigo-600 hover:underline">Termos de Uso</a>
-                {' '}e a{' '}
-                <a href="#" className="text-indigo-600 hover:underline">Política de Privacidade</a>
-              </label>
+            {/* Os textos abrem numa aba nova: na mesma aba, o formulário preenchido se perderia.
+                Os links ficam fora da frase da caixa, com 44 px no celular, para o dedo não marcar a caixa sem querer. */}
+            <div className="py-1">
+              <div className="flex items-start gap-2.5">
+                <input type="checkbox" name="termos" id="termos" checked={form.termos} onChange={handle}
+                  className="mt-0.5 flex-shrink-0"/>
+                <label htmlFor="termos" className="text-xs text-gray-500 leading-relaxed">
+                  Li e concordo com os Termos de Uso e a Política de Privacidade
+                </label>
+              </div>
+              <p className="ml-6 flex flex-wrap gap-x-4 text-xs">
+                <Link to="/termos" target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-indigo-600 hover:underline">
+                  Ler os Termos de Uso<span className="sr-only"> (abre numa aba nova)</span>
+                </Link>
+                <Link to="/privacidade" target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-indigo-600 hover:underline">
+                  Ler a Política de Privacidade<span className="sr-only"> (abre numa aba nova)</span>
+                </Link>
+              </p>
             </div>
             <div className="flex gap-2 pt-1">
               <button onClick={() => setEtapa(2)}
-                className="flex-1 py-2.5 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+                className="flex-1 py-2.5 min-h-[44px] mouse:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
                 ← Voltar
               </button>
               <button onClick={handleSubmit} disabled={loading}
-                className="flex-[2] py-2.5 bg-indigo-600 disabled:opacity-50 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
+                className="flex-[2] py-2.5 min-h-[44px] mouse:min-h-0 bg-indigo-600 disabled:opacity-50 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
                 {loading ? 'Criando conta...' : 'Criar minha conta'}
               </button>
             </div>
@@ -310,7 +321,7 @@ export default function CadastroPage() {
 
         <p className="text-center text-sm text-gray-500 mt-5">
           Já tem conta?{' '}
-          <Link to="/login" className="text-indigo-600 font-medium hover:underline">Entrar</Link>
+          <Link to="/login" className="inline-flex items-center min-h-[44px] px-1 mouse:inline mouse:min-h-0 mouse:px-0 text-indigo-600 font-medium hover:underline">Entrar</Link>
         </p>
       </div>
     </div>

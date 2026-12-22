@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import BotaoFechar from '../../components/BotaoFechar'
+import { situacao } from '../../utils/situacao'
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -28,6 +30,7 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
     .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora))
 
   const realizadas  = sessoes.filter(a => a.status === 'REALIZADO').length
+  const faltas      = sessoes.filter(a => a.status === 'FALTOU').length
   const canceladas  = sessoes.filter(a => a.status === 'CANCELADO').length
   const agora       = new Date()
   // sessoes está em ordem decrescente; a próxima é a futura mais próxima de agora
@@ -45,7 +48,6 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-sm font-medium text-gray-900 break-words">{paciente.nome}</h2>
-            <p className="text-xs text-gray-400 mt-0.5 break-words">{paciente.email}</p>
             <div className="flex gap-2 mt-2">
               <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                 paciente.status === 'novo' ? 'bg-amber-50 text-amber-700' : 'bg-green-50 text-green-700'
@@ -59,7 +61,7 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
               )}
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-lg flex-shrink-0">✕</button>
+          <BotaoFechar onClick={onClose} className="-mr-3" />
         </div>
 
         {/* Métricas */}
@@ -72,6 +74,10 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
           <div className="text-center">
             <p className="text-lg font-semibold text-green-600">{realizadas}</p>
             <p className="text-xs text-gray-400">Realizadas</p>
+          </div>
+          <div className="text-center">
+            <p className="text-lg font-semibold text-gray-700">{faltas}</p>
+            <p className="text-xs text-gray-400">Faltas</p>
           </div>
           <div className="text-center">
             <p className="text-lg font-semibold text-red-500">{canceladas}</p>
@@ -89,8 +95,10 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
           </div>
         )}
 
-        {/* Histórico de sessões */}
-        <div className="flex-1 md:overflow-y-auto px-6 py-4">
+        {/* Histórico de sessões. A partir de 1024 px, só esta parte rola e o cabeçalho fica parado.
+            Abaixo disso (celular deitado, tablet), a janela inteira rola: no celular deitado, com a
+            letra maior, sobravam só 47 px para esta parte. */}
+        <div className="flex-1 lg:overflow-y-auto px-6 py-4">
           <h3 className="text-xs font-medium text-gray-500 mb-3">Histórico de sessões</h3>
           {sessoes.length === 0 ? (
             <p className="text-xs text-gray-400">Nenhuma sessão registrada</p>
@@ -105,23 +113,13 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
                       {new Date(ag.dataHora).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}
                     </p>
                   </div>
-                  <div className={`w-1 h-8 rounded-full flex-shrink-0 ${
-                    ag.status === 'REALIZADO'  ? 'bg-green-400' :
-                    ag.status === 'CONFIRMADO' ? 'bg-indigo-400' :
-                    ag.status === 'CANCELADO'  ? 'bg-red-300' : 'bg-amber-400'
-                  }`}/>
+                  <div className={`w-1 h-8 rounded-full flex-shrink-0 ${situacao(ag.status).barra}`}/>
                   <div className="min-w-0 flex-[1_1_7rem]">
                     <p className="text-xs font-medium text-gray-800">{TIPO_LABEL[ag.tipoSessao]}</p>
                     <p className="text-xs text-gray-400">{formatarHora(ag.dataHora)}</p>
                   </div>
-                  <span className={`ml-auto text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${
-                    ag.status === 'REALIZADO'  ? 'bg-green-50 text-green-700' :
-                    ag.status === 'CONFIRMADO' ? 'bg-indigo-50 text-indigo-700' :
-                    ag.status === 'CANCELADO'  ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-700'
-                  }`}>
-                    {ag.status === 'REALIZADO' ? 'Realizada' :
-                     ag.status === 'CONFIRMADO' ? 'Confirmada' :
-                     ag.status === 'CANCELADO' ? 'Cancelada' : 'Pendente'}
+                  <span className={`ml-auto text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ${situacao(ag.status).etiqueta}`}>
+                    {situacao(ag.status).nome}
                   </span>
                 </div>
               ))}
@@ -131,7 +129,7 @@ function ModalPaciente({ paciente, agendamentos, onClose }) {
 
         <div className="px-6 pb-5">
           <button onClick={onClose}
-            className="w-full py-2.5 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+            className="w-full py-2.5 min-h-[44px] mouse:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
             Fechar
           </button>
         </div>
@@ -154,8 +152,9 @@ export default function PacientesPage() {
       if (!acc[id]) {
         acc[id] = {
           id,
+          // Sem e-mail (Dia 18): a lista de consultas nunca mandou o e-mail do paciente, e a linha
+          // de e-mail e a busca por e-mail ficavam sempre vazias
           nome:        ag.paciente?.usuario?.nome || 'Paciente',
-          email:       ag.paciente?.usuario?.email || '',
           planoSaude:  ag.paciente?.planoSaude || null,
           sessoes:     0,
           realizadas:  0,
@@ -184,8 +183,7 @@ export default function PacientesPage() {
   )
 
   const pacientesFiltrados = pacientes
-    .filter(p => p.nome.toLowerCase().includes(busca.toLowerCase()) ||
-                 p.email.toLowerCase().includes(busca.toLowerCase()))
+    .filter(p => p.nome.toLowerCase().includes(busca.toLowerCase()))
     .filter(p => filtroStatus === 'todos' || p.status === filtroStatus)
     .sort((a, b) => a.nome.localeCompare(b.nome))
 
@@ -224,8 +222,8 @@ export default function PacientesPage() {
         <input
           value={busca}
           onChange={e => setBusca(e.target.value)}
-          placeholder="Buscar por nome ou e-mail..."
-          className="md:flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
+          placeholder="Buscar por nome..."
+          className="min-h-[44px] mouse:min-h-0 md:flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
         />
         <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
           {[
@@ -234,7 +232,7 @@ export default function PacientesPage() {
             { id: 'novo',  label: 'Novos' },
           ].map(f => (
             <button key={f.id} onClick={() => setFiltroStatus(f.id)}
-              className={`flex-1 md:flex-none min-h-[40px] md:min-h-0 px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+              className={`flex-1 md:flex-none min-h-[44px] mouse:min-h-0 px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
                 filtroStatus === f.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}>
               {f.label}
@@ -270,8 +268,7 @@ export default function PacientesPage() {
                     {iniciais(p.nome)}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{p.nome}</p>
-                    <p className="text-xs text-gray-400 truncate">{p.email}</p>
+                    <p className="text-sm font-medium text-gray-900 break-words">{p.nome}</p>
                   </div>
                 </div>
 
@@ -312,7 +309,7 @@ export default function PacientesPage() {
                 {/* Ação */}
                 <div className="flex md:col-span-1 md:justify-end">
                   <button onClick={() => setPacienteModal(p)}
-                    className="w-full md:w-auto min-h-[40px] md:min-h-0 text-xs text-indigo-600 border border-indigo-200 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50">
+                    className="w-full md:w-auto min-h-[44px] min-w-[44px] mouse:min-h-0 mouse:min-w-0 text-xs text-indigo-600 border border-indigo-200 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50">
                     Ver
                   </button>
                 </div>

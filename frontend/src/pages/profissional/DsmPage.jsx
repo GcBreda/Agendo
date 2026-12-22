@@ -171,7 +171,7 @@ function DsmPage() {
           <h2 className="text-base font-medium text-white mb-1">
             DSM-5 — Manual Diagnóstico e Estatístico de Transtornos Mentais
           </h2>
-          <p className="text-xs text-indigo-200 leading-relaxed mb-3">
+          <p className="text-xs text-indigo-200 max-w-prose leading-relaxed mb-3">
             5ª Edição — American Psychiatric Association (APA) · Inclui atualizações do DSM-5-TR
           </p>
           <div className="flex gap-6">
@@ -194,7 +194,7 @@ function DsmPage() {
             <p className="text-xs text-white font-medium">DSM-5-TR</p>
             <p className="text-xs text-indigo-200">2022</p>
           </div>
-          <a href="https://membros.analysispsicologia.com.br/wp-content/uploads/2024/06/DSM-V.pdf" target="_blank" rel="noreferrer" className="bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 text-center">
+          <a href="https://membros.analysispsicologia.com.br/wp-content/uploads/2024/06/DSM-V.pdf" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center min-h-[44px] mouse:min-h-0 bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 text-center">
             DSM-5 completo
           </a>
         </div>
@@ -206,6 +206,7 @@ function DsmPage() {
             <button
               key={s.id}
               onClick={function() { toggleSecao(s.id) }}
+              aria-expanded={secaoAberta === s.id || (!!busca && resultados.some(function(r) { return r.id === s.id }))}
               className={`${c.bg} ${c.border} border rounded-xl p-4 text-left transition-all hover:shadow-sm`}
             >
               <div className="text-xl mb-2">{s.icone}</div>
@@ -221,12 +222,15 @@ function DsmPage() {
           value={busca}
           onChange={function(e) { setBusca(e.target.value); setSecaoAberta(null); setItemAberto(null) }}
           placeholder="Buscar por transtorno, critério ou termo... Ex: autismo, luto, TDAH"
-          className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
+          className="w-full pl-4 pr-11 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
         />
         {busca && (
           <button
+            type="button"
             onClick={function() { setBusca('') }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            aria-label="Limpar a busca"
+            title="Limpar a busca"
+            className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 mouse:w-9 mouse:h-9 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600"
           >
             X
           </button>
@@ -255,6 +259,7 @@ function DsmPage() {
 
               <button
                 onClick={function() { toggleSecao(secao.id) }}
+                aria-expanded={!!aberta}
                 className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50"
               >
                 <div className="flex items-center gap-3">
@@ -266,7 +271,7 @@ function DsmPage() {
                     <p className="text-xs text-gray-400">{secao.itens.length} tópico{secao.itens.length !== 1 ? 's' : ''}</p>
                   </div>
                 </div>
-                <span className="text-gray-400">{aberta ? '▲' : '▼'}</span>
+                <span aria-hidden="true" className="text-gray-400">{aberta ? '▲' : '▼'}</span>
               </button>
 
               {aberta && (
@@ -278,6 +283,7 @@ function DsmPage() {
                       <div key={ii}>
                         <button
                           onClick={function() { toggleItem(key) }}
+                          aria-expanded={aberto}
                           className="w-full flex items-start gap-3 px-5 py-4 text-left hover:bg-gray-50"
                         >
                           <div className="flex-1">
@@ -289,15 +295,15 @@ function DsmPage() {
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">{item.conteudo}</p>
+                            <p className="text-xs text-gray-500 max-w-prose leading-relaxed line-clamp-2">{item.conteudo}</p>
                           </div>
-                          <span className="text-gray-300 text-sm flex-shrink-0 mt-1">{aberto ? '▲' : '▼'}</span>
+                          <span aria-hidden="true" className="text-gray-300 text-sm flex-shrink-0 mt-1">{aberto ? '▲' : '▼'}</span>
                         </button>
 
                         {aberto && (
                           <div className={`mx-5 mb-4 ${c.bg} ${c.border} border rounded-xl p-4`}>
 
-                            <p className="text-sm text-gray-700 leading-relaxed mb-3">{item.conteudo}</p>
+                            <p className="text-sm text-gray-700 max-w-prose leading-relaxed mb-3">{item.conteudo}</p>
 
                             {item.destaque && (
                               <div className="flex items-start gap-2 bg-white rounded-lg p-3 mb-3">
@@ -375,7 +381,7 @@ function DsmPage() {
           <span className="text-amber-500 flex-shrink-0 text-lg">⚠️</span>
           <div>
             <p className="text-xs font-medium text-amber-800 mb-1">Aviso de uso clínico</p>
-            <p className="text-xs text-amber-700 leading-relaxed">
+            <p className="text-xs text-amber-700 max-w-prose leading-relaxed">
               O DSM-5 é um instrumento auxiliar ao diagnóstico clínico. Seu uso requer julgamento profissional qualificado
               e não deve ser utilizado como um check-list automático. O diagnóstico deve sempre considerar o contexto
               cultural, social e clínico do paciente.

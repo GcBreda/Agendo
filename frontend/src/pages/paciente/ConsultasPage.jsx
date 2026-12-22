@@ -2,17 +2,11 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useAgendamentos, useCancelarAgendamento } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import { dataPorExtenso } from '../../utils/formato'
+import { situacao, podeCancelar, podeRegistrarPresenca } from '../../utils/situacao'
 
-const STATUS_LABEL = {
-  PENDENTE:   { label: 'Pendente',   cls: 'bg-amber-50 text-amber-700' },
-  CONFIRMADO: { label: 'Confirmada', cls: 'bg-indigo-50 text-indigo-700' },
-  REALIZADO:  { label: 'Realizada',  cls: 'bg-green-50 text-green-700' },
-  CANCELADO:  { label: 'Cancelada',  cls: 'bg-red-50 text-red-600' },
-  REMARCADO:  { label: 'Remarcada',  cls: 'bg-gray-100 text-gray-500' },
-}
-
-// Consulta pendente/confirmada cujo horário já passou, sem registro do profissional
-const AGUARDANDO_REGISTRO = { label: 'Aguardando registro', cls: 'bg-amber-50 text-amber-700' }
+// Consulta pendente/confirmada cujo horário já passou: espera o profissional registrar a presença
+const AGUARDANDO_REGISTRO = { nome: 'Aguardando registro', etiqueta: 'bg-amber-50 text-amber-700' }
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -26,24 +20,21 @@ export default function ConsultasPage() {
   const { mutateAsync: cancelar, isPending: cancelando } = useCancelarAgendamento()
 
   const agora     = new Date()
-  const ativa     = a => ['PENDENTE', 'CONFIRMADO'].includes(a.status)
-  const proximas  = agendamentos.filter(a => ativa(a) && new Date(a.dataHora) >= agora)
+  // Próximas: em aberto e antes do horário (são as que ainda dá para cancelar).
+  // Histórico: todas as outras (realizada, falta, cancelada ou esperando o registro de presença).
+  const proximas  = agendamentos.filter(a => podeCancelar(a, agora))
     .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora))
-  const passadas  = agendamentos.filter(a =>
-      ['REALIZADO', 'CANCELADO', 'REMARCADO'].includes(a.status) || (ativa(a) && new Date(a.dataHora) < agora))
+  const passadas  = agendamentos.filter(a => !podeCancelar(a, agora))
     .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora))
 
   async function handleCancelar(id) {
     if (!window.confirm('Deseja cancelar esta consulta?')) return
     try {
       await cancelar(id)
-    } catch {
-      alert('Erro ao cancelar. Tente novamente.')
+    } catch (err) {
+      // a mensagem do servidor é genérica, como "Esta consulta não pode mais ser cancelada."
+      alert(err.response?.data?.error || 'Erro ao cancelar. Tente novamente.')
     }
-  }
-
-  function formatarData(iso) {
-    return new Date(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
   }
 
   function formatarHora(iso) {
@@ -66,7 +57,7 @@ export default function ConsultasPage() {
       {/* Botão agendar */}
       <div className="flex justify-end">
         <Link to="/paciente/agendar"
-          className="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
+          className="inline-flex items-center min-h-[44px] mouse:min-h-0 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700">
           + Nova consulta
         </Link>
       </div>
@@ -88,14 +79,14 @@ export default function ConsultasPage() {
             </div>
             <p className="text-sm text-gray-500 mb-3">Nenhuma consulta agendada</p>
             <Link to="/paciente/agendar"
-              className="text-sm font-medium text-indigo-600 hover:underline">
+              className="inline-flex items-center min-h-[44px] mouse:inline mouse:min-h-0 text-sm font-medium text-indigo-600 hover:underline">
               Agendar agora →
             </Link>
           </div>
         ) : (
           <div className="divide-y divide-gray-100">
             {proximas.map(ag => {
-              const status = STATUS_LABEL[ag.status] || STATUS_LABEL.PENDENTE
+              const status = situacao(ag.status)
               return (
                 <div key={ag.id} className="px-5 py-4 flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-2">
                   {/* Data */}
@@ -109,31 +100,31 @@ export default function ConsultasPage() {
                   </div>
 
                   {/* Barra colorida */}
-                  <div className={`w-1 h-12 rounded-full flex-shrink-0 ${ag.status === 'CONFIRMADO' ? 'bg-indigo-500' : 'bg-amber-400'}`}/>
+                  <div className={`w-1 h-12 rounded-full flex-shrink-0 ${status.barra}`}/>
 
                   {/* Info */}
                   <div className="flex-1 min-w-[10rem] md:min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
+                    <p className="text-sm font-medium text-gray-900 break-words">
                       {ag.profissional?.usuario?.nome}
                     </p>
                     <p className="text-xs text-gray-400 mt-0.5">
                       {TIPO_LABEL[ag.tipoSessao]} · {formatarHora(ag.dataHora)} · {ag.duracaoMin} min
                     </p>
-                    <p className="text-xs text-gray-400 capitalize mt-0.5">
-                      {formatarData(ag.dataHora)}
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      {dataPorExtenso(ag.dataHora)}
                     </p>
                   </div>
 
                   {/* Status + ações */}
                   <div className="ml-auto flex items-center gap-2 flex-shrink-0">
-                    <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${status.cls}`}>
-                      {status.label}
+                    <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${status.etiqueta}`}>
+                      {status.nome}
                     </span>
-                    {['PENDENTE', 'CONFIRMADO'].includes(ag.status) && (
+                    {podeCancelar(ag, agora) && (
                       <button
                         onClick={() => handleCancelar(ag.id)}
                         disabled={cancelando}
-                        className="text-xs text-red-500 hover:text-red-700 border border-red-200 hover:border-red-400 px-2.5 py-1 rounded-lg transition-colors disabled:opacity-50"
+                        className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-red-500 hover:text-red-700 border border-red-200 hover:border-red-400 px-2.5 py-1 rounded-lg transition-colors disabled:opacity-50"
                       >
                         Cancelar
                       </button>
@@ -154,13 +145,13 @@ export default function ConsultasPage() {
               <h2 className="text-sm font-medium text-gray-900">Histórico</h2>
               <p className="text-xs text-gray-400 mt-0.5">{passadas.length} {passadas.length === 1 ? 'sessão' : 'sessões'}</p>
             </div>
-            <Link to="/paciente/historico" className="text-xs text-indigo-600 hover:underline">
+            <Link to="/paciente/historico" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 hover:underline">
               Ver tudo →
             </Link>
           </div>
           <div className="divide-y divide-gray-100">
             {passadas.slice(0, 3).map(ag => {
-              const status = ativa(ag) ? AGUARDANDO_REGISTRO : STATUS_LABEL[ag.status]
+              const status = podeRegistrarPresenca(ag, agora) ? AGUARDANDO_REGISTRO : situacao(ag.status)
               return (
                 <div key={ag.id} className="px-5 py-4 flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-2">
                   <div className="w-12 flex-shrink-0 text-center">
@@ -173,15 +164,15 @@ export default function ConsultasPage() {
                   </div>
                   <div className="w-1 h-12 rounded-full flex-shrink-0 bg-gray-200"/>
                   <div className="flex-1 min-w-[10rem] md:min-w-0">
-                    <p className="text-sm font-medium text-gray-600 truncate">
+                    <p className="text-sm font-medium text-gray-600 break-words">
                       {ag.profissional?.usuario?.nome}
                     </p>
                     <p className="text-xs text-gray-400 mt-0.5">
                       {TIPO_LABEL[ag.tipoSessao]} · {formatarHora(ag.dataHora)}
                     </p>
                   </div>
-                  <span className={`ml-auto text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0 ${status.cls}`}>
-                    {status.label}
+                  <span className={`ml-auto text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0 ${status.etiqueta}`}>
+                    {status.nome}
                   </span>
                 </div>
               )

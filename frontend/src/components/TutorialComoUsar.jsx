@@ -3,6 +3,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import TamanhoLetraControle from './TamanhoLetraControle'
 import TemaSwitch from './TemaSwitch'
+import { situacao } from '../utils/situacao'
 
 // Guia "Como usar o Agendô": uma janela com poucos passos, diferente para paciente e para profissional.
 // Abre sozinho na primeira entrada de cada perfil neste navegador e de novo pelo botão "?" do topo
@@ -16,12 +17,8 @@ import TemaSwitch from './TemaSwitch'
 //
 // Ao mudar uma tela do sistema, confira se o passo que fala dela continua certo.
 
-const STATUS = [
-  ['Pendente', 'bg-amber-50 text-amber-700'],
-  ['Confirmada', 'bg-indigo-50 text-indigo-700'],
-  ['Realizada', 'bg-green-50 text-green-700'],
-  ['Cancelada', 'bg-red-50 text-red-600']
-]
+// Os nomes e as cores vêm de utils/situacao.js, os mesmos das telas
+const STATUS = ['PENDENTE', 'CONFIRMADO', 'REALIZADO', 'FALTOU', 'CANCELADO'].map(s => [situacao(s).nome, situacao(s).etiqueta])
 
 const PASSOS = {
   PACIENTE: [
@@ -48,7 +45,7 @@ const PASSOS = {
     {
       titulo: 'Acompanhe suas consultas',
       corpo: <>
-        <p>Em <R>Minhas consultas</R> ficam as próximas sessões. Se não puder ir, toque em <R>Cancelar</R> na consulta.</p>
+        <p>Em <R>Minhas consultas</R> ficam as próximas sessões. Se não puder ir, toque em <R>Cancelar</R> na consulta, antes do horário dela.</p>
         <p>No <R>Histórico</R> ficam as sessões que já passaram, com busca e filtro.</p>
         <LegendaStatus />
       </>
@@ -56,7 +53,7 @@ const PASSOS = {
     {
       titulo: 'Deixe do seu jeito',
       corpo: <>
-        <p><R>A−</R> e <R>A+</R> mudam o tamanho da letra. O tema pode ser claro, escuro ou automático, que segue o do seu aparelho. No celular, o tamanho da letra fica dentro do menu.</p>
+        <p><R>A−</R> e <R>A+</R> mudam o tamanho da letra. O tema pode ser claro, escuro ou automático, que segue o do seu aparelho. No celular, o tamanho da letra e o tema ficam dentro do menu.</p>
         <p>Em computador compartilhado, toque em <R>Sair</R> ao terminar.</p>
         <p>Experimente aqui:</p>
       </>,
@@ -77,7 +74,7 @@ const PASSOS = {
       titulo: 'Seu dia e sua semana',
       corpo: <>
         <p>A <R>Visão geral</R> mostra as consultas de hoje e as próximas.</p>
-        <p>Na <R>Agenda</R>, use <R>‹</R> e <R>›</R> para trocar de semana e <R>Hoje</R> para voltar. Depois do horário da sessão, marque <R>Realizada</R>. Se ela não for acontecer, clique em <R>Cancelar</R>.</p>
+        <p>Na <R>Agenda</R>, cada consulta aparece na altura do seu horário. Escolha <R>Dia</R>, <R>Semana</R> ou <R>Lista</R>, use <R>‹</R> e <R>›</R> para andar e <R>Hoje</R> para voltar. Clique numa consulta para ver os detalhes. Antes do horário, dá para <R>Cancelar consulta</R>. Depois do horário, registre se o paciente <R>Compareceu</R> ou <R>Faltou</R>.</p>
         <p>Em <R>Meus horários</R>, escolha os dias e as faixas em que atende, a duração da consulta e o intervalo. Os pacientes só marcam nesses horários.</p>
         <LegendaStatus />
       </>
@@ -85,7 +82,7 @@ const PASSOS = {
     {
       titulo: 'Seus pacientes',
       corpo: <>
-        <p>Em <R>Pacientes</R>, busque por nome ou e-mail e clique em <R>Ver</R> para abrir o histórico de sessões, a próxima consulta e o convênio, quando houver.</p>
+        <p>Em <R>Pacientes</R>, busque pelo nome e clique em <R>Ver</R> para abrir o histórico de sessões, a próxima consulta e o convênio, quando houver.</p>
         {/* Tirar este aviso quando a leitura e a gravação do prontuário voltarem (Tarefas 9 e 10) */}
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
           O prontuário está em finalização nesta versão de teste: por enquanto, as anotações não ficam salvas.
@@ -102,7 +99,7 @@ const PASSOS = {
     {
       titulo: 'Deixe do seu jeito',
       corpo: <>
-        <p><R>A−</R> e <R>A+</R> mudam o tamanho da letra. O tema pode ser claro, escuro ou automático, que segue o do seu computador. No celular, o tamanho da letra fica dentro do menu.</p>
+        <p><R>A−</R> e <R>A+</R> mudam o tamanho da letra. O tema pode ser claro, escuro ou automático, que segue o do seu computador. No celular, o tamanho da letra e o tema ficam dentro do menu.</p>
         <p>Em computador compartilhado, clique em <R>Sair</R> ao terminar: os dados dos pacientes são sigilosos.</p>
         <p>Experimente aqui:</p>
       </>,
@@ -190,8 +187,9 @@ export default function TutorialComoUsar({ perfil, aoFechar, devolverFocoPara })
           </div>
           {passo.aoVivo && (
             <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-gray-100 bg-gray-50 p-3">
-              <TamanhoLetraControle />
-              <TemaSwitch />
+              {/* No celular e em tela de toque, botões de 44 px; com mouse, os do topo da tela */}
+              <span className="contents mouse:hidden"><TamanhoLetraControle toque /><TemaSwitch toque /></span>
+              <span className="hidden mouse:contents"><TamanhoLetraControle /><TemaSwitch /></span>
             </div>
           )}
         </div>
@@ -201,17 +199,17 @@ export default function TutorialComoUsar({ perfil, aoFechar, devolverFocoPara })
               com o teclado ficaria com o foco num "Pular" (que fecha o guia) */}
           {primeiro ? (
             <button key="pular" type="button" onClick={aoFechar}
-              className="-ml-2 mr-auto rounded-lg px-2 py-2 text-sm text-gray-500 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+              className="-ml-2 mr-auto rounded-lg min-h-[44px] mouse:min-h-0 px-2 py-2 text-sm text-gray-500 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
               Pular
             </button>
           ) : (
             <button key="voltar" type="button" onClick={() => setI(n => n - 1)}
-              className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+              className="rounded-lg min-h-[44px] mouse:min-h-0 border border-gray-200 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
               Voltar
             </button>
           )}
           <button ref={principalRef} type="button" onClick={ultimo ? aoFechar : () => setI(n => n + 1)}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2">
+            className="rounded-lg min-h-[44px] mouse:min-h-0 bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2">
             {ultimo ? 'Concluir' : 'Próximo'}
           </button>
         </div>

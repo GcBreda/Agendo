@@ -19,14 +19,18 @@ export default function LandingPage() {
           </div>
           <span className="text-base font-medium text-gray-900">Agend<span className="text-indigo-600">ô</span></span>
         </div>
-        <div className="ml-auto flex items-center gap-2 sm:gap-4">
+        {/* flex-wrap aqui também: em 320 px com letra 125%, Testes, tema, Entrar e Criar conta não cabem numa
+            linha só, e "Criar conta" passava 38 px da tela. Agora o que não cabe desce, alinhado à direita. */}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-4">
           <span className="hidden sm:inline text-sm text-gray-500 cursor-pointer hover:text-gray-800">Funcionalidades</span>
           <span className="hidden sm:inline text-sm text-gray-500 cursor-pointer hover:text-gray-800">Planos</span>
-          {/* Tema: no celular, um botão só (claro/escuro); a partir de 640 px, as três opções */}
-          <span className="sm:hidden"><TemaSwitch compacto /></span>
-          <span className="hidden sm:block"><TemaSwitch /></span>
-          <Link to="/login" className="whitespace-nowrap text-sm text-gray-700 border border-gray-200 px-3 sm:px-4 py-2 rounded-lg hover:bg-gray-50">Entrar</Link>
-          <Link to="/cadastro" className="whitespace-nowrap text-sm text-white bg-indigo-600 px-3 sm:px-4 py-2 rounded-lg hover:bg-indigo-700">Criar conta</Link>
+          {/* Aba Testes: comparações visuais para o grupo opinar. Aparece também no celular, com 44 px de altura */}
+          <Link to="/testes" className="inline-flex items-center min-h-[44px] mouse:min-h-0 px-1 text-sm text-gray-600 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">Testes</Link>
+          {/* Tema: no celular e em tela de toque, um botão só (claro/escuro) com 44 px; a partir de 640 px com mouse, as três opções */}
+          <span className="mouse:hidden"><TemaSwitch compacto toque /></span>
+          <span className="hidden mouse:block"><TemaSwitch /></span>
+          <Link to="/login" className="inline-flex items-center min-h-[44px] mouse:min-h-0 whitespace-nowrap text-sm text-gray-700 border border-gray-200 px-3 sm:px-4 py-2 rounded-lg hover:bg-gray-50">Entrar</Link>
+          <Link to="/cadastro" className="inline-flex items-center min-h-[44px] mouse:min-h-0 whitespace-nowrap text-sm text-white bg-indigo-600 px-3 sm:px-4 py-2 rounded-lg hover:bg-indigo-700">Criar conta</Link>
         </div>
       </nav>
 
@@ -83,7 +87,7 @@ export default function LandingPage() {
               <div className="text-2xl sm:mb-3 flex-shrink-0">{f.icon}</div>
               <div className="min-w-0">
                 <h3 className="text-sm font-medium text-gray-900 mb-1 sm:mb-2">{f.title}</h3>
-                <p className="text-xs text-gray-500 leading-relaxed">{f.desc}</p>
+                <p className="text-xs text-gray-500 max-w-prose leading-relaxed">{f.desc}</p>
               </div>
             </div>
           ))}
@@ -107,7 +111,7 @@ export default function LandingPage() {
             <div key={i} className="text-center">
               <div className="w-9 h-9 rounded-full bg-indigo-50 border border-indigo-200 flex items-center justify-center text-sm font-medium text-indigo-600 mx-auto mb-3">{s.n}</div>
               <h3 className="text-sm font-medium text-gray-900 mb-1">{s.title}</h3>
-              <p className="text-xs text-gray-500 leading-relaxed">{s.desc}</p>
+              <p className="text-xs text-gray-500 max-w-prose leading-relaxed">{s.desc}</p>
             </div>
           ))}
         </div>
@@ -139,7 +143,7 @@ export default function LandingPage() {
                   <span className="text-xs text-gray-600">{item}</span>
                 </div>
               ))}
-              <Link to="/cadastro" className={`block text-center mt-5 py-2.5 rounded-lg text-sm font-medium ${p.featured ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'border border-gray-200 text-gray-700 hover:bg-gray-50'}`}>
+              <Link to="/cadastro" className={`flex items-center justify-center text-center min-h-[44px] mouse:min-h-0 mt-5 py-2.5 rounded-lg text-sm font-medium ${p.featured ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'border border-gray-200 text-gray-700 hover:bg-gray-50'}`}>
                 {p.featured ? 'Teste grátis 14 dias' : 'Começar'}
               </Link>
             </div>
@@ -165,10 +169,12 @@ export default function LandingPage() {
           <span className="text-sm font-medium text-gray-900">Agend<span className="text-indigo-600">ô</span></span>
         </div>
         <p className="text-xs text-gray-400">© 2026 Agendô · Projeto acadêmico</p>
+        {/* Antes eram textos com cara de link que não abriam nada (problema 5). "Contato" leva ao contato do
+            encarregado, no fim da Política de Privacidade. */}
         <div className="flex gap-4">
-          <span className="text-xs text-gray-400 cursor-pointer hover:text-gray-600">Privacidade</span>
-          <span className="text-xs text-gray-400 cursor-pointer hover:text-gray-600">Termos</span>
-          <span className="text-xs text-gray-400 cursor-pointer hover:text-gray-600">Contato</span>
+          <Link to="/privacidade" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-gray-500 hover:text-gray-700 hover:underline">Privacidade</Link>
+          <Link to="/termos" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-gray-500 hover:text-gray-700 hover:underline">Termos</Link>
+          <Link to="/privacidade#contato" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-gray-500 hover:text-gray-700 hover:underline">Contato</Link>
         </div>
       </footer>
 

@@ -61,11 +61,11 @@ function EtapaEmail({ onEnviar }) {
           <p className="text-xs text-gray-400 mt-1">Enviaremos um código de 6 dígitos</p>
         </div>
         <button type="submit" disabled={loading}
-          className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
+          className="w-full py-2.5 min-h-[44px] mouse:min-h-0 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
           {loading ? 'Enviando...' : 'Enviar código →'}
         </button>
         <Link to="/login"
-          className="block w-full py-2.5 text-center border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+          className="flex items-center justify-center w-full py-2.5 min-h-[44px] mouse:min-h-0 text-center border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
           ← Voltar ao login
         </Link>
       </form>
@@ -132,14 +132,15 @@ function EtapaOTP({ email, onVerificar, onReenviar }) {
         <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-sm text-red-700 mb-4">{erro}</div>
       )}
 
-      {/* Campos OTP */}
-      <div className="flex justify-center gap-2 mb-6">
+      {/* Campos OTP. Cada caixa tem até 2,75rem (44 px) e encolhe junto com as outras quando a linha não
+          cabe (flex-1 min-w-0): com a letra 125% em 320 px, as 6 caixas fixas passavam 30 px da tela. */}
+      <div className="flex justify-center gap-1.5 sm:gap-2 mb-6">
         {otp.map((d, i) => (
           <input key={i} id={`otp-${i}`}
             type="text" inputMode="numeric" maxLength={1} value={d}
             onChange={e => handleOtp(e.target.value, i)}
             onKeyDown={e => handleKeyDown(e, i)}
-            className={`w-11 h-12 text-center text-lg font-semibold border rounded-lg focus:outline-none transition-colors
+            className={`flex-1 min-w-0 max-w-[2.75rem] h-12 text-center text-lg font-semibold border rounded-lg focus:outline-none transition-colors
               ${d ? 'border-indigo-400 bg-indigo-50 text-indigo-700' : 'border-gray-200 bg-gray-50 text-gray-900'}
               focus:border-indigo-500 focus:bg-white`}
           />
@@ -148,7 +149,7 @@ function EtapaOTP({ email, onVerificar, onReenviar }) {
 
       <div className="space-y-3">
         <button onClick={handleVerificar}
-          className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors">
+          className="w-full py-2.5 min-h-[44px] mouse:min-h-0 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors">
           Verificar código →
         </button>
         <div className="text-center text-sm text-gray-500">
@@ -244,7 +245,7 @@ function EtapaNovaSenha({ onSalvar }) {
           )}
         </div>
         <button type="submit" disabled={loading}
-          className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
+          className="w-full py-2.5 min-h-[44px] mouse:min-h-0 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
           {loading ? 'Redefinindo...' : 'Redefinir senha →'}
         </button>
       </form>
@@ -266,7 +267,7 @@ function EtapaSucesso() {
         Sua senha foi atualizada com sucesso. Você já pode entrar com a nova senha.
       </p>
       <Link to="/login"
-        className="block w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors text-center">
+        className="flex items-center justify-center w-full py-2.5 min-h-[44px] mouse:min-h-0 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors text-center">
         Ir para o login →
       </Link>
     </div>

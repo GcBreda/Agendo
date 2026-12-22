@@ -104,13 +104,16 @@ export default function DashboardLayout({ children, titulo }) {
           </span>
         </div>
 
+        {/* min-h-[44px] mouse:min-h-0: no celular, os itens do menu têm 44 px de altura, o mínimo confortável
+            para o dedo; a partir de 640 px com mouse (mouse:), voltam ao tamanho de antes. Em tela de toque (celular deitado,
+            tablet), continuam com 44 px. Se não couberem, o menu rola. */}
         <nav className="flex-1 overflow-y-auto py-3 px-2">
           {nav.map(({ path, label, icon: Icon }) => {
             const active = location.pathname === path
             return (
               <Link
                 key={path} to={path}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs mb-0.5 transition-colors
+                className={`flex items-center gap-2.5 min-h-[44px] mouse:min-h-0 px-3 py-2 rounded-lg text-xs mb-0.5 transition-colors
                   ${active
                     ? 'bg-indigo-50 text-indigo-700 font-medium border-l-2 border-indigo-600 rounded-l-none'
                     : 'text-gray-500 hover:bg-gray-50 hover:text-gray-800'
@@ -124,10 +127,19 @@ export default function DashboardLayout({ children, titulo }) {
         </nav>
 
         <div className="border-t border-gray-100 px-3 py-3">
-          {/* Celular (abaixo de 640 px): o tamanho da letra fica aqui, porque no topo não cabe */}
-          <div className="sm:hidden mb-3">
-            <p className="text-xs text-gray-500 mb-1.5">Tamanho da letra</p>
-            <TamanhoLetraControle largo />
+          {/* Celular e tela de toque (abaixo de 640 px, ou sem mouse): o tamanho da letra e o tema ficam aqui, com
+              44 px, porque no topo não cabem (assim sobra espaço para o título). O tema fica numa linha só, com o
+              nome ao lado, para os itens do menu, acima, perderem pouca altura. O nome visível fica escondido do
+              leitor de tela porque cada grupo de botões já tem o mesmo nome (aria-label), e ele seria lido duas vezes. */}
+          <div className="mouse:hidden mb-3 space-y-2">
+            <div>
+              <p className="text-xs text-gray-500 mb-1.5" aria-hidden="true">Tamanho da letra</p>
+              <TamanhoLetraControle largo />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-gray-500" aria-hidden="true">Tema</span>
+              <TemaSwitch toque />
+            </div>
           </div>
           <div className="flex items-center gap-2.5 mb-2">
             <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-xs font-medium flex items-center justify-center flex-shrink-0">
@@ -139,10 +151,10 @@ export default function DashboardLayout({ children, titulo }) {
             </div>
           </div>
           <div className="flex gap-1">
-            <Link to="/configuracoes" className="flex-1 text-center text-xs text-gray-400 hover:text-gray-700 py-1.5 rounded-md hover:bg-gray-50">
+            <Link to="/configuracoes" className="flex-1 flex items-center justify-center min-h-[44px] mouse:min-h-0 text-xs text-gray-400 hover:text-gray-700 py-1.5 rounded-md hover:bg-gray-50">
               Config.
             </Link>
-            <button onClick={handleLogout} className="flex-1 text-center text-xs text-gray-400 hover:text-red-600 py-1.5 rounded-md hover:bg-red-50">
+            <button onClick={handleLogout} className="flex-1 min-h-[44px] mouse:min-h-0 text-center text-xs text-gray-400 hover:text-red-600 py-1.5 rounded-md hover:bg-red-50">
               Sair
             </button>
           </div>
@@ -150,13 +162,16 @@ export default function DashboardLayout({ children, titulo }) {
       </aside>
 
       <div className="flex-1 flex flex-col overflow-hidden">
+        {/* No celular e em tela de toque (sem mouse) o topo tem só o menu, o título e a ajuda, os dois botões com
+            44 × 44 px (p-3 em volta do ícone de 20 px; w-11 h-11). As margens negativas (-ml-3, -mr-3) só
+            alinham os ícones com a borda do conteúdo. A partir de 640 px com mouse (mouse:), tudo volta ao tamanho de antes. */}
         <header className="bg-white border-b border-gray-100 px-4 sm:px-6 h-12 flex items-center justify-between gap-3 flex-shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <button
               ref={botaoMenuRef}
               type="button"
               onClick={() => setMenuAberto(aberto => !aberto)}
-              className="lg:hidden -ml-2.5 p-2.5 rounded-md text-gray-500 hover:bg-gray-50 hover:text-gray-800"
+              className="lg:hidden -ml-3 p-3 mouse:-ml-2.5 mouse:p-2.5 rounded-md text-gray-500 hover:bg-gray-50 hover:text-gray-800"
               aria-label="Menu de navegação"
               aria-expanded={menuAberto}
               aria-controls="menu-lateral"
@@ -165,14 +180,17 @@ export default function DashboardLayout({ children, titulo }) {
                 <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
               </svg>
             </button>
-            <h1 className="text-sm font-medium text-gray-900 truncate">{titulo}</h1>
+            {/* line-clamp-2: um título comprido quebra em até 2 linhas em vez de ser cortado com "...".
+                Duas linhas cabem na altura do topo (h-12) em qualquer tamanho de letra, porque as duas
+                medidas crescem juntas (rem). */}
+            <h1 className="text-sm font-medium text-gray-900 line-clamp-2 break-words">{titulo}</h1>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             <p className="hidden lg:block text-xs text-gray-400 mr-1">
               {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
             </p>
-            <div className="hidden sm:block"><TamanhoLetraControle /></div>
-            <TemaSwitch />
+            <div className="hidden mouse:block"><TamanhoLetraControle /></div>
+            <div className="hidden mouse:block"><TemaSwitch /></div>
             <button
               ref={botaoAjudaRef}
               type="button"
@@ -180,7 +198,7 @@ export default function DashboardLayout({ children, titulo }) {
               aria-label="Como usar o Agendô"
               title="Como usar o Agendô"
               aria-haspopup="dialog"
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              className="w-11 h-11 -mr-3 mouse:mr-0 mouse:w-8 mouse:h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
             >
               <IconeAjuda className="w-[1.125rem] h-[1.125rem]" />
             </button>
@@ -188,8 +206,11 @@ export default function DashboardLayout({ children, titulo }) {
         </header>
         {/* [&>*]:shrink-0: nenhum filho direto encolhe. O <main> é uma coluna flex de altura fixa, e um cartão
             com overflow-hidden podia ser espremido para caber nela, escondendo o próprio conteúdo
-            (a tabela do Financeiro chegava a 0 px no celular). Agora a página fica mais alta e o <main> rola. */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-5 flex flex-col gap-4 [&>*]:shrink-0">
+            (a tabela do Financeiro chegava a 0 px no celular). Agora a página fica mais alta e o <main> rola.
+            Telas largas: o conteúdo tem no máximo 72rem (1152 px, o max-w-6xl) e fica centralizado. Quem faz
+            isso é a margem lateral do <main>, max(1,25rem, metade do que sobra): os filhos não mudam, e até
+            cerca de 1416 px de tela (1366 px incluído) a margem continua 1,25rem, como antes. */}
+        <main className="flex-1 overflow-y-auto p-4 lg:p-5 lg:px-[max(1.25rem,calc((100%_-_72rem)/2))] flex flex-col gap-4 [&>*]:shrink-0">
           {children}
         </main>
       </div>

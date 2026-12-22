@@ -63,17 +63,17 @@ export default function LoginPage() {
               placeholder="••••••••"
               className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:border-indigo-500"/>
             <div className="text-right mt-1">
-              <Link to="/recuperar-senha" className="text-xs text-indigo-600 hover:underline">Esqueci minha senha</Link>
+              <Link to="/recuperar-senha" className="inline-flex items-center min-h-[44px] mouse:inline mouse:min-h-0 text-xs text-indigo-600 hover:underline">Esqueci minha senha</Link>
             </div>
           </div>
           <button type="submit" disabled={loading}
-            className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
+            className="w-full min-h-[44px] mouse:min-h-0 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
             {loading ? 'Entrando...' : 'Entrar'}
           </button>
         </form>
         <p className="text-center text-sm text-gray-500 mt-5">
           Não tem conta?{' '}
-          <Link to="/cadastro" className="text-indigo-600 font-medium hover:underline">Criar conta grátis</Link>
+          <Link to="/cadastro" className="inline-flex items-center min-h-[44px] mouse:inline mouse:min-h-0 text-indigo-600 font-medium hover:underline">Criar conta grátis</Link>
         </p>
       </div>
     </div>

@@ -77,7 +77,7 @@ export default function FinanceiroPage() {
         <div role="group" aria-label="Ver o resumo por" className="inline-flex p-1 bg-gray-100 rounded-lg">
           {[['mes', 'Mês'], ['ano', 'Ano']].map(([valor, rotulo]) => (
             <button key={valor} type="button" aria-pressed={visao === valor} onClick={() => setVisao(valor)}
-              className={`min-h-[40px] md:min-h-0 px-4 py-1.5 text-xs font-medium rounded-md transition-colors
+              className={`min-h-[44px] mouse:min-h-0 px-4 py-1.5 text-xs font-medium rounded-md transition-colors
                 ${visao === valor ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
               {rotulo}
             </button>
@@ -87,23 +87,23 @@ export default function FinanceiroPage() {
         {/* flex-wrap: no celular com letra grande, "Mês atual" desce para a linha de baixo */}
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => andar(-1)} aria-label={visao === 'ano' ? 'Ano anterior' : 'Mês anterior'}
-            className="w-10 h-10 md:w-8 md:h-8 flex items-center justify-center border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
+            className="w-11 h-11 mouse:w-8 mouse:h-8 flex items-center justify-center border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
             ‹
           </button>
           <h2 aria-live="polite" className="min-w-[7.5rem] sm:min-w-[9.5rem] text-center text-sm font-medium text-gray-900">
             {visao === 'ano' ? ano : `${MESES[mes - 1]} de ${ano}`}
           </h2>
           <button type="button" onClick={() => andar(1)} aria-label={visao === 'ano' ? 'Próximo ano' : 'Próximo mês'}
-            className="w-10 h-10 md:w-8 md:h-8 flex items-center justify-center border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
+            className="w-11 h-11 mouse:w-8 mouse:h-8 flex items-center justify-center border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
             ›
           </button>
           <button type="button" onClick={() => { setAno(atual.ano); setMes(atual.mes) }}
-            className={`min-h-[40px] md:min-h-0 px-3 py-1.5 text-xs rounded-lg border transition-colors
+            className={`min-h-[44px] mouse:min-h-0 px-3 py-1.5 text-xs rounded-lg border transition-colors
               ${ehOAtual ? 'bg-indigo-600 text-white border-indigo-600' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
             {visao === 'ano' ? 'Ano atual' : 'Mês atual'}
           </button>
           <button type="button" onClick={baixarPdf} disabled={!resumo || isError || carregandoConsultas || pdf === 'gerando'}
-            className="min-h-[40px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-600 border border-indigo-200 rounded-lg hover:bg-indigo-50 disabled:opacity-50">
+            className="min-h-[44px] mouse:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-600 border border-indigo-200 rounded-lg hover:bg-indigo-50 disabled:opacity-50">
             <IconeBaixar className="w-3.5 h-3.5" />
             {pdf === 'gerando' ? 'Gerando PDF...' : <>Baixar PDF<span className="sr-only"> do resumo de {periodo}</span></>}
           </button>
@@ -121,7 +121,7 @@ export default function FinanceiroPage() {
         <div className="bg-white border border-gray-200 rounded-xl px-5 py-10 text-center">
           <p className="text-sm text-gray-600">Não foi possível carregar o resumo.</p>
           <button type="button" onClick={() => refetch()}
-            className="mt-3 text-xs text-indigo-600 border border-indigo-200 px-3 py-2 rounded-lg hover:bg-indigo-50">
+            className="mt-3 min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 border border-indigo-200 px-3 py-2 rounded-lg hover:bg-indigo-50">
             Tentar de novo
           </button>
         </div>
@@ -171,7 +171,7 @@ function VisaoMes({ resumo, mes, sessoes }) {
                   <p className="text-xs text-gray-400">{MESES[mes - 1].slice(0, 3)}</p>
                 </div>
                 <div className="flex-1 min-w-[9rem]">
-                  <p className="text-sm font-medium text-gray-900 truncate">{ag.paciente?.usuario?.nome}</p>
+                  <p className="text-sm font-medium text-gray-900 break-words">{ag.paciente?.usuario?.nome}</p>
                   <p className="text-xs text-gray-400 mt-0.5">
                     {TIPO_LABEL[ag.tipoSessao] ?? ag.tipoSessao} · {horaDeBrasilia(ag.dataHora)}
                   </p>
@@ -271,11 +271,13 @@ function VisaoAno({ resumo, mesEmDestaque }) {
 
 // ── Peças ────────────────────────────────────────────────────
 
-// Mesmos cartões de antes: até 1024 px, no máximo 2 colunas (1 quando o cartão ficaria estreito demais);
-// depois, quantas colunas de 9,5rem couberem. Em rem, para acompanhar o tamanho da letra.
+// Mesmos cartões de antes: até 1024 px, no máximo 2 colunas, e 1 quando o cartão ficaria com menos de
+// 10rem (telas com menos de cerca de 366 px, como 320 e 360 px). Mais estreito que isso, um valor do ano
+// como "R$ 11.160,00" (ou "R$ 144.000,00") não cabia no cartão. Depois de 1024 px, quantas colunas de
+// 9,5rem couberem. Em rem, para acompanhar o tamanho da letra.
 function Cartoes({ children }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(max(min(100%,8.5rem),calc((100%_-_0.75rem)/2_-_1px)),1fr))] lg:grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(max(min(100%,10rem),calc((100%_-_0.75rem)/2_-_1px)),1fr))] lg:grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3">
       {children}
     </div>
   )
@@ -294,7 +296,7 @@ function Cartao({ rotulo, valor, detalhe, tom = 'text-gray-400' }) {
 // O valor é o das sessões, não o dinheiro que entrou: o sistema ainda não registra pagamentos
 function AvisoDoValor() {
   return (
-    <p className="text-xs text-gray-500 max-w-3xl">
+    <p className="text-xs text-gray-500 max-w-prose">
       Os valores somam as sessões realizadas, pelo preço do dia em que cada uma foi marcada.
       Ainda não é o valor recebido: o sistema não registra pagamentos.
     </p>

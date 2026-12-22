@@ -215,7 +215,7 @@ function CodigoEticaPage() {
             </div>
           </div>
         </div>
-        <a href="https://site.cfp.org.br/wp-content/uploads/2012/07/codigo-de-etica-psicologia.pdf" target="_blank" rel="noreferrer" className="bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 flex-shrink-0">
+        <a href="https://site.cfp.org.br/wp-content/uploads/2012/07/codigo-de-etica-psicologia.pdf" target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] mouse:min-h-0 bg-white text-indigo-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-50 flex-shrink-0">
           PDF oficial CFP
         </a>
       </div>
@@ -246,6 +246,7 @@ function CodigoEticaPage() {
 
               <button
                 onClick={function() { toggleTitulo(ti) }}
+                aria-expanded={tituloAberto === ti || !!busca}
                 className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50"
               >
                 <div className="flex items-center gap-3">
@@ -257,7 +258,7 @@ function CodigoEticaPage() {
                     <p className="text-xs text-gray-400">{titulo.artigos.length} itens</p>
                   </div>
                 </div>
-                <span className="text-gray-400">{tituloAberto === ti || busca ? '▲' : '▼'}</span>
+                <span aria-hidden="true" className="text-gray-400">{tituloAberto === ti || busca ? '▲' : '▼'}</span>
               </button>
 
               {(tituloAberto === ti || busca) && (
@@ -269,25 +270,28 @@ function CodigoEticaPage() {
                       <div key={ai} className="border-b border-gray-100 last:border-0">
                         <button
                           onClick={function() { toggleArtigo(key) }}
-                          className="w-full flex items-start gap-3 px-5 py-3.5 text-left hover:bg-gray-50"
+                          aria-expanded={aberto}
+                          className="w-full flex flex-wrap sm:flex-nowrap items-start gap-x-3 gap-y-1 px-5 py-3.5 text-left hover:bg-gray-50"
                         >
-                          <span className="text-xs font-medium text-indigo-600 w-24 flex-shrink-0 mt-0.5">
+                          {/* No celular, o número do artigo fica em cima e a prévia ganha a largura toda: ao lado
+                              do número (112 px de texto em 320 px), palavras longas não cabiam na linha */}
+                          <span className="text-xs font-medium text-indigo-600 w-full sm:w-24 flex-shrink-0 sm:mt-0.5">
                             {artigo.num}
                           </span>
-                          <p className="text-sm text-gray-700 flex-1 leading-relaxed line-clamp-2">
+                          <p className="text-sm text-gray-700 flex-1 min-w-0 max-w-prose leading-relaxed line-clamp-2 break-words">
                             {artigo.texto.split('\n')[0]}
                           </p>
-                          <span className="text-gray-300 text-sm flex-shrink-0">{aberto ? '▲' : '▼'}</span>
+                          <span aria-hidden="true" className="text-gray-300 text-sm flex-shrink-0 ml-auto">{aberto ? '▲' : '▼'}</span>
                         </button>
 
                         {aberto && (
-                          <div className="px-5 pb-4 ml-28">
+                          <div className="px-5 pb-4 sm:ml-28">
                             <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4">
                               <p className="text-xs font-medium text-indigo-700 mb-2">{artigo.num} — Texto integral</p>
-                              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">{artigo.texto}</p>
+                              <p className="text-sm text-gray-700 max-w-prose leading-relaxed whitespace-pre-line">{artigo.texto}</p>
                               <button
                                 onClick={function() { copiar(artigo.num + ': ' + artigo.texto) }}
-                                className="mt-3 text-xs text-indigo-500 hover:text-indigo-700"
+                                className="mt-3 inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-indigo-500 hover:text-indigo-700"
                               >
                                 Copiar artigo
                               </button>
@@ -306,7 +310,7 @@ function CodigoEticaPage() {
 
       <div className="bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 flex items-center justify-between">
         <p className="text-xs text-gray-400">Fonte: Conselho Federal de Psicologia — Resolução CFP 010/05</p>
-        <a href="https://site.cfp.org.br" target="_blank" rel="noreferrer" className="text-xs text-indigo-600 hover:underline">
+        <a href="https://site.cfp.org.br" target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 hover:underline">
           site.cfp.org.br
         </a>
       </div>

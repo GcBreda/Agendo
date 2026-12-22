@@ -1,6 +1,9 @@
 import React, { useState } from 'react'
 import { useAgendamentos } from '../../hooks/useAgendamentos'
 import DashboardLayout from '../../components/layout/DashboardLayout'
+import BotaoFechar from '../../components/BotaoFechar'
+import { dataPorExtenso } from '../../utils/formato'
+import { situacao } from '../../utils/situacao'
 
 const TIPO_LABEL = {
   AVALIACAO_INICIAL: 'Avaliação inicial',
@@ -11,26 +14,24 @@ const TIPO_LABEL = {
 
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
 
-function formatarData(iso) {
-  return new Date(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
-}
-
 function formatarHora(iso) {
   return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 }
 
 // ── Modal de detalhes da sessão ──────────────────────────────
+// max-h-[90dvh] overflow-y-auto: a janela nunca fica mais alta que a tela; se o conteúdo crescer
+// (ou com a letra maior no celular deitado), ela rola por dentro, igual à de Pacientes.
 function ModalSessao({ agendamento, onClose }) {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl w-full max-w-md">
+      <div className="bg-white rounded-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto">
 
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
           <div>
             <h2 className="text-sm font-medium text-gray-900">Detalhes da sessão</h2>
-            <p className="text-xs text-gray-400 mt-0.5 capitalize">{formatarData(agendamento.dataHora)}</p>
+            <p className="text-xs text-gray-400 mt-0.5">{dataPorExtenso(agendamento.dataHora)}</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-lg">✕</button>
+          <BotaoFechar onClick={onClose} className="-mr-3 -my-1" />
         </div>
 
         <div className="p-6 space-y-4">
@@ -49,12 +50,8 @@ function ModalSessao({ agendamento, onClose }) {
             </div>
             <div className="flex justify-between gap-3 text-xs">
               <span className="text-gray-500">Status</span>
-              <span className={`font-medium text-right ${
-                agendamento.status === 'REALIZADO' ? 'text-green-600' :
-                agendamento.status === 'CANCELADO' ? 'text-red-500' : 'text-gray-900'
-              }`}>
-                {agendamento.status === 'REALIZADO' ? 'Realizada' :
-                 agendamento.status === 'CANCELADO' ? 'Cancelada' : agendamento.status}
+              <span className={`font-medium text-right px-2 py-0.5 rounded-full ${situacao(agendamento.status).etiqueta}`}>
+                {situacao(agendamento.status).nome}
               </span>
             </div>
           </div>
@@ -63,7 +60,7 @@ function ModalSessao({ agendamento, onClose }) {
             <div>
               <p className="text-xs font-medium text-gray-500 mb-2">Nota da sessão</p>
               <div className="bg-indigo-50 rounded-xl p-4">
-                <p className="text-sm text-gray-700 leading-relaxed">
+                <p className="text-sm text-gray-700 max-w-prose leading-relaxed">
                   {agendamento.prontuario.anotacoes}
                 </p>
                 {agendamento.prontuario.lembretes && (
@@ -79,7 +76,7 @@ function ModalSessao({ agendamento, onClose }) {
 
         <div className="px-6 pb-6">
           <button onClick={onClose}
-            className="w-full py-2.5 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
+            className="w-full py-2.5 min-h-[44px] mouse:min-h-0 border border-gray-200 text-sm text-gray-600 rounded-lg hover:bg-gray-50">
             Fechar
           </button>
         </div>
@@ -96,7 +93,7 @@ export default function HistoricoPage() {
   const [busca,          setBusca]          = useState('')
 
   const historico = agendamentos
-    .filter(ag => ['REALIZADO', 'CANCELADO'].includes(ag.status))
+    .filter(ag => ['REALIZADO', 'FALTOU', 'CANCELADO'].includes(ag.status))
     .filter(ag => filtroStatus === 'todos' || ag.status === filtroStatus)
     .filter(ag => {
       if (!busca) return true
@@ -106,6 +103,7 @@ export default function HistoricoPage() {
     .sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora))
 
   const realizadas = agendamentos.filter(a => a.status === 'REALIZADO').length
+  const faltas     = agendamentos.filter(a => a.status === 'FALTOU').length
   const canceladas = agendamentos.filter(a => a.status === 'CANCELADO').length
 
   // Agrupa por mês/ano
@@ -125,14 +123,18 @@ export default function HistoricoPage() {
       )}
 
       {/* Métricas */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 mb-1">Total de sessões</p>
-          <p className="text-2xl font-semibold text-gray-900">{isLoading ? '...' : realizadas + canceladas}</p>
+          <p className="text-2xl font-semibold text-gray-900">{isLoading ? '...' : realizadas + faltas + canceladas}</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 mb-1">Realizadas</p>
           <p className="text-2xl font-semibold text-green-600">{isLoading ? '...' : realizadas}</p>
+        </div>
+        <div className="bg-white border border-gray-200 rounded-xl p-4">
+          <p className="text-xs text-gray-400 mb-1">Faltas</p>
+          <p className="text-2xl font-semibold text-gray-700">{isLoading ? '...' : faltas}</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 mb-1">Canceladas</p>
@@ -146,16 +148,19 @@ export default function HistoricoPage() {
           value={busca}
           onChange={e => setBusca(e.target.value)}
           placeholder="Buscar por profissional ou tipo..."
-          className="md:flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
+          className="min-h-[44px] mouse:min-h-0 md:flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-indigo-500"
         />
-        <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
+        {/* Celular: 2 por linha. Com a aba Faltas, as 4 numa linha só passavam da tela em 320 px
+            (e em 390 px com a letra maior). A partir de 640 px, uma linha só. */}
+        <div className="grid grid-cols-2 sm:flex gap-1 bg-gray-100 rounded-lg p-1">
           {[
             { id: 'todos',     label: 'Todas' },
             { id: 'REALIZADO', label: 'Realizadas' },
+            { id: 'FALTOU',    label: 'Faltas' },
             { id: 'CANCELADO', label: 'Canceladas' },
           ].map(f => (
             <button key={f.id} onClick={() => setFiltroStatus(f.id)}
-              className={`flex-1 md:flex-none px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+              className={`flex-1 md:flex-none min-h-[44px] mouse:min-h-0 px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
                 filtroStatus === f.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}>
               {f.label}
@@ -196,13 +201,11 @@ export default function HistoricoPage() {
                   </div>
 
                   {/* Barra */}
-                  <div className={`w-1 h-10 rounded-full flex-shrink-0 ${
-                    ag.status === 'REALIZADO' ? 'bg-green-400' : 'bg-red-300'
-                  }`}/>
+                  <div className={`w-1 h-10 rounded-full flex-shrink-0 ${situacao(ag.status).barra}`}/>
 
                   {/* Info */}
                   <div className="flex-1 min-w-[10rem] md:min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
+                    <p className="text-sm font-medium text-gray-900 break-words">
                       {ag.profissional?.usuario?.nome}
                     </p>
                     <p className="text-xs text-gray-400 mt-0.5">
@@ -212,14 +215,12 @@ export default function HistoricoPage() {
 
                   {/* Status + ação */}
                   <div className="ml-auto flex items-center gap-2 flex-shrink-0">
-                    <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                      ag.status === 'REALIZADO' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'
-                    }`}>
-                      {ag.status === 'REALIZADO' ? 'Realizada' : 'Cancelada'}
+                    <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${situacao(ag.status).etiqueta}`}>
+                      {situacao(ag.status).nome}
                     </span>
                     {ag.status === 'REALIZADO' && (
                       <button onClick={() => setSessaoModal(ag)}
-                        className="text-xs text-indigo-600 border border-indigo-200 px-2.5 py-1 rounded-lg hover:bg-indigo-50">
+                        className="min-h-[44px] mouse:min-h-0 text-xs text-indigo-600 border border-indigo-200 px-2.5 py-1 rounded-lg hover:bg-indigo-50">
                         Ver detalhes
                       </button>
                     )}

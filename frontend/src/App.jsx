@@ -31,6 +31,14 @@
   import ConfiguracoesPage from './pages/ConfiguracoesPage'
   import NotFoundPage      from './pages/NotFoundPage'
 
+  // Aba Testes da página inicial: comparações visuais (só prints) para o grupo ver pelo link do site
+  import TestesPage           from './pages/testes/TestesPage'
+  import TesteFundoPastelPage from './pages/testes/TesteFundoPastelPage'
+
+  // Termos de Uso e Política de Privacidade (rascunho), abertos pelo Cadastro e pelo rodapé da página inicial
+  import TermosPage      from './pages/legal/TermosPage'
+  import PrivacidadePage from './pages/legal/PrivacidadePage'
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 1000 * 60 * 5 } }
 })
@@ -56,12 +64,23 @@ function RotaPublica({ children }) {
 function AjustesNasTelasDeEntrada() {
   const { pathname } = useLocation()
   const temTopoProprio = pathname === '/' || pathname.startsWith('/paciente') ||
-    pathname.startsWith('/profissional') || pathname.startsWith('/configuracoes')
+    pathname.startsWith('/profissional') || pathname.startsWith('/configuracoes') ||
+    pathname.startsWith('/testes') // a aba Testes tem o cabeçalho da página inicial, com o tema
   if (temTopoProprio) return null
+  // No celular e em telas de toque (até 640 px, ou qualquer largura sem mouse), os botões têm 44 × 44 px, o mínimo confortável para o dedo. Para caberem
+  // em 320 px com letra 125%, o tema vira um botão só (claro/escuro), como na página inicial. Tudo cabe na
+  // faixa vazia do topo dessas telas (py-16), porque as duas medidas crescem juntas com a letra (rem).
+  // A partir de 640 px com mouse (mouse:, no tailwind.config.js), fica como antes.
   return (
-    <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
-      <TamanhoLetraControle />
-      <TemaSwitch />
+    <div className="absolute top-3 right-3 z-10">
+      <div className="flex items-center gap-2 mouse:hidden">
+        <TamanhoLetraControle toque />
+        <TemaSwitch compacto toque />
+      </div>
+      <div className="hidden mouse:flex items-center gap-2">
+        <TamanhoLetraControle />
+        <TemaSwitch />
+      </div>
     </div>
   )
 }
@@ -80,6 +99,14 @@ export default function App() {
             <Route path="/login"          element={<RotaPublica><LoginPage /></RotaPublica>} />
             <Route path="/cadastro"       element={<RotaPublica><CadastroPage /></RotaPublica>} />
             <Route path="/recuperar-senha" element={<RecuperarSenhaPage />} />
+
+            {/* Sem login e sem RotaPublica: quem já entrou também pode ver os testes */}
+            <Route path="/testes" element={<TestesPage />} />
+            <Route path="/testes/fundo-pastel" element={<TesteFundoPastelPage />} />
+
+            {/* Também sem login e sem RotaPublica: quem já tem conta precisa poder reler os textos */}
+            <Route path="/termos"      element={<TermosPage />} />
+            <Route path="/privacidade" element={<PrivacidadePage />} />
 
             <Route path="/paciente" element={<RotaProtegida perfil="PACIENTE"><PacienteDashboard /></RotaProtegida>} />
             <Route path="/paciente/consultas" element={<RotaProtegida perfil="PACIENTE"><PacienteConsultas /></RotaProtegida>} />
