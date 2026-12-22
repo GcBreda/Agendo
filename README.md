@@ -64,7 +64,7 @@ No celular, o menu lateral vira uma gaveta e a agenda abre na visão Dia, com a 
 | Visão geral do dia, com a próxima consulta em destaque, e agenda em grade de horários (Dia, Semana e Lista) | Pronto |
 | Registro de presença depois do horário (compareceu ou faltou), com destaque para as consultas que esperam o registro | Pronto |
 | Pacientes: busca, filtros, histórico de sessões e contagem de faltas | Pronto |
-| Prontuário cifrado e versionado | Em construção: o banco está pronto e as rotas estão sendo escritas. A tela avisa isso |
+| Prontuário cifrado e versionado | Pronto para teste com dados fictícios, com vínculo, termo de consentimento (rascunho) e registro de cada acesso |
 | Financeiro por mês e ano, com PDF, planilha para o contador e o botão de esconder os valores | Parcial: soma o valor das sessões realizadas; os pagamentos ainda não são registrados |
 | Material de apoio: Código de Ética, DSM-5 e documentos do CFP, com links para os sites oficiais | Pronto |
 | Perfil: telefone, valor da sessão, apresentação, forma de atendimento e endereço do consultório | Pronto |
@@ -73,7 +73,7 @@ No celular, o menu lateral vira uma gaveta e a agenda abre na visão Dia, com a 
 
 ## Segurança e privacidade
 
-A base de proteção do prontuário já está pronta no banco de dados e no módulo de cifragem. As rotas que vão usar essa base estão em construção (veja o [roteiro](#roteiro)).
+O prontuário funciona com dados fictícios. O termo de consentimento e a base legal ainda precisam de revisão jurídica antes de qualquer dado real.
 
 - **Prontuário cifrado.** O conteúdo clínico é guardado cifrado com AES-256-GCM. A chave fica fora do código, do banco e do Git, e cada gravação usa um vetor de inicialização novo. Os dados autenticados adicionais (AAD) prendem cada bloco ao seu prontuário e à sua versão: um conteúdo copiado para outro registro não pode ser decifrado.
 - **Histórico que não se apaga.** Cada edição do prontuário vira uma versão nova, e a anterior continua guardada.
@@ -81,7 +81,7 @@ A base de proteção do prontuário já está pronta no banco de dados e no mód
 - **Log de acesso.** Uma tabela própria guarda cada leitura, criação, edição ou tentativa negada, e só aceita inserção.
 - **Observações cifradas.** As observações práticas de cada consulta, que só o profissional da consulta lê, são guardadas com a mesma cifra do prontuário, presas à consulta pelo AAD.
 - **Endereço do consultório.** Em público, só o bairro, a cidade e a UF; a rua e o número só para quem tem consulta marcada com o profissional.
-- **Consentimento e vínculo.** O consentimento do paciente guarda a versão do termo, a base legal e a revogação. O vínculo entre profissional e paciente vai definir quem pode abrir cada prontuário.
+- **Consentimento e vínculo.** O consentimento do paciente guarda a versão do termo, a base legal e a revogação. O vínculo nasce quando o profissional confirma a consulta ou registra a presença. Sem os dois, o prontuário não abre.
 
 No restante do sistema:
 
@@ -193,6 +193,7 @@ Abra `http://localhost:5173` e entre com uma das contas fictícias criadas pelo 
 |---|---|---|
 | Profissional | `ana.melo@agendo.app` | `senha123` |
 | Paciente | `fernanda@agendo.app` | `senha123` |
+| Administrador (só no seed local) | `admin@agendo.app` | `senha123` |
 
 Para apresentar sem instalar nada, há uma versão online com dados fictícios: veja [Demonstração online](docs/demo-online.md).
 
@@ -270,7 +271,7 @@ Agendo/
 - [x] Perfil salvo nas Configurações, com o endereço do consultório e os botões do Waze e do Google Maps
 - [x] Observações práticas da consulta, cifradas e só do profissional (falta a tela)
 - [ ] Termos e Política revisados, com as decisões do grupo e revisão jurídica
-- [ ] Rotas do prontuário: leitura, criação e edição, com registro de cada acesso
+- [x] Rotas do prontuário: leitura, criação e edição, com registro de cada acesso
 - [ ] Tela de consentimento no cadastro do paciente
 - [ ] Confirmação da consulta pelo profissional, criando o vínculo
 - [ ] Fuso horário único na agenda: UTC no banco e horário de Brasília na tela

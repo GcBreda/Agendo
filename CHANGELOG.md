@@ -2,6 +2,31 @@
 
 Mudanças do Agendô por semana, da mais recente para a mais antiga. Cada semana separa o que foi adicionado, alterado e corrigido, e o que mexe em segurança ou no banco de dados. O relatório completo de cada semana fica em [`docs/semanas`](docs/semanas), com imagens, explicações e o roteiro para testar.
 
+## Correções do diagnóstico e prontuário (22 de dezembro de 2026)
+
+Branches `correcoes/diagnostico-22-12` e `feat/prontuario-cifrado`, a partir da `etapa-4/ajustes-dos-usuarios`. Relatório: [`docs/semanas/2026-12-22.md`](docs/semanas/2026-12-22.md).
+
+### Adicionado
+
+- Prontuário: escrever, editar com histórico de versões e ler, só com vínculo e consentimento, com registro de cada acesso (`4c9f457`, `8b5fb2a`).
+- Termo do prontuário, que o paciente lê, aceita e revoga em Configurações (`4c9f457`, `8b5fb2a`).
+- Confirmar consulta, pelo profissional (`4c9f457`, `8b5fb2a`).
+- Perfil de administrador, que aprova o cadastro dos profissionais (`484c2b2`).
+
+### Corrigido
+
+- Senha errada mostra "Credenciais inválidas."; servidor fora do ar não parece mais agenda vazia; sessão vencida leva ao login (`59cba9b`).
+- Recuperar senha diz que ainda não está disponível, em vez de fingir que mudou a senha (`59cba9b`).
+
+### Segurança
+
+- Um CRP digitado no Cadastro não aparece mais para os pacientes sem aprovação (`484c2b2`).
+- A lista de consultas não manda mais ao profissional a data de nascimento, a carteirinha e as observações do paciente (`484c2b2`).
+
+### Banco de dados
+
+- `20261222150000_perfil_admin`, `20261222150500_aprovacao_do_profissional` e `20261222160000_vinculo_unico`. Veja [`docs/migrations.md`](docs/migrations.md).
+
 ## Etapa 4: Dias 22 a 30 (17 a 19 de dezembro de 2026)
 
 Branch `etapa-4/ajustes-dos-usuarios`, criada a partir da `semana/2026-12-07` depois do Dia 21, com pull request próprio (ainda não enviado). Os Dias 22 a 25 mudam só o site; os Dias 26 a 30 mexem também no servidor e no banco, com duas migrations novas.
